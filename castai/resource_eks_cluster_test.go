@@ -206,6 +206,52 @@ Tainted = false
 		}
 	})
 
+	t.Run("without assume role, credentials drift is not triggered", func(t *testing.T) {
+		r := require.New(t)
+		mockctrl := gomock.NewController(t)
+		mockClient := mock_sdk.NewMockClientInterface(mockctrl)
+		provider := &ProviderConfig{
+			api: &sdk.ClientWithResponses{
+				ClientInterface: mockClient,
+			},
+		}
+
+		body := io.NopCloser(bytes.NewReader([]byte(`{"credentialsId": "added-outside-terraform"}`)))
+		mockClient.EXPECT().
+			ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+			Return(&http.Response{StatusCode: 200, Body: body, Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+		resource := resourceEKSCluster()
+
+		val := cty.ObjectVal(map[string]cty.Value{})
+		state := terraform.NewInstanceStateShimmedFromValue(val, 0)
+		state.ID = clusterID
+
+		data := resource.Data(state)
+		result := resource.ReadContext(ctx, data, provider)
+		r.Nil(result)
+		r.Empty(data.Get(FieldEKSClusterAssumeRoleArn))
+		r.Equal("added-outside-terraform", data.Get(FieldClusterCredentialsId))
+	})
+
+	t.Run("read tolerates omitted credentialsId", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+		provider := &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}}
+
+		mockClient.EXPECT().
+			ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+			Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+		resource := resourceEKSCluster()
+		state := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{}), 0)
+		state.ID = clusterID
+
+		data := resource.Data(state)
+		result := resource.ReadContext(ctx, data, provider)
+		r.Nil(result)
+		r.Empty(data.Get(FieldClusterCredentialsId))
+	})
 }
 
 func TestEKSClusterImporter(t *testing.T) {

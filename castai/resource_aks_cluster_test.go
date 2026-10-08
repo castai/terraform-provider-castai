@@ -13,6 +13,7 @@ import (
 
 	"github.com/golang/mock/gomock"
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
@@ -78,12 +79,15 @@ func TestAKSClusterResourceReadContext(t *testing.T) {
 		// If local credentials don't match remote, drift detection would trigger.
 		// If local state has no credentials but remote has them, then the drift does exist so - there is separate test for that.
 		state.Attributes[FieldClusterCredentialsId] = "9b8d0456-177b-4a3d-b162-e68030d656aa"
+		// Proxy settings are only refreshed from the API for clusters with credentials.
+		state.Attributes[FieldAKSClusterClientID] = "client-id"
 
 		data := aksResource.Data(state)
 		result := aksResource.ReadContext(ctx, data, provider)
 		r.Nil(result)
 		r.False(result.HasError())
 		r.Equal(`ID = b6bfc074-a267-400f-b8f1-db0850c369b1
+client_id = client-id
 credentials_id = 9b8d0456-177b-4a3d-b162-e68030d656aa
 http_proxy_config.# = 1
 http_proxy_config.0.http_proxy = http-proxy
@@ -145,6 +149,8 @@ Tainted = false
 		// If local credentials don't match remote, drift detection would trigger.
 		// If local state has no credentials but remote has them, then the drift does exist so - there is separate test for that.
 		state.Attributes[FieldClusterCredentialsId] = "9b8d0456-177b-4a3d-b162-e68030d656aa"
+		// Proxy settings are only refreshed from the API for clusters with credentials.
+		state.Attributes[FieldAKSClusterClientID] = "client-id"
 
 		data := aksResource.Data(state)
 		result := aksResource.ReadContext(ctx, data, provider)
@@ -152,6 +158,7 @@ Tainted = false
 		r.False(result.HasError())
 		// Note: even if the array for proxy is nil, terraform saves the length so we still have _some_ state about it below.
 		r.Equal(`ID = b6bfc074-a267-400f-b8f1-db0850c369b1
+client_id = client-id
 credentials_id = 9b8d0456-177b-4a3d-b162-e68030d656aa
 http_proxy_config.# = 0
 organization_id = 2836f775-aaaa-eeee-bbbb-3d3c29512692
@@ -338,7 +345,10 @@ func TestAKSClusterResourceUpdateContext(t *testing.T) {
 
 			credentialsID := "credentialsID-before-updates"
 			diff := map[string]any{
-				FieldClusterCredentialsId: credentialsID,
+				FieldAKSClusterClientID:     "clientID",
+				FieldAKSClusterTenantID:     "tenantID",
+				FieldAKSClusterClientSecret: "clientSecret",
+				FieldClusterCredentialsId:   credentialsID,
 			}
 			data := schema.TestResourceDataRaw(t, aksResource.Schema, diff)
 			data.SetId(clusterID)
@@ -391,6 +401,9 @@ func TestAKSClusterResourceUpdateContext(t *testing.T) {
 		aksResource := resourceAKSCluster()
 
 		diff := map[string]any{
+			FieldAKSClusterClientID:     "clientID",
+			FieldAKSClusterTenantID:     "tenantID",
+			FieldAKSClusterClientSecret: "clientSecret",
 			FieldAKSHttpProxyConfig: []any{
 				map[string]any{
 					FieldAKSHttpProxyDestination:  "http-proxy",
@@ -453,6 +466,9 @@ func TestAKSClusterResourceUpdateContext(t *testing.T) {
 		aksResource := resourceAKSCluster()
 
 		diff := map[string]any{
+			FieldAKSClusterClientID:     "clientID",
+			FieldAKSClusterTenantID:     "tenantID",
+			FieldAKSClusterClientSecret: "clientSecret",
 			FieldAKSCaCertConfig: []any{
 				map[string]any{
 					FieldAKSCaCerts: []any{encodedCaCert},
@@ -481,6 +497,9 @@ func TestAKSClusterResourceUpdateContext(t *testing.T) {
 		aksResource := resourceAKSCluster()
 
 		diff := map[string]any{
+			FieldAKSClusterClientID:     "clientID",
+			FieldAKSClusterTenantID:     "tenantID",
+			FieldAKSClusterClientSecret: "clientSecret",
 			FieldAKSCaCertConfig: []any{
 				map[string]any{
 					FieldAKSCaCerts: []any{"!!!not-valid-base64!!!"},
@@ -512,6 +531,9 @@ func TestAKSClusterResourceUpdateContext(t *testing.T) {
 		aksResource := resourceAKSCluster()
 
 		diff := map[string]any{
+			FieldAKSClusterClientID:     "clientID",
+			FieldAKSClusterTenantID:     "tenantID",
+			FieldAKSClusterClientSecret: "clientSecret",
 			FieldAKSCaCertConfig: []any{
 				map[string]any{
 					FieldAKSCaCerts: []any{invalidPem},
@@ -526,6 +548,744 @@ func TestAKSClusterResourceUpdateContext(t *testing.T) {
 		r.NotEmpty(diagnostics)
 		r.Contains(diagnostics[0].Summary, "not a valid PEM")
 	})
+}
+
+func TestAKSClusterResourceCredentialsValidation(t *testing.T) {
+	ctx := context.Background()
+
+	base := map[string]any{
+		FieldAKSClusterName:              "aks-cluster",
+		FieldAKSClusterRegion:            "westeurope",
+		FieldAKSClusterSubscriptionID:    "subscription-id",
+		FieldAKSClusterNodeResourceGroup: "node-rg",
+	}
+
+	tests := []struct {
+		name        string
+		credentials map[string]any
+		expectedErr string
+	}{
+		{
+			name:        "no credentials",
+			credentials: map[string]any{},
+		},
+		{
+			name: "client secret credentials",
+			credentials: map[string]any{
+				FieldAKSClusterClientID:     "client-id",
+				FieldAKSClusterTenantID:     "tenant-id",
+				FieldAKSClusterClientSecret: "client-secret",
+			},
+		},
+		{
+			name: "federation credentials",
+			credentials: map[string]any{
+				FieldAKSClusterClientID:     "client-id",
+				FieldAKSClusterTenantID:     "tenant-id",
+				FieldAKSClusterFederationID: "federation-id",
+			},
+		},
+		{
+			name: "client id without tenant id",
+			credentials: map[string]any{
+				FieldAKSClusterClientID:     "client-id",
+				FieldAKSClusterClientSecret: "client-secret",
+			},
+			expectedErr: "must be specified",
+		},
+		{
+			name: "secret without client id",
+			credentials: map[string]any{
+				FieldAKSClusterClientSecret: "client-secret",
+			},
+			expectedErr: "must be specified",
+		},
+		{
+			name: "both secret and federation id",
+			credentials: map[string]any{
+				FieldAKSClusterClientID:     "client-id",
+				FieldAKSClusterTenantID:     "tenant-id",
+				FieldAKSClusterClientSecret: "client-secret",
+				FieldAKSClusterFederationID: "federation-id",
+			},
+			expectedErr: "conflicts with",
+		},
+		{
+			name: "tenant id only",
+			credentials: map[string]any{
+				FieldAKSClusterTenantID: "tenant-id",
+			},
+			expectedErr: "must be specified",
+		},
+		{
+			name: "federation id only",
+			credentials: map[string]any{
+				FieldAKSClusterFederationID: "federation-id",
+			},
+			expectedErr: "must be specified",
+		},
+		{
+			name: "client id without secret or federation id",
+			credentials: map[string]any{
+				FieldAKSClusterClientID: "client-id",
+				FieldAKSClusterTenantID: "tenant-id",
+			},
+			expectedErr: "one of `client_secret,federation_id` must be specified",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := require.New(t)
+			aksResource := resourceAKSCluster()
+
+			raw := lo.Assign(base, tt.credentials)
+			cfg := sdkterraform.NewResourceConfigRaw(raw)
+
+			var errs []string
+			for _, d := range aksResource.Validate(cfg) {
+				errs = append(errs, d.Summary+": "+d.Detail)
+			}
+			if len(errs) == 0 {
+				if _, err := aksResource.SimpleDiff(ctx, &sdkterraform.InstanceState{}, cfg, nil); err != nil {
+					errs = append(errs, err.Error())
+				}
+			}
+
+			if tt.expectedErr == "" {
+				r.Empty(errs)
+				return
+			}
+			r.NotEmpty(errs)
+			r.Contains(fmt.Sprint(errs), tt.expectedErr)
+		})
+	}
+}
+
+func TestAKSClusterResourceWithoutCredentials(t *testing.T) {
+	ctx := context.Background()
+	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
+
+	newProvider := func(t *testing.T) (*mock_sdk.MockClientInterface, *ProviderConfig) {
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+		return mockClient, &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}}
+	}
+
+	t.Run("create registers the cluster with proxy settings and skips UpdateCluster", func(t *testing.T) {
+		r := require.New(t)
+		mockClient, provider := newProvider(t)
+
+		mockClient.EXPECT().
+			ExternalClusterAPIRegisterCluster(gomock.Any(), gomock.Any()).
+			DoAndReturn(func(_ context.Context, body sdk.ExternalClusterAPIRegisterClusterJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				r.Equal("subscription-id", lo.FromPtr(body.Aks.SubscriptionId))
+				r.NotNil(body.Aks.HttpProxyConfig)
+				r.Equal("http-proxy", lo.FromPtr(body.Aks.HttpProxyConfig.HttpProxy))
+				r.ElementsMatch([]string{"domain1"}, lo.FromPtr(body.Aks.HttpProxyConfig.NoProxy))
+				resp := io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id": %q, "aks": {"httpProxyConfig": {"httpProxy": "http-proxy", "noProxy": ["domain1"]}}}`, clusterID))))
+				return &http.Response{StatusCode: 200, Body: resp, Header: map[string][]string{"Content-Type": {"json"}}}, nil
+			})
+		mockClient.EXPECT().
+			ExternalClusterAPICreateClusterToken(gomock.Any(), clusterID, gomock.Any()).
+			Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{"token": "token"}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+		mockClient.EXPECT().
+			ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+			Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{"credentialsId": ""}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+		aksResource := resourceAKSCluster()
+		data := schema.TestResourceDataRaw(t, aksResource.Schema, map[string]any{
+			FieldAKSClusterName:              "aks-cluster",
+			FieldAKSClusterRegion:            "westeurope",
+			FieldAKSClusterSubscriptionID:    "subscription-id",
+			FieldAKSClusterNodeResourceGroup: "node-rg",
+			FieldAKSHttpProxyConfig: []any{
+				map[string]any{
+					FieldAKSHttpProxyDestination: "http-proxy",
+					FieldAKSNoProxyDestinations:  []any{"domain1"},
+				},
+			},
+		})
+
+		diagnostics := aksResource.CreateContext(ctx, data, provider)
+
+		r.Empty(diagnostics)
+		r.Equal(clusterID, data.Id())
+		r.Equal("token", data.Get(FieldClusterToken))
+		r.Empty(data.Get(FieldClusterCredentialsId))
+	})
+
+	t.Run("read does not trigger credentials drift", func(t *testing.T) {
+		r := require.New(t)
+		mockClient, provider := newProvider(t)
+
+		mockClient.EXPECT().
+			ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+			Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{"credentialsId": "added-outside-terraform"}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+		aksResource := resourceAKSCluster()
+		state := sdkterraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{}), 0)
+		state.ID = clusterID
+
+		data := aksResource.Data(state)
+		diagnostics := aksResource.ReadContext(ctx, data, provider)
+
+		r.Empty(diagnostics)
+		r.Empty(data.Get(FieldAKSClusterClientID))
+		r.Equal("added-outside-terraform", data.Get(FieldClusterCredentialsId))
+	})
+
+	t.Run("read keeps proxy and CA in state only for credentialless clusters", func(t *testing.T) {
+		tests := []struct {
+			name          string
+			credentials   map[string]string
+			expectedProxy string
+		}{
+			{name: "credentialless keeps state", expectedProxy: "state-proxy"},
+			{
+				name: "credentialed follows API",
+				credentials: map[string]string{
+					FieldAKSClusterClientID:     "client-id",
+					FieldAKSClusterTenantID:     "tenant-id",
+					FieldAKSClusterClientSecret: "client-secret",
+					FieldClusterCredentialsId:   "credentials-id",
+				},
+				expectedProxy: "api-proxy",
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				r := require.New(t)
+				mockClient, provider := newProvider(t)
+
+				mockClient.EXPECT().
+					ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+					Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{
+						"credentialsId": "credentials-id",
+						"aks": {"region": "westeurope", "httpProxyConfig": {"httpProxy": "api-proxy"}}
+					}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+				aksResource := resourceAKSCluster()
+				state := &sdkterraform.InstanceState{ID: clusterID, Attributes: lo.Assign(map[string]string{
+					FieldAKSClusterName:               "aks-cluster",
+					FieldAKSClusterRegion:             "westeurope",
+					FieldAKSClusterSubscriptionID:     "subscription-id",
+					FieldAKSClusterNodeResourceGroup:  "node-rg",
+					"http_proxy_config.#":             "1",
+					"http_proxy_config.0.http_proxy":  "state-proxy",
+					"http_proxy_config.0.https_proxy": "",
+					"http_proxy_config.0.no_proxy.#":  "0",
+				}, tt.credentials)}
+
+				data := aksResource.Data(state)
+				diagnostics := aksResource.ReadContext(ctx, data, provider)
+
+				r.Empty(diagnostics)
+				r.Equal(tt.expectedProxy, data.Get("http_proxy_config.0.http_proxy"))
+
+				// The refreshed state plans clean against the same configuration.
+				cfg := map[string]any{
+					FieldAKSClusterName:              "aks-cluster",
+					FieldAKSClusterRegion:            "westeurope",
+					FieldAKSClusterSubscriptionID:    "subscription-id",
+					FieldAKSClusterNodeResourceGroup: "node-rg",
+					FieldAKSHttpProxyConfig:          []any{map[string]any{FieldAKSHttpProxyDestination: tt.expectedProxy}},
+				}
+				if tt.credentials != nil {
+					cfg[FieldAKSClusterClientID] = "client-id"
+					cfg[FieldAKSClusterTenantID] = "tenant-id"
+					cfg[FieldAKSClusterClientSecret] = "client-secret"
+				}
+				_, err := aksResource.SimpleDiff(ctx, data.State(), sdkterraform.NewResourceConfigRaw(cfg), nil)
+				r.NoError(err)
+			})
+		}
+	})
+
+	t.Run("update refused by apply-time guard keeps state unchanged", func(t *testing.T) {
+		tests := []struct {
+			name        string
+			state       map[string]string
+			config      map[string]any
+			expectedErr string
+		}{
+			{
+				name: "credentials removed",
+				state: map[string]string{
+					FieldAKSClusterClientID:     "client-id",
+					FieldAKSClusterTenantID:     "tenant-id",
+					FieldAKSClusterClientSecret: "client-secret",
+				},
+				config:      map[string]any{},
+				expectedErr: "credentials can't be removed",
+			},
+			{
+				name:  "node resource group changed",
+				state: map[string]string{FieldAKSClusterNodeResourceGroup: "node-rg"},
+				config: map[string]any{
+					FieldAKSClusterNodeResourceGroup: "other-rg",
+				},
+				expectedErr: "can't be changed on a cluster without credentials",
+			},
+			{
+				name:   "node resource group changed only in case",
+				state:  map[string]string{FieldAKSClusterNodeResourceGroup: "node-rg"},
+				config: map[string]any{FieldAKSClusterNodeResourceGroup: "NODE-RG"},
+			},
+			{
+				name:  "proxy settings added",
+				state: map[string]string{},
+				config: map[string]any{
+					FieldAKSHttpProxyConfig: []any{map[string]any{FieldAKSHttpProxyDestination: "http-proxy"}},
+				},
+				expectedErr: "can't be changed on a cluster without credentials",
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				r := require.New(t)
+				mockClient, provider := newProvider(t)
+				// Only the accepted update reads the cluster back.
+				mockClient.EXPECT().
+					ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+					DoAndReturn(func(context.Context, string, ...sdk.RequestEditorFn) (*http.Response, error) {
+						return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil
+					}).
+					MaxTimes(1)
+
+				aksResource := resourceAKSCluster()
+				state := sdkterraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{}), 0)
+				state.ID = clusterID
+				for k, v := range tt.state {
+					state.Attributes[k] = v
+				}
+
+				sm := schema.InternalMap(aksResource.Schema)
+				diff, err := sm.Diff(ctx, state, sdkterraform.NewResourceConfigRaw(tt.config), nil, nil, true)
+				r.NoError(err)
+				data, err := sm.Data(state, diff)
+				r.NoError(err)
+
+				diagnostics := aksResource.UpdateContext(ctx, data, provider)
+
+				if tt.expectedErr == "" {
+					r.Empty(diagnostics)
+					return
+				}
+				r.NotEmpty(diagnostics)
+				r.Contains(diagnostics[0].Summary, tt.expectedErr)
+				for k, v := range tt.state {
+					r.Equal(v, data.State().Attributes[k])
+				}
+				r.Empty(data.State().Attributes[FieldAKSHttpProxyConfig+".#"])
+			})
+		}
+	})
+
+	t.Run("read tolerates omitted credentialsId", func(t *testing.T) {
+		r := require.New(t)
+		mockClient, provider := newProvider(t)
+
+		mockClient.EXPECT().
+			ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+			Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+		aksResource := resourceAKSCluster()
+		state := sdkterraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{}), 0)
+		state.ID = clusterID
+
+		data := aksResource.Data(state)
+		diagnostics := aksResource.ReadContext(ctx, data, provider)
+
+		r.Empty(diagnostics)
+		r.Empty(data.Get(FieldClusterCredentialsId))
+	})
+}
+
+func TestAKSClusterResourceCreateWithoutCredentialsWarnings(t *testing.T) {
+	ctx := context.Background()
+	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
+	caCert := base64.StdEncoding.EncodeToString([]byte("-----BEGIN CERTIFICATE-----\nMIIBxTCCAW6gAwIBAgIRAO/3k3BZ6Dx5qQ==\n-----END CERTIFICATE-----"))
+	caCert2 := base64.StdEncoding.EncodeToString([]byte("-----BEGIN CERTIFICATE-----\nMIIBxTCCAW6gAwIBAgIRAO/3k3BZ6Dx5qA==\n-----END CERTIFICATE-----"))
+
+	tests := []struct {
+		name             string
+		config           map[string]any
+		registered       string
+		expectedCACerts  []string
+		expectedWarnings []string
+	}{
+		{
+			name:       "new cluster",
+			registered: fmt.Sprintf(`{"id": %q}`, clusterID),
+		},
+		{
+			name: "existing cluster with equivalent settings",
+			config: map[string]any{
+				FieldAKSHttpProxyConfig: []any{map[string]any{FieldAKSHttpProxyDestination: "http-proxy"}},
+			},
+			registered: fmt.Sprintf(`{"id": %q, "aks": {"httpProxyConfig": {"httpProxy": "http-proxy", "noProxy": []}, "caCertConfig": {"caCerts": []}}}`, clusterID),
+		},
+		{
+			name: "existing cluster with reordered no_proxy and CA certs",
+			config: map[string]any{
+				FieldAKSHttpProxyConfig: []any{map[string]any{FieldAKSNoProxyDestinations: []any{"a", "b"}}},
+				FieldAKSCaCertConfig:    []any{map[string]any{FieldAKSCaCerts: []any{caCert, caCert2}}},
+			},
+			registered:      fmt.Sprintf(`{"id": %q, "aks": {"httpProxyConfig": {"noProxy": ["b", "a"]}, "caCertConfig": {"caCerts": [%q, %q]}}}`, clusterID, caCert2, caCert),
+			expectedCACerts: []string{caCert, caCert2},
+		},
+		{
+			name: "existing cluster with different proxy",
+			config: map[string]any{
+				FieldAKSHttpProxyConfig: []any{map[string]any{FieldAKSHttpProxyDestination: "http-proxy"}},
+			},
+			registered:       fmt.Sprintf(`{"id": %q, "aks": {"httpProxyConfig": {"httpProxy": "other-proxy"}}}`, clusterID),
+			expectedWarnings: []string{"different proxy or CA settings"},
+		},
+		{
+			name: "existing cluster with different CA certs",
+			config: map[string]any{
+				FieldAKSCaCertConfig: []any{map[string]any{FieldAKSCaCerts: []any{caCert}}},
+			},
+			registered:       fmt.Sprintf(`{"id": %q}`, clusterID),
+			expectedCACerts:  []string{caCert},
+			expectedWarnings: []string{"different proxy or CA settings"},
+		},
+		{
+			name:             "existing cluster with credentials",
+			registered:       fmt.Sprintf(`{"id": %q, "credentialsId": "credentials-id"}`, clusterID),
+			expectedWarnings: []string{"already has cloud credentials"},
+		},
+		{
+			name: "existing cluster with credentials and different proxy",
+			config: map[string]any{
+				FieldAKSHttpProxyConfig: []any{map[string]any{FieldAKSHttpProxyDestination: "http-proxy"}},
+			},
+			registered:       fmt.Sprintf(`{"id": %q, "credentialsId": "credentials-id"}`, clusterID),
+			expectedWarnings: []string{"already has cloud credentials", "different proxy or CA settings"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := require.New(t)
+			mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+			provider := &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}}
+			jsonHeader := map[string][]string{"Content-Type": {"json"}}
+
+			// No UpdateCluster call is expected: the strict mock fails the test if one is made.
+			mockClient.EXPECT().
+				ExternalClusterAPIRegisterCluster(gomock.Any(), gomock.Any()).
+				DoAndReturn(func(_ context.Context, body sdk.ExternalClusterAPIRegisterClusterJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+					var gotCACerts []string
+					if body.Aks.CaCertConfig != nil {
+						gotCACerts = lo.FromPtr(body.Aks.CaCertConfig.CaCerts)
+					}
+					r.Equal(tt.expectedCACerts, gotCACerts)
+					return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(tt.registered))), Header: jsonHeader}, nil
+				})
+			mockClient.EXPECT().
+				ExternalClusterAPICreateClusterToken(gomock.Any(), clusterID, gomock.Any()).
+				Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{"token": "token"}`))), Header: jsonHeader}, nil)
+			mockClient.EXPECT().
+				ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+				Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(tt.registered))), Header: jsonHeader}, nil)
+
+			aksResource := resourceAKSCluster()
+			raw := lo.Assign(map[string]any{
+				FieldAKSClusterName:              "aks-cluster",
+				FieldAKSClusterRegion:            "westeurope",
+				FieldAKSClusterSubscriptionID:    "subscription-id",
+				FieldAKSClusterNodeResourceGroup: "node-rg",
+			}, tt.config)
+			data := schema.TestResourceDataRaw(t, aksResource.Schema, raw)
+
+			diagnostics := aksResource.CreateContext(ctx, data, provider)
+
+			r.Equal(clusterID, data.Id())
+			r.Len(diagnostics, len(tt.expectedWarnings))
+			for i, want := range tt.expectedWarnings {
+				r.Equal(diag.Warning, diagnostics[i].Severity)
+				r.Contains(diagnostics[i].Summary+diagnostics[i].Detail, want)
+			}
+		})
+	}
+}
+
+func TestAKSClusterResourceCreateWithCredentials(t *testing.T) {
+	r := require.New(t)
+	ctx := context.Background()
+	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
+	caCert := base64.StdEncoding.EncodeToString([]byte("-----BEGIN CERTIFICATE-----\nMIIBxTCCAW6gAwIBAgIRAO/3k3BZ6Dx5qQ==\n-----END CERTIFICATE-----"))
+	jsonHeader := map[string][]string{"Content-Type": {"json"}}
+
+	mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+	provider := &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}}
+
+	mockClient.EXPECT().
+		ExternalClusterAPIRegisterCluster(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(_ context.Context, body sdk.ExternalClusterAPIRegisterClusterJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+			r.Equal("http-proxy", lo.FromPtr(body.Aks.HttpProxyConfig.HttpProxy))
+			r.Equal([]string{caCert}, lo.FromPtr(body.Aks.CaCertConfig.CaCerts))
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id": %q}`, clusterID)))), Header: jsonHeader}, nil
+		})
+	mockClient.EXPECT().
+		ExternalClusterAPICreateClusterToken(gomock.Any(), clusterID, gomock.Any()).
+		Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{"token": "token"}`))), Header: jsonHeader}, nil)
+	mockClient.EXPECT().
+		ExternalClusterAPIUpdateCluster(gomock.Any(), clusterID, gomock.Any()).
+		DoAndReturn(func(_ context.Context, _ string, body sdk.ExternalClusterAPIUpdateClusterJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+			wantCredentials, err := sdk.ToCloudCredentialsAzure("client-id", "client-secret", "", "tenant-id", "subscription-id")
+			r.NoError(err)
+			r.Equal(wantCredentials, lo.FromPtr(body.Credentials))
+			r.Equal("http-proxy", lo.FromPtr(body.Aks.HttpProxyConfig.HttpProxy))
+			r.Equal([]string{caCert}, lo.FromPtr(body.Aks.CaCertConfig.CaCerts))
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{"credentialsId": "credentials-id"}`))), Header: jsonHeader}, nil
+		})
+	mockClient.EXPECT().
+		ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+		Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{"credentialsId": "credentials-id"}`))), Header: jsonHeader}, nil)
+
+	aksResource := resourceAKSCluster()
+	data := schema.TestResourceDataRaw(t, aksResource.Schema, map[string]any{
+		FieldAKSClusterName:              "aks-cluster",
+		FieldAKSClusterRegion:            "westeurope",
+		FieldAKSClusterSubscriptionID:    "subscription-id",
+		FieldAKSClusterNodeResourceGroup: "node-rg",
+		FieldAKSClusterClientID:          "client-id",
+		FieldAKSClusterTenantID:          "tenant-id",
+		FieldAKSClusterClientSecret:      "client-secret",
+		FieldAKSHttpProxyConfig:          []any{map[string]any{FieldAKSHttpProxyDestination: "http-proxy"}},
+		FieldAKSCaCertConfig:             []any{map[string]any{FieldAKSCaCerts: []any{caCert}}},
+	})
+
+	diagnostics := aksResource.CreateContext(ctx, data, provider)
+
+	r.Empty(diagnostics)
+	r.Equal(clusterID, data.Id())
+}
+
+func TestAKSClusterResourceCustomizeDiff(t *testing.T) {
+	ctx := context.Background()
+	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
+	// Value the SDK uses to mark config values as unknown at plan time.
+	const unknown = "74D93920-ED26-11E3-AC10-0800200C9A66"
+
+	baseState := map[string]string{
+		FieldAKSClusterName:              "aks-cluster",
+		FieldAKSClusterRegion:            "westeurope",
+		FieldAKSClusterSubscriptionID:    "subscription-id",
+		FieldAKSClusterNodeResourceGroup: "node-rg",
+	}
+	credentialsState := map[string]string{
+		FieldAKSClusterClientID:     "client-id",
+		FieldAKSClusterTenantID:     "tenant-id",
+		FieldAKSClusterClientSecret: "client-secret",
+	}
+	baseConfig := map[string]any{
+		FieldAKSClusterName:              "aks-cluster",
+		FieldAKSClusterRegion:            "westeurope",
+		FieldAKSClusterSubscriptionID:    "subscription-id",
+		FieldAKSClusterNodeResourceGroup: "node-rg",
+	}
+	credentialsConfig := map[string]any{
+		FieldAKSClusterClientID:     "client-id",
+		FieldAKSClusterTenantID:     "tenant-id",
+		FieldAKSClusterClientSecret: "client-secret",
+	}
+	proxyConfig := func(proxy string) map[string]any {
+		return map[string]any{FieldAKSHttpProxyConfig: []any{map[string]any{FieldAKSHttpProxyDestination: proxy}}}
+	}
+
+	tests := []struct {
+		name        string
+		id          string
+		state       map[string]string
+		config      map[string]any
+		expectedErr string
+		// Attributes the plan marks as forcing replacement.
+		expectedRequiresNew []string
+	}{
+		{
+			name:   "create or tainted replacement without credentials but with proxy",
+			config: lo.Assign(baseConfig, proxyConfig("http-proxy")),
+		},
+		{
+			name:        "credentials removed",
+			id:          clusterID,
+			state:       lo.Assign(baseState, credentialsState),
+			config:      baseConfig,
+			expectedErr: "terraform taint",
+		},
+		{
+			name:   "credentials unknown",
+			id:     clusterID,
+			state:  lo.Assign(baseState, credentialsState),
+			config: lo.Assign(baseConfig, map[string]any{FieldAKSClusterClientID: unknown}),
+		},
+		{
+			name:   "credentialed cluster changes proxy",
+			id:     clusterID,
+			state:  lo.Assign(baseState, credentialsState),
+			config: lo.Assign(baseConfig, credentialsConfig, proxyConfig("http-proxy")),
+		},
+		{
+			name:   "credentialless cluster unchanged",
+			id:     clusterID,
+			state:  baseState,
+			config: baseConfig,
+		},
+		{
+			name: "credentialless cluster config matches API with omitted no_proxy",
+			id:   clusterID,
+			state: lo.Assign(baseState, map[string]string{
+				"http_proxy_config.#":             "1",
+				"http_proxy_config.0.http_proxy":  "http-proxy",
+				"http_proxy_config.0.https_proxy": "",
+				"http_proxy_config.0.no_proxy.#":  "0",
+				"ca_cert_config.#":                "0",
+			}),
+			config: lo.Assign(baseConfig, proxyConfig("http-proxy")),
+		},
+		{
+			name:        "credentialless cluster gets proxy",
+			id:          clusterID,
+			state:       baseState,
+			config:      lo.Assign(baseConfig, proxyConfig("http-proxy")),
+			expectedErr: "can't be changed on a cluster registered without credentials",
+		},
+		{
+			name:  "credentialless cluster gets CA certs",
+			id:    clusterID,
+			state: baseState,
+			config: lo.Assign(baseConfig, map[string]any{
+				FieldAKSCaCertConfig: []any{map[string]any{FieldAKSCaCerts: []any{"cert"}}},
+			}),
+			expectedErr: "can't be changed on a cluster registered without credentials",
+		},
+		{
+			name:                "credentialless cluster changes subscription",
+			id:                  clusterID,
+			state:               baseState,
+			config:              lo.Assign(baseConfig, map[string]any{FieldAKSClusterSubscriptionID: "other-subscription"}),
+			expectedRequiresNew: []string{FieldAKSClusterSubscriptionID},
+		},
+		{
+			name:                "credentialless cluster changes node resource group",
+			id:                  clusterID,
+			state:               baseState,
+			config:              lo.Assign(baseConfig, map[string]any{FieldAKSClusterNodeResourceGroup: "other-rg"}),
+			expectedRequiresNew: []string{FieldAKSClusterNodeResourceGroup},
+		},
+		{
+			name:  "credentialless cluster changes subscription and proxy",
+			id:    clusterID,
+			state: baseState,
+			config: lo.Assign(baseConfig, proxyConfig("http-proxy"),
+				map[string]any{FieldAKSClusterSubscriptionID: "other-subscription"}),
+			expectedRequiresNew: []string{FieldAKSClusterSubscriptionID},
+		},
+		{
+			name:                "credentialless cluster changes only the case of node resource group",
+			id:                  clusterID,
+			state:               baseState,
+			config:              lo.Assign(baseConfig, map[string]any{FieldAKSClusterNodeResourceGroup: "NODE-RG"}),
+			expectedRequiresNew: nil,
+		},
+		{
+			name:                "credentialed cluster changes subscription",
+			id:                  clusterID,
+			state:               lo.Assign(baseState, credentialsState),
+			config:              lo.Assign(baseConfig, credentialsConfig, map[string]any{FieldAKSClusterSubscriptionID: "other-subscription"}),
+			expectedRequiresNew: nil,
+		},
+		{
+			name:                "credentials added together with subscription change",
+			id:                  clusterID,
+			state:               baseState,
+			config:              lo.Assign(baseConfig, credentialsConfig, map[string]any{FieldAKSClusterSubscriptionID: "other-subscription"}),
+			expectedRequiresNew: []string{FieldAKSClusterSubscriptionID},
+		},
+		{
+			name:                "credentials added together with node resource group change",
+			id:                  clusterID,
+			state:               baseState,
+			config:              lo.Assign(baseConfig, credentialsConfig, map[string]any{FieldAKSClusterNodeResourceGroup: "other-rg"}),
+			expectedRequiresNew: []string{FieldAKSClusterNodeResourceGroup},
+		},
+		{
+			name:   "credentials added together with proxy",
+			id:     clusterID,
+			state:  baseState,
+			config: lo.Assign(baseConfig, credentialsConfig, proxyConfig("http-proxy")),
+		},
+		{
+			name:                "credentials removed together with subscription change",
+			id:                  clusterID,
+			state:               lo.Assign(baseState, credentialsState),
+			config:              lo.Assign(baseConfig, map[string]any{FieldAKSClusterSubscriptionID: "other-subscription"}),
+			expectedRequiresNew: []string{FieldAKSClusterSubscriptionID},
+		},
+		{
+			name:                "credentials removed together with name change",
+			id:                  clusterID,
+			state:               lo.Assign(baseState, credentialsState),
+			config:              lo.Assign(baseConfig, map[string]any{FieldAKSClusterName: "other-name"}),
+			expectedRequiresNew: []string{FieldAKSClusterName},
+		},
+		{
+			name:                "credentialless cluster changes name and proxy",
+			id:                  clusterID,
+			state:               baseState,
+			config:              lo.Assign(baseConfig, proxyConfig("http-proxy"), map[string]any{FieldAKSClusterName: "other-name"}),
+			expectedRequiresNew: []string{FieldAKSClusterName},
+		},
+		{
+			name:   "credentialless cluster subscription unknown",
+			id:     clusterID,
+			state:  baseState,
+			config: lo.Assign(baseConfig, map[string]any{FieldAKSClusterSubscriptionID: unknown}),
+		},
+		{
+			name:   "credentialless cluster proxy unknown",
+			id:     clusterID,
+			state:  baseState,
+			config: lo.Assign(baseConfig, proxyConfig(unknown)),
+		},
+		{
+			name:   "credentials added to credentialless cluster together with proxy",
+			id:     clusterID,
+			state:  baseState,
+			config: lo.Assign(baseConfig, credentialsConfig, proxyConfig("http-proxy")),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := require.New(t)
+			aksResource := resourceAKSCluster()
+			state := &sdkterraform.InstanceState{ID: tt.id, Attributes: tt.state}
+
+			// SimpleDiff is the path the SDK takes when Terraform plans a resource change.
+			diff, err := aksResource.SimpleDiff(ctx, state, sdkterraform.NewResourceConfigRaw(tt.config), nil)
+
+			if tt.expectedErr != "" {
+				r.ErrorContains(err, tt.expectedErr)
+				return
+			}
+			r.NoError(err)
+			if tt.id == "" {
+				return
+			}
+			var requiresNew []string
+			for k, attr := range diff.Attributes {
+				if attr != nil && attr.RequiresNew {
+					requiresNew = append(requiresNew, k)
+				}
+			}
+			r.ElementsMatch(tt.expectedRequiresNew, requiresNew)
+		})
+	}
 }
 
 func TestAccAKS_ResourceAKSCluster(t *testing.T) {
@@ -639,6 +1399,40 @@ func TestAccAKS_ResourceAKSCluster(t *testing.T) {
 			},
 		},
 	})
+}
+
+func TestAccAKS_ResourceAKSClusterWithoutCredentials(t *testing.T) {
+	clusterName := fmt.Sprintf("%v-aks-nocreds-%v", ResourcePrefix, acctest.RandString(8))
+	const clusterResourceName = "castai_aks_cluster.test"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: providerFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAKSWithoutCredentialsConfig(clusterName),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(clusterResourceName, "name", clusterName),
+					resource.TestCheckResourceAttr(clusterResourceName, "region", "westeurope"),
+					resource.TestCheckResourceAttr(clusterResourceName, "credentials_id", ""),
+					resource.TestCheckNoResourceAttr(clusterResourceName, "client_id"),
+					resource.TestCheckResourceAttrSet(clusterResourceName, "cluster_token"),
+				),
+			},
+		},
+	})
+}
+
+func testAccAKSWithoutCredentialsConfig(clusterName string) string {
+	subscriptionID := os.Getenv("ARM_SUBSCRIPTION_ID")
+	return fmt.Sprintf(`
+resource "castai_aks_cluster" "test" {
+  name                = %[1]q
+  region              = "westeurope"
+  subscription_id     = %[2]q
+  node_resource_group = "%[1]s-ng"
+}
+`, clusterName, subscriptionID)
 }
 
 func testAccAKSWithClientSecretConfig(clusterName string) string {
