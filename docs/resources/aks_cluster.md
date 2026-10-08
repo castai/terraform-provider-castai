@@ -54,6 +54,7 @@ resource "castai_aks_cluster" "this" {
 - `cluster_token` (String, Sensitive) CAST AI cluster token.
 - `credentials_id` (String) CAST AI internal credentials ID
 - `id` (String) The ID of this resource.
+- `kent` (List of Object) KENT status of the cluster, detected from the Karpenter installation reported by the CAST AI agent. Empty until the agent reports and refreshed at most hourly, so reference it as `one(<resource>.kent[*].eligibility)` rather than `kent[0]`. Attributes: `eligibility` is `ELIGIBLE` or `NOT_SUPPORTED` (clusters with cloud credentials are never eligible); `controller_mode` is `SELF_HOSTED`, `MANAGED_OUT_OF_BAND` (e.g. AKS Node Auto Provisioning) or `CAST_MANAGED`; `karpenter_version` is the self-hosted Karpenter version, and `SELF_HOSTED` with an empty version means no Karpenter was detected. (see [below for nested schema](#nestedatt--kent))
 - `organization_id` (String) CAST AI organization ID
 
 <a id="nestedblock--ca_cert_config"></a>
@@ -82,3 +83,13 @@ Optional:
 - `create` (String)
 - `delete` (String)
 - `update` (String)
+
+
+<a id="nestedatt--kent"></a>
+### Nested Schema for `kent`
+
+Read-Only:
+
+- `controller_mode` (String)
+- `eligibility` (String)
+- `karpenter_version` (String)

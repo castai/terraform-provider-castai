@@ -82,6 +82,7 @@ func TestEKSClusterResourceReadContext(t *testing.T) {
 account_id = 487609000000
 assume_role_arn = 
 credentials_id = 9b8d0456-177b-4a3d-b162-e68030d656aa
+kent.# = 0
 name = eks-cluster
 organization_id = 2836f775-aaaa-eeee-bbbb-3d3c29512692
 region = eu-central-1
@@ -232,6 +233,44 @@ Tainted = false
 		r.Nil(result)
 		r.Empty(data.Get(FieldEKSClusterAssumeRoleArn))
 		r.Equal("added-outside-terraform", data.Get(FieldClusterCredentialsId))
+	})
+
+	t.Run("read should populate kent status", func(t *testing.T) {
+		r := require.New(t)
+		mockctrl := gomock.NewController(t)
+		mockClient := mock_sdk.NewMockClientInterface(mockctrl)
+		provider := &ProviderConfig{
+			api: &sdk.ClientWithResponses{
+				ClientInterface: mockClient,
+			},
+		}
+
+		body := io.NopCloser(bytes.NewReader([]byte(`{
+  "credentialsId": "",
+  "attributes": {
+    "karpenter": {
+      "version": "1.7.1",
+      "controllerMode": "SELF_HOSTED",
+      "kentEligibility": "ELIGIBLE"
+    }
+  }
+}`)))
+		mockClient.EXPECT().
+			ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+			Return(&http.Response{StatusCode: 200, Body: body, Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+		resource := resourceEKSCluster()
+
+		val := cty.ObjectVal(map[string]cty.Value{})
+		state := terraform.NewInstanceStateShimmedFromValue(val, 0)
+		state.ID = clusterID
+
+		data := resource.Data(state)
+		result := resource.ReadContext(ctx, data, provider)
+		r.Nil(result)
+		r.Equal("ELIGIBLE", data.Get("kent.0.eligibility"))
+		r.Equal("SELF_HOSTED", data.Get("kent.0.controller_mode"))
+		r.Equal("1.7.1", data.Get("kent.0.karpenter_version"))
 	})
 
 	t.Run("read tolerates omitted credentialsId", func(t *testing.T) {

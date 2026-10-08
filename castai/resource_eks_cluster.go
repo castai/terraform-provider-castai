@@ -88,6 +88,7 @@ func resourceEKSCluster() *schema.Resource {
 				Computed:    true,
 				Description: "CAST AI organization ID",
 			},
+			FieldClusterKent: clusterKentSchema(),
 		},
 	}
 }
@@ -182,6 +183,9 @@ func resourceCastaiEKSClusterRead(ctx context.Context, data *schema.ResourceData
 	}
 	if err := data.Set(FieldClusterOrganizationId, toString(resp.JSON200.OrganizationId)); err != nil {
 		return diag.FromErr(fmt.Errorf("setting organization id: %w", err))
+	}
+	if err := data.Set(FieldClusterKent, flattenClusterKent(resp.JSON200)); err != nil {
+		return diag.FromErr(fmt.Errorf("setting kent: %w", err))
 	}
 
 	return nil

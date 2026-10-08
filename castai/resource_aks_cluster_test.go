@@ -95,6 +95,7 @@ http_proxy_config.0.https_proxy = https-proxy
 http_proxy_config.0.no_proxy.# = 2
 http_proxy_config.0.no_proxy.0 = domain1
 http_proxy_config.0.no_proxy.1 = domain2
+kent.# = 0
 organization_id = 2836f775-aaaa-eeee-bbbb-3d3c29512692
 region = westeurope
 Tainted = false
@@ -161,6 +162,7 @@ Tainted = false
 client_id = client-id
 credentials_id = 9b8d0456-177b-4a3d-b162-e68030d656aa
 http_proxy_config.# = 0
+kent.# = 0
 organization_id = 2836f775-aaaa-eeee-bbbb-3d3c29512692
 region = westeurope
 Tainted = false
@@ -799,6 +801,30 @@ func TestAKSClusterResourceWithoutCredentials(t *testing.T) {
 				r.NoError(err)
 			})
 		}
+	})
+
+	t.Run("read populates kent status", func(t *testing.T) {
+		r := require.New(t)
+		mockClient, provider := newProvider(t)
+
+		mockClient.EXPECT().
+			ExternalClusterAPIGetCluster(gomock.Any(), clusterID).
+			Return(&http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader([]byte(`{
+				"credentialsId": "",
+				"attributes": {"karpenter": {"controllerMode": "MANAGED_OUT_OF_BAND", "kentEligibility": "ELIGIBLE"}}
+			}`))), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+		aksResource := resourceAKSCluster()
+		state := sdkterraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{}), 0)
+		state.ID = clusterID
+
+		data := aksResource.Data(state)
+		diagnostics := aksResource.ReadContext(ctx, data, provider)
+
+		r.Empty(diagnostics)
+		r.Equal("ELIGIBLE", data.Get("kent.0.eligibility"))
+		r.Equal("MANAGED_OUT_OF_BAND", data.Get("kent.0.controller_mode"))
+		r.Empty(data.Get("kent.0.karpenter_version"))
 	})
 
 	t.Run("update refused by apply-time guard keeps state unchanged", func(t *testing.T) {
