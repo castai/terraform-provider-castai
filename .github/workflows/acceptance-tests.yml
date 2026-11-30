@@ -259,5 +259,6 @@ jobs:
       - name: Acceptance test
         env:
           ACCEPTANCE_TEST_ORGANIZATION_ID: ${{ vars.TF_ACCEPTANCE_TEST_ORGANIZATION_ID }}
+          CASTAI_ENTERPRISE_ORGANIZATION_ID: ${{ vars.TF_ACCEPTANCE_TEST_ENTERPRISE_ORGANIZATION_ID }}
         run: make testacc-cloud-agnostic
 
