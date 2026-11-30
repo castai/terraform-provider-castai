@@ -55,54 +55,64 @@ func dataSourceServiceAccounts() *schema.Resource {
 // computed fields are shared with the singular castai_service_account data
 // source.
 func serviceAccountSchemaResource() *schema.Resource {
-	return &schema.Resource{
-		Schema: map[string]*schema.Schema{
-			"id": {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Service account UUID, e.g. to reference a subject in castai_role_bindings.",
-			},
-			"name": {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Service account name.",
-			},
-			FieldServiceAccountDescription: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Service account description.",
-			},
-			FieldServiceAccountEmail: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Email of the service account.",
-			},
-			FieldServiceAccountManagedBy: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "How the service account was created, e.g. console or terraform.",
-			},
-			FieldServiceAccountAccessModel: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "How the service account gets its permissions: ACCESS_MODEL_ROLE_BASED or ACCESS_MODEL_FINE_GRAINED.",
-			},
-			FieldServiceAccountKeysCount: {
-				Type:        schema.TypeInt,
-				Computed:    true,
-				Description: "Number of keys associated with the service account.",
-			},
-			FieldServiceAccountCreatedAt: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Creation timestamp (RFC3339), empty when unknown.",
-			},
-			FieldServiceAccountAuthor: {
-				Type:        schema.TypeList,
-				Computed:    true,
-				Description: "Author of the service account.",
-				Elem:        serviceAccountAuthorSchemaResource(),
-			},
+	fields := map[string]*schema.Schema{
+		"id": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "Service account UUID, e.g. to reference a subject in castai_role_bindings.",
+		},
+		"name": {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "Service account name.",
+		},
+	}
+	for name, field := range serviceAccountComputedFields() {
+		fields[name] = field
+	}
+	return &schema.Resource{Schema: fields}
+}
+
+// serviceAccountComputedFields returns the service account fields shared
+// between the castai_service_account data source output and the
+// castai_service_accounts list element.
+func serviceAccountComputedFields() map[string]*schema.Schema {
+	return map[string]*schema.Schema{
+		FieldServiceAccountDescription: {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "Service account description.",
+		},
+		FieldServiceAccountEmail: {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "Email of the service account.",
+		},
+		FieldServiceAccountManagedBy: {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "How the service account was created, e.g. console or terraform.",
+		},
+		FieldServiceAccountAccessModel: {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "How the service account gets its permissions: ACCESS_MODEL_ROLE_BASED or ACCESS_MODEL_FINE_GRAINED.",
+		},
+		FieldServiceAccountKeysCount: {
+			Type:        schema.TypeInt,
+			Computed:    true,
+			Description: "Number of keys associated with the service account.",
+		},
+		FieldServiceAccountCreatedAt: {
+			Type:        schema.TypeString,
+			Computed:    true,
+			Description: "Creation timestamp (RFC3339), empty when unknown.",
+		},
+		FieldServiceAccountAuthor: {
+			Type:        schema.TypeList,
+			Computed:    true,
+			Description: "Author of the service account.",
+			Elem:        serviceAccountAuthorSchemaResource(),
 		},
 	}
 }
@@ -142,12 +152,17 @@ func dataSourceServiceAccountsRead(ctx context.Context, d *schema.ResourceData, 
 // listServiceAccounts fetches all service accounts of an organization,
 // following the pagination cursor until every page is retrieved. When
 // nameFilter is set, it is passed to the API as the server-side
-// serviceAccountName filter, and the results are additionally narrowed to an
-// exact name match client-side: the API does not document whether that filter
-// is an exact match, and the singular lookup must not return partial matches.
+// serviceAccountName filter to reduce the payload, and the fully collected
+// result is additionally narrowed to an exact name match client-side: the
+// server-side matching semantics are not part of the API contract, and the
+// singular lookup must return exact matches only. Filtering happens after the
+// full collection, so the outcome never depends on per-page response shapes.
+//
 // Termination is driven purely by the empty next cursor; a repeated cursor is
 // cut off by the seen-cursors guard, and the page cap bounds the loop
-// regardless. The result is sorted by ID to keep output stable across reads.
+// regardless. Entries are deduplicated by ID (entries with a missing ID are
+// always kept), and the result is sorted by ID to keep output stable across
+// reads.
 func listServiceAccounts(ctx context.Context, client sdk.ClientWithResponsesInterface, organizationID string, nameFilter *string) ([]sdk.CastaiServiceaccountsV1beta1ServiceAccount, error) {
 	serviceAccounts := make([]sdk.CastaiServiceaccountsV1beta1ServiceAccount, 0)
 	seenServiceAccountIDs := make(map[string]bool)
@@ -169,20 +184,23 @@ func listServiceAccounts(ctx context.Context, client sdk.ClientWithResponsesInte
 		if e := sdk.CheckOKResponse(resp, err); e != nil {
 			return nil, fmt.Errorf("listing service accounts: %w", e)
 		}
-		if resp == nil || resp.JSON200 == nil {
+		if resp == nil {
+			return nil, fmt.Errorf("unexpected nil response from listing service accounts (status check returned OK)")
+		}
+		if resp.JSON200 == nil {
 			return nil, fmt.Errorf("unexpected empty response from listing service accounts")
 		}
 
 		// Deduplicate by id: overlapping pages at cursor boundaries must not
-		// yield the same service account twice.
+		// yield the same service account twice. Entries without an id are
+		// always kept so a malformed payload cannot silently drop accounts.
 		for _, sa := range lo.FromPtr(resp.JSON200.ServiceAccounts) {
 			saID := lo.FromPtr(sa.Id)
-			if seenServiceAccountIDs[saID] {
-				continue
-			}
-			seenServiceAccountIDs[saID] = true
-			if nameFilter != nil && lo.FromPtr(sa.Name) != *nameFilter {
-				continue
+			if saID != "" {
+				if seenServiceAccountIDs[saID] {
+					continue
+				}
+				seenServiceAccountIDs[saID] = true
 			}
 			serviceAccounts = append(serviceAccounts, sa)
 		}
@@ -201,6 +219,12 @@ func listServiceAccounts(ctx context.Context, client sdk.ClientWithResponsesInte
 	slices.SortStableFunc(serviceAccounts, func(a, b sdk.CastaiServiceaccountsV1beta1ServiceAccount) int {
 		return strings.Compare(lo.FromPtr(a.Id), lo.FromPtr(b.Id))
 	})
+
+	if nameFilter != nil {
+		serviceAccounts = lo.Filter(serviceAccounts, func(sa sdk.CastaiServiceaccountsV1beta1ServiceAccount, _ int) bool {
+			return lo.FromPtr(sa.Name) == *nameFilter
+		})
+	}
 
 	return serviceAccounts, nil
 }

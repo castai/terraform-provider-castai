@@ -41,7 +41,7 @@ func TestServiceAccountDataSource_MatchingNameReturnsServiceAccount(t *testing.T
 	r.Equal("sa-1", state.ID)
 	r.Equal("sa-1", state.Attributes["id"])
 
-	r.Equal("ci-deployer", data.Get(FieldServiceAccountLookupName).(string))
+	r.Equal("ci-deployer", data.Get(FieldServiceAccountName).(string))
 	r.Equal("CI deployments", data.Get(FieldServiceAccountDescription).(string))
 	r.Equal("ci@cast.ai", data.Get(FieldServiceAccountEmail).(string))
 	r.Equal("terraform", data.Get(FieldServiceAccountManagedBy).(string))

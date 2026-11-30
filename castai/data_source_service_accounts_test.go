@@ -28,7 +28,7 @@ func serviceAccountsTestSingularState(t *testing.T, name string) *terraform.Inst
 
 	return terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
 		FieldServiceAccountOrganizationID: cty.StringVal(serviceAccountsTestOrganizationID),
-		FieldServiceAccountLookupName:     cty.StringVal(name),
+		FieldServiceAccountName:           cty.StringVal(name),
 	}), 0)
 }
 
@@ -227,6 +227,42 @@ func TestServiceAccountsDataSource_RepeatedCursorTerminates(t *testing.T) {
 
 	accounts := serviceAccountsTestFromState(t, data)
 	r.Len(accounts, 1)
+}
+
+// TestServiceAccountsDataSource_TooManyPages covers the page cap: a server
+// that keeps returning a fresh cursor must hit serviceAccountsListMaxPages
+// and fail with an explicit error instead of looping forever.
+func TestServiceAccountsDataSource_TooManyPages(t *testing.T) {
+	t.Parallel()
+
+	r := require.New(t)
+	ctrl := gomock.NewController(t)
+	mockClient := mock_sdk.NewMockClientInterface(ctrl)
+
+	// Every page advertises a next cursor and returns a fresh account, so the
+	// only thing that can stop the loop is the page cap. Exactly
+	// serviceAccountsListMaxPages calls may happen; one more would fail the
+	// gomock expectation.
+	page := 0
+	mockClient.EXPECT().
+		ServiceAccountsAPIListServiceAccounts(gomock.Any(), serviceAccountsTestOrganizationID, gomock.Any()).
+		DoAndReturn(func(_ context.Context, _ string, _ *sdk.ServiceAccountsAPIListServiceAccountsParams, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+			page++
+			return serviceAccountsTestResponse(t,
+				serviceAccountsTestAccount(fmt.Sprintf("sa-%d", page), fmt.Sprintf("sa-%d", page), ""),
+				fmt.Sprintf("cursor-%d", page),
+			), nil
+		}).
+		Times(serviceAccountsListMaxPages)
+
+	resource := dataSourceServiceAccounts()
+	data := resource.Data(serviceAccountsTestPluralState(t))
+	result := resource.ReadContext(context.Background(), data, &ProviderConfig{
+		api: &sdk.ClientWithResponses{ClientInterface: mockClient},
+	})
+
+	r.True(result.HasError())
+	r.Contains(result[0].Summary, fmt.Sprintf("exceeded maximum of %d pages", serviceAccountsListMaxPages))
 }
 
 func TestServiceAccountsDataSource_APIError(t *testing.T) {

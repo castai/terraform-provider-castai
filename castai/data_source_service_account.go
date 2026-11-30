@@ -10,10 +10,6 @@ import (
 	"github.com/samber/lo"
 )
 
-const (
-	FieldServiceAccountLookupName = "name"
-)
-
 func dataSourceServiceAccount() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceServiceAccountRead,
@@ -21,63 +17,33 @@ func dataSourceServiceAccount() *schema.Resource {
 			"name, including ones created through the console. The resolved ID is the subject id for " +
 			"castai_role_bindings without hardcoding it. The data source errors if no service account with the " +
 			"given name exists.",
-		Schema: map[string]*schema.Schema{
-			FieldServiceAccountOrganizationID: {
-				Type:             schema.TypeString,
-				Required:         true,
-				ValidateDiagFunc: validation.ToDiagFunc(validation.IsUUID),
-				Description:      "Cast AI organization ID.",
-			},
-			FieldServiceAccountLookupName: {
-				Type:             schema.TypeString,
-				Required:         true,
-				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
-				Description:      "Exact, case-sensitive name of the service account to look up.",
-			},
-			FieldServiceAccountDescription: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Service account description.",
-			},
-			FieldServiceAccountEmail: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Email of the service account.",
-			},
-			FieldServiceAccountManagedBy: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "How the service account was created, e.g. console or terraform.",
-			},
-			FieldServiceAccountAccessModel: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "How the service account gets its permissions: ACCESS_MODEL_ROLE_BASED or ACCESS_MODEL_FINE_GRAINED.",
-			},
-			FieldServiceAccountKeysCount: {
-				Type:        schema.TypeInt,
-				Computed:    true,
-				Description: "Number of keys associated with the service account.",
-			},
-			FieldServiceAccountCreatedAt: {
-				Type:        schema.TypeString,
-				Computed:    true,
-				Description: "Creation timestamp (RFC3339), empty when unknown.",
-			},
-			FieldServiceAccountAuthor: {
-				Type:        schema.TypeList,
-				Computed:    true,
-				Description: "Author of the service account.",
-				Elem:        serviceAccountAuthorSchemaResource(),
-			},
-		},
+		Schema: func() map[string]*schema.Schema {
+			fields := map[string]*schema.Schema{
+				FieldServiceAccountOrganizationID: {
+					Type:             schema.TypeString,
+					Required:         true,
+					ValidateDiagFunc: validation.ToDiagFunc(validation.IsUUID),
+					Description:      "Cast AI organization ID.",
+				},
+				FieldServiceAccountName: {
+					Type:             schema.TypeString,
+					Required:         true,
+					ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
+					Description:      "Exact, case-sensitive name of the service account to look up.",
+				},
+			}
+			for name, field := range serviceAccountComputedFields() {
+				fields[name] = field
+			}
+			return fields
+		}(),
 	}
 }
 
 func dataSourceServiceAccountRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*ProviderConfig).api
 	organizationID := d.Get(FieldServiceAccountOrganizationID).(string)
-	name := d.Get(FieldServiceAccountLookupName).(string)
+	name := d.Get(FieldServiceAccountName).(string)
 
 	// The name narrows the payload server-side (serviceAccountName filter);
 	// listServiceAccounts additionally enforces an exact match client-side,
@@ -99,12 +65,18 @@ func dataSourceServiceAccountRead(ctx context.Context, d *schema.ResourceData, m
 
 	sa := serviceAccounts[0]
 	d.SetId(lo.FromPtr(sa.Id))
-	for name, value := range serviceAccountToMap(sa) {
-		if name == "id" || name == "name" {
-			continue
-		}
-		if err := d.Set(name, value); err != nil {
-			return diag.FromErr(fmt.Errorf("setting %s: %w", name, err))
+	mapped := serviceAccountToMap(sa)
+	for _, key := range []string{
+		FieldServiceAccountDescription,
+		FieldServiceAccountEmail,
+		FieldServiceAccountManagedBy,
+		FieldServiceAccountAccessModel,
+		FieldServiceAccountKeysCount,
+		FieldServiceAccountCreatedAt,
+		FieldServiceAccountAuthor,
+	} {
+		if err := d.Set(key, mapped[key]); err != nil {
+			return diag.FromErr(fmt.Errorf("setting %s: %w", key, err))
 		}
 	}
 
