@@ -1897,6 +1897,93 @@ func TestSSOConnection_UpdateContext_EmailDomainRecords(t *testing.T) {
 	})
 }
 
+// Issuance failures fail the apply on Update (retry immediately) but only warn on Create
+// (the fresh connection must not be tainted into a destroy/recreate loop).
+func TestSSOConnection_EmailDomainRecordsFailureSeverity(t *testing.T) {
+	t.Run("update fails the apply when issuance fails", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, mockOrgClient := newSSOTestProvider(t)
+		connectionID := uuid.NewString()
+		orgID := uuid.NewString()
+
+		mockClient.EXPECT().
+			SSOAPIUpdateSSOConnection(gomock.Any(), connectionID, gomock.Any()).
+			Return(&http.Response{
+				StatusCode: 200,
+				Header:     map[string][]string{"Content-Type": {"json"}},
+				Body:       io.NopCloser(bytes.NewReader([]byte(`{"name":"test_sso","status":"STATUS_ACTIVE"}`))),
+			}, nil)
+
+		mockOrgClient.EXPECT().
+			SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensWithResponse(gomock.Any(), orgID, gomock.Any()).
+			Return(&organization_management.SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusInternalServerError},
+				Body:         []byte(`{"message":"boom"}`),
+			}, nil)
+
+		resource := resourceSSOConnection()
+		data := schema.TestResourceDataRaw(t, resource.Schema, map[string]interface{}{
+			FieldSSOConnectionEmailDomain:    "new.com",
+			FieldSSOConnectionOrganizationID: orgID,
+		})
+		data.SetId(connectionID)
+
+		result := resource.UpdateContext(context.Background(), data, provider)
+		r.True(result.HasError())
+		r.Len(result, 1)
+		r.Equal(diag.Error, result[0].Severity)
+	})
+
+	t.Run("create only warns when issuance fails and keeps the connection", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, mockOrgClient := newSSOTestProvider(t)
+		connectionID := uuid.NewString()
+		orgID := uuid.NewString()
+
+		mockClient.EXPECT().
+			SSOAPICreateSSOConnection(gomock.Any(), gomock.Any()).
+			Return(&http.Response{
+				StatusCode: 200,
+				Header:     map[string][]string{"Content-Type": {"json"}},
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE"}`, connectionID)))),
+			}, nil)
+
+		mockOrgClient.EXPECT().
+			SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensWithResponse(gomock.Any(), orgID, gomock.Any()).
+			Return(&organization_management.SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusInternalServerError},
+				Body:         []byte(`{"message":"boom"}`),
+			}, nil)
+
+		mockClient.EXPECT().
+			SSOAPIGetSSOConnection(gomock.Any(), connectionID).
+			Return(okSSOGetConnectionResponse(connectionID), nil)
+
+		mockOrgClient.EXPECT().
+			SettingsAPIGetSettingsWithResponse(gomock.Any(), orgID).
+			Return(okOrgSettingsGetResponse(nil), nil)
+
+		resource := resourceSSOConnection()
+		val := cty.ObjectVal(map[string]cty.Value{
+			FieldSSOConnectionName:           cty.StringVal("test_sso"),
+			FieldSSOConnectionEmailDomain:    cty.StringVal("pending.com"),
+			FieldSSOConnectionOrganizationID: cty.StringVal(orgID),
+		})
+		state := sdkterraform.NewInstanceStateShimmedFromValue(val, 0)
+		state.RawConfig = val
+		data := resource.Data(state)
+
+		result := resource.CreateContext(context.Background(), data, provider)
+		// Warning only: the connection stays in state (not tainted) and a later update retries.
+		r.False(result.HasError())
+		r.Len(result, 1)
+		r.Equal(diag.Warning, result[0].Severity)
+		r.Equal(connectionID, data.Id())
+	})
+}
+
 func TestSSOConnection_ReadContext_BlockInvitations(t *testing.T) {
 	t.Run("read keeps prior block_invitations when the settings response omits the field", func(t *testing.T) {
 		t.Parallel()

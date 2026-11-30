@@ -333,8 +333,10 @@ func resourceCastaiSSOConnectionCreate(ctx context.Context, data *schema.Resourc
 
 	// Issue verification records for the connection's claimed email domains. The record is
 	// returned by the API exactly once when issued and is persisted in state; issuance
-	// never happens in Read, so plan refreshes cannot rotate a verification secret.
-	issueDiags := ensureEmailDomainRecords(ctx, meta, data)
+	// never happens in Read, so plan refreshes cannot rotate a verification secret. A
+	// failure here is a warning: the fresh connection must not be tainted into a
+	// destroy/recreate loop just to retry a token issuance.
+	issueDiags := ensureEmailDomainRecords(ctx, meta, data, diag.Warning)
 	if issueDiags.HasError() {
 		return append(syncDiags, issueDiags...)
 	}
@@ -523,8 +525,9 @@ func resourceCastaiSSOConnectionUpdate(ctx context.Context, data *schema.Resourc
 
 	// Issue verification records for claimed domains that do not have one in state yet
 	// (newly added domains, or a lost state). Issuance never happens in Read, so a plan
-	// refresh never rotates a verification secret.
-	issueDiags := ensureEmailDomainRecords(ctx, meta, data)
+	// refresh never rotates a verification secret. A failure here is an error: the apply
+	// fails and is retried, instead of leaving a new domain silently without a record.
+	issueDiags := ensureEmailDomainRecords(ctx, meta, data, diag.Error)
 	if issueDiags.HasError() {
 		return append(syncDiags, issueDiags...)
 	}
@@ -767,18 +770,18 @@ func previousEmailDomainRecords(data *schema.ResourceData) map[string]map[string
 	return previous
 }
 
-// claimedEmailDomains returns the deduplicated email domains claimed by this connection.
+// claimedEmailDomains returns the email domains claimed by this connection. Duplicates are
+// fine: the backend deduplicates domains, so a domain repeated in additional_email_domains
+// is simply claimed once.
 func claimedEmailDomains(data *schema.ResourceData) []string {
 	claimed := []string{}
 	if v := data.Get(FieldSSOConnectionEmailDomain).(string); v != "" {
 		claimed = append(claimed, v)
 	}
 	for _, v := range data.Get(FieldSSOConnectionAdditionalEmailDomains).([]any) {
-		s, ok := v.(string)
-		if !ok || s == "" || slices.Contains(claimed, s) {
-			continue
+		if s, ok := v.(string); ok && s != "" {
+			claimed = append(claimed, s)
 		}
-		claimed = append(claimed, s)
 	}
 	return claimed
 }
@@ -787,10 +790,14 @@ func claimedEmailDomains(data *schema.ResourceData) []string {
 // that do not have one in state yet (fresh connections, newly added domains, or lost
 // state). The record is returned by the API exactly once when issued and is persisted in
 // state here so later refreshes can preserve it (see setEmailDomainValidation) — issuance
-// deliberately never happens in Read, so a plan refresh cannot rotate a secret. Failures
-// are reported as warnings so the connection is not tainted; a subsequent update retries
-// for any domain that is still missing a record.
-func ensureEmailDomainRecords(ctx context.Context, meta interface{}, data *schema.ResourceData) diag.Diagnostics {
+// deliberately never happens in Read, so a plan refresh cannot rotate a secret.
+//
+// failures are reported with failureSeverity: Create passes diag.Warning so the freshly
+// created connection is not tainted into a destroy/recreate loop, while Update passes
+// diag.Error so a failed apply is retried immediately instead of leaving a new domain
+// silently without a verification record; a subsequent update retries for any domain that
+// is still missing a record.
+func ensureEmailDomainRecords(ctx context.Context, meta interface{}, data *schema.ResourceData, failureSeverity diag.Severity) diag.Diagnostics {
 	// The issuance endpoint is org-scoped; without organization_id (legacy state, unit-test
 	// shims) records can neither be issued nor referenced — skip silently, the refresh
 	// warning still tells the user the claim is unverified.
@@ -818,7 +825,7 @@ func ensureEmailDomainRecords(ctx context.Context, meta interface{}, data *schem
 	if err != nil {
 		return diag.Diagnostics{
 			diag.Diagnostic{
-				Severity: diag.Warning,
+				Severity: failureSeverity,
 				Summary:  "failed issuing SSO email-domain verification records",
 				Detail:   fmt.Sprintf("domains %v: %v", needRecord, err),
 			},
@@ -843,7 +850,7 @@ func ensureEmailDomainRecords(ctx context.Context, meta interface{}, data *schem
 	if len(missing) > 0 {
 		return diag.Diagnostics{
 			diag.Diagnostic{
-				Severity: diag.Warning,
+				Severity: failureSeverity,
 				Summary:  "failed issuing SSO email-domain verification records",
 				Detail:   fmt.Sprintf("no verification record returned for domains %v; the claims were not issued — publish the records from the CAST AI console for them instead", missing),
 			},
