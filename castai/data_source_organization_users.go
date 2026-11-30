@@ -228,6 +228,13 @@ func organizationUsersMatchFilters(
 }
 
 func organizationUserToMap(user sdk.CastaiUsersV1beta1User, groups []sdk.CastaiUsersV1beta1GroupRef) map[string]any {
+	// The API does not promise group order either: sort the ids so identical
+	// membership never shows up as a spurious diff between reads.
+	groupIDs := lo.Map(groups, func(group sdk.CastaiUsersV1beta1GroupRef, _ int) string {
+		return group.Id
+	})
+	slices.Sort(groupIDs)
+
 	return map[string]any{
 		"id":            lo.FromPtr(user.Id),
 		"email":         user.Email,
@@ -235,8 +242,6 @@ func organizationUserToMap(user sdk.CastaiUsersV1beta1User, groups []sdk.CastaiU
 		"name":          user.Name,
 		"auth_provider": lo.FromPtr(user.AuthProvider),
 		"scim_active":   lo.FromPtr(user.ScimActive),
-		"group_ids": lo.Map(groups, func(group sdk.CastaiUsersV1beta1GroupRef, _ int) string {
-			return group.Id
-		}),
+		"group_ids":     groupIDs,
 	}
 }

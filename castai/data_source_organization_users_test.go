@@ -173,6 +173,33 @@ func TestOrganizationUsersDataSource_SortedByID(t *testing.T) {
 	r.Equal([]any{"user-a", "user-b", "user-c"}, []any{users[0]["id"], users[1]["id"], users[2]["id"]})
 }
 
+// TestOrganizationUsersDataSource_GroupIdsSortedRegardlessOfApiOrder locks in
+// deterministic group_ids: the API may return the same groups in a different
+// order between reads, and an order-sensitive list would surface that as a
+// spurious state diff.
+func TestOrganizationUsersDataSource_GroupIdsSortedRegardlessOfApiOrder(t *testing.T) {
+	t.Parallel()
+
+	r := require.New(t)
+	ctrl := gomock.NewController(t)
+	mockClient := mock_sdk.NewMockClientInterface(ctrl)
+
+	mockClient.EXPECT().
+		UsersAPIListOrganizationUsers(gomock.Any(), organizationUsersTestOrganizationID, gomock.Any()).
+		DoAndReturn(func(_ context.Context, _ string, _ *sdk.UsersAPIListOrganizationUsersParams, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+			return organizationUsersTestResponse(t,
+				organizationUsersTestMembership("user-1", "alice@corp.com", "auth0|1", "Alice", "", false, "group-c", "group-a", "group-b"),
+			), nil
+		})
+
+	data, result := organizationUsersTestRead(t, organizationUsersTestState(t, nil), mockClient)
+	r.False(result.HasError(), "unexpected diagnostics: %v", result)
+
+	users := organizationUsersFromState(t, data)
+	r.Len(users, 1)
+	r.Equal([]any{"group-a", "group-b", "group-c"}, users[0]["group_ids"])
+}
+
 // TestOrganizationUsersDataSource_EmptyBodyIsError covers the defensive branch
 // for a 200 response that carries no JSON body.
 func TestOrganizationUsersDataSource_EmptyBodyIsError(t *testing.T) {
