@@ -316,6 +316,35 @@ func TestOrganizationGroupsDataSource_OverlappingPagesNotDropped(t *testing.T) {
 	r.Len(capturedCursors, 3)
 }
 
+// TestOrganizationGroupsDataSource_GroupsSortedRegardlessOfApiOrder locks in
+// deterministic groups output: the API may return the same groups in a
+// different order between reads, and an order-sensitive list would surface
+// that as a spurious state diff.
+func TestOrganizationGroupsDataSource_GroupsSortedRegardlessOfApiOrder(t *testing.T) {
+	t.Parallel()
+
+	r := require.New(t)
+	ctrl := gomock.NewController(t)
+	mockClient := mock_sdk.NewMockClientInterface(ctrl)
+
+	mockClient.EXPECT().
+		RbacServiceAPIListGroups(gomock.Any(), groupsTestOrganizationID, gomock.Any()).
+		DoAndReturn(func(_ context.Context, _ string, _ *sdk.RbacServiceAPIListGroupsParams, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+			return groupsTestResponse(t, strings.Join([]string{
+				groupsTestGroup("group-c", "legacy", "", "", ""),
+				groupsTestGroup("group-a", "platform-engineers", "", "idp-sync", "okta"),
+				groupsTestGroup("group-b", "tf-managed", "", "terraform", ""),
+			}, ","), ""), nil
+		})
+
+	data, result := groupsTestRead(t, dataSourceOrganizationGroups(), groupsTestPluralState(t, nil), mockClient)
+	r.False(result.HasError(), "unexpected diagnostics: %v", result)
+
+	groups := groupsTestFromState(t, data)
+	r.Len(groups, 3)
+	r.Equal([]any{"group-a", "group-b", "group-c"}, []any{groups[0]["id"], groups[1]["id"], groups[2]["id"]})
+}
+
 func TestOrganizationGroupsDataSource_APIError(t *testing.T) {
 	t.Parallel()
 

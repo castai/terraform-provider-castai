@@ -3,6 +3,8 @@ package castai
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -190,6 +192,13 @@ func listGroups(ctx context.Context, client sdk.ClientWithResponsesInterface, or
 		seenCursors[next] = true
 		cursor = &next
 	}
+
+	// The API does not promise an order, so sort by group ID to keep ids and
+	// indexes stable across reads. The sort is stable, so entries with a
+	// missing id keep their API order.
+	slices.SortStableFunc(groups, func(a, b sdk.CastaiRbacV1beta1Group) int {
+		return strings.Compare(lo.FromPtr(a.Id), lo.FromPtr(b.Id))
+	})
 
 	return groups, nil
 }
