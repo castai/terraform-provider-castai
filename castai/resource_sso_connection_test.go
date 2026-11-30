@@ -1463,13 +1463,15 @@ func okSSOGetConnectionResponse(connectionID string) *http.Response {
 	}
 }
 
-func TestSSOConnection_DefaultRoleID(t *testing.T) {
-	const (
-		defaultRoleID = "6fc95bd7-6049-4735-80b0-ce5ccde71cb1" // Viewer
-		otherRoleID   = "8c60bd8e-21de-402a-969f-add07fd22c1b" // Member
-		unknownRoleID = "11111111-2222-4333-8444-555555555555"
-	)
+// Role ids used by the default_role_id tests; Viewer and Member are real
+// role ids of the dev validation organization.
+const (
+	testViewerRoleID  = "6fc95bd7-6049-4735-80b0-ce5ccde71cb1" // Viewer
+	testOtherRoleID   = "8c60bd8e-21de-402a-969f-add07fd22c1b" // Member
+	testUnknownRoleID = "11111111-2222-4333-8444-555555555555"
+)
 
+func TestSSOConnection_DefaultRoleID(t *testing.T) {
 	t.Run("create with default_role_id sends the role and reads it back", func(t *testing.T) {
 		t.Parallel()
 		r := require.New(t)
@@ -1479,7 +1481,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 
 		mockClient.EXPECT().
 			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
-			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(defaultRoleID, "Owner", false), "")), nil)
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(testViewerRoleID, "Owner", false), "")), nil)
 
 		mockClient.EXPECT().
 			SSOAPICreateSSOConnection(gomock.Any(), gomock.Any()).
@@ -1491,7 +1493,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
   "emailDomain": "test_email",
   "defaultRoleId": %q,
   "name": "test_sso"
-}`, defaultRoleID)
+}`, testViewerRoleID)
 				eq, err := JSONBytesEqual(got, []byte(expected))
 				r.NoError(err)
 				r.True(eq, fmt.Sprintf("got:      %v\nexpected: %v\n", string(got), expected))
@@ -1508,7 +1510,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 			Return(&http.Response{
 				StatusCode: 200,
 				Header:     map[string][]string{"Content-Type": {"json"}},
-				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, defaultRoleID)))),
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, testViewerRoleID)))),
 			}, nil)
 
 		mockOrgClient.EXPECT().
@@ -1527,11 +1529,11 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 		state := sdkterraform.NewInstanceStateShimmedFromValue(val, 0)
 		state.RawConfig = val
 		data := resource.Data(state)
-		r.NoError(data.Set(FieldSSOConnectionDefaultRoleID, defaultRoleID))
+		r.NoError(data.Set(FieldSSOConnectionDefaultRoleID, testViewerRoleID))
 
 		result := resource.CreateContext(context.Background(), data, provider)
 		r.False(result.HasError(), "unexpected diagnostics: %v", result)
-		r.Equal(defaultRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
+		r.Equal(testViewerRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
 	})
 
 	t.Run("create with unknown default_role_id errors before calling the SSO API", func(t *testing.T) {
@@ -1542,7 +1544,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 
 		mockClient.EXPECT().
 			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
-			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(otherRoleID, "Viewer", false), "")), nil)
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(testOtherRoleID, "Viewer", false), "")), nil)
 
 		// No SSOAPICreateSSOConnection expectation: an unexpected call fails the mock.
 
@@ -1555,11 +1557,11 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 		state := sdkterraform.NewInstanceStateShimmedFromValue(val, 0)
 		state.RawConfig = val
 		data := resource.Data(state)
-		r.NoError(data.Set(FieldSSOConnectionDefaultRoleID, unknownRoleID))
+		r.NoError(data.Set(FieldSSOConnectionDefaultRoleID, testUnknownRoleID))
 
 		result := resource.CreateContext(context.Background(), data, provider)
 		r.True(result.HasError())
-		r.Contains(result[0].Summary, fmt.Sprintf("no role with id %q found in organization %s", unknownRoleID, orgID))
+		r.Contains(result[0].Summary, fmt.Sprintf("no role with id %q found in organization %s", testUnknownRoleID, orgID))
 	})
 
 	t.Run("update of another field preserves the role in the request body", func(t *testing.T) {
@@ -1571,7 +1573,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 
 		mockClient.EXPECT().
 			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
-			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(defaultRoleID, "Owner", false), "")), nil)
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(testViewerRoleID, "Owner", false), "")), nil)
 
 		mockClient.EXPECT().
 			SSOAPIUpdateSSOConnection(gomock.Any(), connectionID, gomock.Any()).
@@ -1583,7 +1585,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
   "emailDomain": "test_email",
   "defaultRoleId": %q,
   "name": "updated_name"
-}`, defaultRoleID)
+}`, testViewerRoleID)
 				eq, err := JSONBytesEqual(got, []byte(expected))
 				r.NoError(err)
 				r.True(eq, fmt.Sprintf("got:      %v\nexpected: %v\n", string(got), expected))
@@ -1591,7 +1593,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 				return &http.Response{
 					StatusCode: 200,
 					Header:     map[string][]string{"Content-Type": {"json"}},
-					Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE","name":"updated_name","emailDomain":"test_email","defaultRoleId":%q}`, connectionID, defaultRoleID)))),
+					Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE","name":"updated_name","emailDomain":"test_email","defaultRoleId":%q}`, connectionID, testViewerRoleID)))),
 				}, nil
 			})
 
@@ -1600,7 +1602,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 			Return(&http.Response{
 				StatusCode: 200,
 				Header:     map[string][]string{"Content-Type": {"json"}},
-				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"updated_name","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, defaultRoleID)))),
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"updated_name","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, testViewerRoleID)))),
 			}, nil)
 
 		mockOrgClient.EXPECT().
@@ -1615,13 +1617,13 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 			FieldSSOConnectionName:           "updated_name",
 			FieldSSOConnectionEmailDomain:    "test_email",
 			FieldSSOConnectionOrganizationID: orgID,
-			FieldSSOConnectionDefaultRoleID:  defaultRoleID,
+			FieldSSOConnectionDefaultRoleID:  testViewerRoleID,
 		})
 		data.SetId(connectionID)
 
 		result := resource.UpdateContext(context.Background(), data, provider)
 		r.False(result.HasError(), "unexpected diagnostics: %v", result)
-		r.Equal(defaultRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
+		r.Equal(testViewerRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
 	})
 
 	t.Run("update of only default_role_id triggers the SSO update API call", func(t *testing.T) {
@@ -1633,7 +1635,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 
 		mockClient.EXPECT().
 			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
-			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(otherRoleID, "Viewer", false), "")), nil)
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(testOtherRoleID, "Viewer", false), "")), nil)
 
 		mockClient.EXPECT().
 			SSOAPIUpdateSSOConnection(gomock.Any(), connectionID, gomock.Any()).
@@ -1645,7 +1647,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
   "emailDomain": "test_email",
   "defaultRoleId": %q,
   "name": "test_sso"
-}`, otherRoleID)
+}`, testOtherRoleID)
 				eq, err := JSONBytesEqual(got, []byte(expected))
 				r.NoError(err)
 				r.True(eq, fmt.Sprintf("got:      %v\nexpected: %v\n", string(got), expected))
@@ -1653,7 +1655,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 				return &http.Response{
 					StatusCode: 200,
 					Header:     map[string][]string{"Content-Type": {"json"}},
-					Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE","name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}`, connectionID, otherRoleID)))),
+					Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE","name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}`, connectionID, testOtherRoleID)))),
 				}, nil
 			})
 
@@ -1662,7 +1664,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 			Return(&http.Response{
 				StatusCode: 200,
 				Header:     map[string][]string{"Content-Type": {"json"}},
-				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, otherRoleID)))),
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, testOtherRoleID)))),
 			}, nil)
 
 		mockOrgClient.EXPECT().
@@ -1677,13 +1679,13 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 			FieldSSOConnectionName:           "test_sso",
 			FieldSSOConnectionEmailDomain:    "test_email",
 			FieldSSOConnectionOrganizationID: orgID,
-			FieldSSOConnectionDefaultRoleID:  otherRoleID,
+			FieldSSOConnectionDefaultRoleID:  testOtherRoleID,
 		})
 		data.SetId(connectionID)
 
 		result := resource.UpdateContext(context.Background(), data, provider)
 		r.False(result.HasError(), "unexpected diagnostics: %v", result)
-		r.Equal(otherRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
+		r.Equal(testOtherRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
 	})
 
 	t.Run("update to an unknown default_role_id errors before calling the SSO API", func(t *testing.T) {
@@ -1695,7 +1697,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 
 		mockClient.EXPECT().
 			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
-			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(otherRoleID, "Viewer", false), "")), nil)
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(testOtherRoleID, "Viewer", false), "")), nil)
 
 		// No SSOAPIUpdateSSOConnection expectation: an unexpected call fails the mock.
 
@@ -1704,13 +1706,13 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 			FieldSSOConnectionName:           "test_sso",
 			FieldSSOConnectionEmailDomain:    "test_email",
 			FieldSSOConnectionOrganizationID: orgID,
-			FieldSSOConnectionDefaultRoleID:  unknownRoleID,
+			FieldSSOConnectionDefaultRoleID:  testUnknownRoleID,
 		})
 		data.SetId(connectionID)
 
 		result := resource.UpdateContext(context.Background(), data, provider)
 		r.True(result.HasError())
-		r.Contains(result[0].Summary, fmt.Sprintf("no role with id %q found in organization %s", unknownRoleID, orgID))
+		r.Contains(result[0].Summary, fmt.Sprintf("no role with id %q found in organization %s", testUnknownRoleID, orgID))
 	})
 
 	t.Run("read maps a nil default_role_id to an empty string", func(t *testing.T) {
@@ -1731,7 +1733,7 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 		val := cty.ObjectVal(map[string]cty.Value{
 			FieldSSOConnectionName:          cty.StringVal("test_sso"),
 			FieldSSOConnectionEmailDomain:   cty.StringVal("test_email"),
-			FieldSSOConnectionDefaultRoleID: cty.StringVal(defaultRoleID),
+			FieldSSOConnectionDefaultRoleID: cty.StringVal(testViewerRoleID),
 		})
 		state := sdkterraform.NewInstanceStateShimmedFromValue(val, 0)
 		state.RawConfig = val
@@ -1741,6 +1743,129 @@ func TestSSOConnection_DefaultRoleID(t *testing.T) {
 		result := resource.ReadContext(context.Background(), data, provider)
 		r.False(result.HasError(), "unexpected diagnostics: %v", result)
 		r.Equal("", data.Get(FieldSSOConnectionDefaultRoleID))
+	})
+}
+
+func TestSSOConnection_DefaultRoleID_DiffSuppress(t *testing.T) {
+	t.Parallel()
+	r := require.New(t)
+
+	res := resourceSSOConnection()
+	roleSchema := res.Schema[FieldSSOConnectionDefaultRoleID]
+
+	// The no-perpetual-diff behavior rests on the attribute being Optional+Computed with a
+	// DiffSuppressFunc. Optional alone would plan a removal when the config omits the
+	// attribute over a server-side role; pin the schema shape itself so removing any of the
+	// three pieces fails here.
+	r.True(roleSchema.Optional, "default_role_id must be Optional")
+	r.True(roleSchema.Computed, "default_role_id must be Computed: without it, plans diff the attribute against a server-side role the update API cannot clear")
+	r.NotNil(roleSchema.DiffSuppressFunc, "default_role_id must keep its DiffSuppressFunc")
+
+	suppress := roleSchema.DiffSuppressFunc
+
+	// An explicitly empty configured value over a set server-side role must be suppressed:
+	// the SSO update API cannot remove an already-set default role, so diffing "" against
+	// the stored role would produce a permanent plan diff.
+	r.True(suppress(FieldSSOConnectionDefaultRoleID, testViewerRoleID, "", nil))
+
+	// A role change and setting a role over an empty prior value must still produce a diff.
+	r.False(suppress(FieldSSOConnectionDefaultRoleID, testViewerRoleID, testOtherRoleID, nil))
+	r.False(suppress(FieldSSOConnectionDefaultRoleID, "", testViewerRoleID, nil))
+
+	// Equal values never suppress (the SDK would not consult the func anyway).
+	r.False(suppress(FieldSSOConnectionDefaultRoleID, testViewerRoleID, testViewerRoleID, nil))
+}
+
+func TestSSOConnection_DefaultRoleID_Plan(t *testing.T) {
+	t.Parallel()
+	r := require.New(t)
+
+	// The OIDC client_secret is stored base64(bcrypt(plaintext)); the same plaintext in the
+	// config keeps its DiffSuppressFunc from producing a diff.
+	secret := "mock-secret"
+	hash, err := bcrypt.GenerateFromPassword([]byte(secret), bcrypt.MinCost)
+	r.NoError(err)
+	storedSecret := base64.StdEncoding.EncodeToString(hash)
+
+	connectionID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
+	orgID := "333c5680-34c8-4b99-a35f-c57c532cc916"
+
+	priorState := &sdkterraform.InstanceState{
+		ID: connectionID,
+		Attributes: map[string]string{
+			"id":                         connectionID,
+			"name":                       "test_sso",
+			"email_domain":               "test_email",
+			"organization_id":            orgID,
+			"default_role_id":            testViewerRoleID,
+			"additional_email_domains.#": "0",
+			"synchronize_user_groups":    "false",
+			"sync_auth_token":            "",
+			"block_invitations":          "false",
+			"email_domain_validation.#":  "0",
+			"oidc.#":                     "1",
+			"oidc.0.issuer_url":          "https://keycloak.example.com/realms/my-realm",
+			"oidc.0.client_id":           "castai",
+			"oidc.0.client_secret":       storedSecret,
+			"oidc.0.type":                "TYPE_BACK_CHANNEL",
+		},
+	}
+
+	config := func(defaultRoleID any) *sdkterraform.ResourceConfig {
+		values := map[string]interface{}{
+			"name":            "test_sso",
+			"email_domain":    "test_email",
+			"organization_id": orgID,
+			"oidc": []interface{}{
+				map[string]interface{}{
+					"issuer_url":    "https://keycloak.example.com/realms/my-realm",
+					"client_id":     "castai",
+					"client_secret": secret,
+					"type":          "TYPE_BACK_CHANNEL",
+				},
+			},
+		}
+		if defaultRoleID != nil {
+			values[FieldSSOConnectionDefaultRoleID] = defaultRoleID
+		}
+		return &sdkterraform.ResourceConfig{Config: values}
+	}
+
+	t.Run("omitted default_role_id with a server-side role does not diff", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+
+		// The diff-level half of the no-perpetual-diff contract: the config omits
+		// default_role_id while the state (mirroring the server) carries one, and the
+		// attribute must stay out of the diff. The schema-shape half (Optional+Computed) is
+		// pinned in TestSSOConnection_DefaultRoleID_DiffSuppress, because the legacy diff
+		// layer keeps state for absent config keys regardless of Computed.
+		diff, err := resourceSSOConnection().SimpleDiff(context.Background(), priorState, config(nil), nil)
+		r.NoError(err)
+		_, has := diff.Attributes[FieldSSOConnectionDefaultRoleID]
+		r.False(has, "default_role_id must not appear in the diff: %#v", diff.Attributes[FieldSSOConnectionDefaultRoleID])
+	})
+
+	t.Run("explicitly empty default_role_id is suppressed", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+
+		diff, err := resourceSSOConnection().SimpleDiff(context.Background(), priorState, config(""), nil)
+		r.NoError(err)
+		_, has := diff.Attributes[FieldSSOConnectionDefaultRoleID]
+		r.False(has, "an explicitly empty default_role_id must be suppressed: %#v", diff.Attributes[FieldSSOConnectionDefaultRoleID])
+	})
+
+	t.Run("changed default_role_id still produces a diff", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+
+		diff, err := resourceSSOConnection().SimpleDiff(context.Background(), priorState, config(testOtherRoleID), nil)
+		r.NoError(err)
+		attr := diff.Attributes[FieldSSOConnectionDefaultRoleID]
+		r.NotNil(attr, "a default_role_id change must be planned")
+		r.Equal(testViewerRoleID, attr.Old)
+		r.Equal(testOtherRoleID, attr.New)
 	})
 }
 
