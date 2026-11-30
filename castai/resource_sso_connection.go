@@ -26,6 +26,7 @@ const (
 	FieldSSOConnectionSyncAuthToken          = "sync_auth_token"
 	FieldSSOConnectionOrganizationID         = "organization_id"
 	FieldSSOConnectionBlockInvitations       = "block_invitations"
+	FieldSSOConnectionDefaultRoleID          = "default_role_id"
 	FieldSSOConnectionEmailDomainValidation  = "email_domain_validation"
 
 	FieldSSOConnectionEmailDomainValidationDomain           = "domain"
@@ -141,6 +142,18 @@ func resourceSSOConnection() *schema.Resource {
 					Required:         false,
 					Type:             schema.TypeString,
 					ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
+				},
+			},
+			FieldSSOConnectionDefaultRoleID: {
+				Type:        schema.TypeString,
+				Optional:    true,
+				Computed:    true,
+				Description: "ID of the default role (see the castai_role data source) assigned to new users signing up through this SSO connection. The value is validated against the organization's roles when set on create or update. Leave unset for no default role - new users then sign up without any permissions. When unset in configuration the attribute mirrors the server-side value: the provider neither enforces nor clears the role, because the SSO update API cannot remove an already-set default role.",
+				DiffSuppressFunc: func(_, oldValue, newValue string, _ *schema.ResourceData) bool {
+					// An explicitly empty value behaves like unset: the SSO update API cannot
+					// remove an already-set default role (null is ignored, an empty string is
+					// rejected), so suppressing the "" vs <role> diff avoids a permanent plan diff.
+					return newValue == "" && oldValue != ""
 				},
 			},
 			FieldSSOConnectionSynchronizeUserGroups: {
@@ -292,6 +305,13 @@ func resourceCastaiSSOConnectionCreate(ctx context.Context, data *schema.Resourc
 		EmailDomain: data.Get(FieldSSOConnectionEmailDomain).(string),
 	}
 
+	if defaultRoleID := data.Get(FieldSSOConnectionDefaultRoleID).(string); defaultRoleID != "" {
+		if err := validateSSODefaultRole(ctx, client, data.Get(FieldSSOConnectionOrganizationID).(string), defaultRoleID); err != nil {
+			return diag.FromErr(err)
+		}
+		req.DefaultRoleId = toPtr(defaultRoleID)
+	}
+
 	if v, ok := data.Get(FieldSSOConnectionAdditionalEmailDomains).([]any); ok && len(v) > 0 {
 		var domains []string
 		for _, v := range v {
@@ -384,6 +404,10 @@ func resourceCastaiSSOConnectionRead(ctx context.Context, data *schema.ResourceD
 		return diag.Errorf("setting additional email domains: %v", err)
 	}
 
+	if err := data.Set(FieldSSOConnectionDefaultRoleID, derefString(connection.Connection.DefaultRoleId)); err != nil {
+		return diag.Errorf("setting default role id: %v", err)
+	}
+
 	isSynced := false
 	if connection.Connection.IsSynced != nil {
 		isSynced = *connection.Connection.IsSynced
@@ -442,6 +466,7 @@ func resourceCastaiSSOConnectionUpdate(ctx context.Context, data *schema.Resourc
 		FieldSSOConnectionName,
 		FieldSSOConnectionEmailDomain,
 		FieldSSOConnectionAdditionalEmailDomains,
+		FieldSSOConnectionDefaultRoleID,
 		FieldSSOConnectionAAD,
 		FieldSSOConnectionOkta,
 		FieldSSOConnectionOIDC,
@@ -459,6 +484,10 @@ func resourceCastaiSSOConnectionUpdate(ctx context.Context, data *schema.Resourc
 	}
 	if v, ok := data.GetOk(FieldSSOConnectionEmailDomain); ok {
 		req.EmailDomain = toPtr(v.(string))
+	}
+
+	if v := data.Get(FieldSSOConnectionDefaultRoleID).(string); v != "" {
+		req.DefaultRoleId = toPtr(v)
 	}
 
 	if v, ok := data.Get(FieldSSOConnectionAdditionalEmailDomains).([]any); ok && len(v) > 0 {
@@ -485,10 +514,19 @@ func resourceCastaiSSOConnectionUpdate(ctx context.Context, data *schema.Resourc
 		FieldSSOConnectionName,
 		FieldSSOConnectionEmailDomain,
 		FieldSSOConnectionAdditionalEmailDomains,
+		FieldSSOConnectionDefaultRoleID,
 		FieldSSOConnectionAAD,
 		FieldSSOConnectionOkta,
 		FieldSSOConnectionOIDC,
 	) {
+		if data.HasChange(FieldSSOConnectionDefaultRoleID) {
+			if v := data.Get(FieldSSOConnectionDefaultRoleID).(string); v != "" {
+				if err := validateSSODefaultRole(ctx, client, data.Get(FieldSSOConnectionOrganizationID).(string), v); err != nil {
+					return diag.FromErr(err)
+				}
+			}
+		}
+
 		resp, err := client.SSOAPIUpdateSSOConnectionWithResponse(ctx, data.Id(), req)
 		if err := sdk.CheckOKResponse(resp, err); err != nil {
 			return diag.Errorf("updating sso connection: %v", err)
@@ -558,6 +596,22 @@ func resourceCastaiSSOConnectionDelete(ctx context.Context, data *schema.Resourc
 	}
 
 	return nil
+}
+
+// validateSSODefaultRole checks that the configured default_role_id exists among the
+// organization's roles (RBAC ListRoles). The SSO API only reports a generic validation
+// error for unknown ids, so the provider resolves it up front instead.
+func validateSSODefaultRole(ctx context.Context, client sdk.ClientWithResponsesInterface, organizationID, roleID string) error {
+	roles, err := listRoles(ctx, client, organizationID, "", roleTypeAll)
+	if err != nil {
+		return fmt.Errorf("validating default_role_id: %w", err)
+	}
+	for _, role := range roles {
+		if derefString(role.Id) == roleID {
+			return nil
+		}
+	}
+	return fmt.Errorf("no role with id %q found in organization %s; default_role_id must reference an existing castai_role", roleID, organizationID)
 }
 
 func checkSSOStatus(input *sdk.CastaiSsoV1beta1SSOConnection) error {

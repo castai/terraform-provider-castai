@@ -1463,6 +1463,287 @@ func okSSOGetConnectionResponse(connectionID string) *http.Response {
 	}
 }
 
+func TestSSOConnection_DefaultRoleID(t *testing.T) {
+	const (
+		defaultRoleID = "6fc95bd7-6049-4735-80b0-ce5ccde71cb1" // Viewer
+		otherRoleID   = "8c60bd8e-21de-402a-969f-add07fd22c1b" // Member
+		unknownRoleID = "11111111-2222-4333-8444-555555555555"
+	)
+
+	t.Run("create with default_role_id sends the role and reads it back", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, mockOrgClient := newSSOTestProvider(t)
+		connectionID := uuid.NewString()
+		orgID := uuid.NewString()
+
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(defaultRoleID, "Owner", false), "")), nil)
+
+		mockClient.EXPECT().
+			SSOAPICreateSSOConnection(gomock.Any(), gomock.Any()).
+			DoAndReturn(func(_ context.Context, body sdk.SSOAPICreateSSOConnectionJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				got, err := json.Marshal(body)
+				r.NoError(err)
+
+				expected := fmt.Sprintf(`{
+  "emailDomain": "test_email",
+  "defaultRoleId": %q,
+  "name": "test_sso"
+}`, defaultRoleID)
+				eq, err := JSONBytesEqual(got, []byte(expected))
+				r.NoError(err)
+				r.True(eq, fmt.Sprintf("got:      %v\nexpected: %v\n", string(got), expected))
+
+				return &http.Response{
+					StatusCode: 200,
+					Header:     map[string][]string{"Content-Type": {"json"}},
+					Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE"}`, connectionID)))),
+				}, nil
+			})
+
+		mockClient.EXPECT().
+			SSOAPIGetSSOConnection(gomock.Any(), connectionID).
+			Return(&http.Response{
+				StatusCode: 200,
+				Header:     map[string][]string{"Content-Type": {"json"}},
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, defaultRoleID)))),
+			}, nil)
+
+		mockOrgClient.EXPECT().
+			SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensWithResponse(gomock.Any(), orgID, gomock.Any()).
+			Return(okOrgEmailDomainIssueResponse("test_email"), nil)
+		mockOrgClient.EXPECT().
+			SettingsAPIGetSettingsWithResponse(gomock.Any(), orgID).
+			Return(okOrgSettingsGetResponse(toPtr(false)), nil)
+
+		resource := resourceSSOConnection()
+		val := cty.ObjectVal(map[string]cty.Value{
+			FieldSSOConnectionName:           cty.StringVal("test_sso"),
+			FieldSSOConnectionEmailDomain:    cty.StringVal("test_email"),
+			FieldSSOConnectionOrganizationID: cty.StringVal(orgID),
+		})
+		state := sdkterraform.NewInstanceStateShimmedFromValue(val, 0)
+		state.RawConfig = val
+		data := resource.Data(state)
+		r.NoError(data.Set(FieldSSOConnectionDefaultRoleID, defaultRoleID))
+
+		result := resource.CreateContext(context.Background(), data, provider)
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal(defaultRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
+	})
+
+	t.Run("create with unknown default_role_id errors before calling the SSO API", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, _ := newSSOTestProvider(t)
+		orgID := uuid.NewString()
+
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(otherRoleID, "Viewer", false), "")), nil)
+
+		// No SSOAPICreateSSOConnection expectation: an unexpected call fails the mock.
+
+		resource := resourceSSOConnection()
+		val := cty.ObjectVal(map[string]cty.Value{
+			FieldSSOConnectionName:           cty.StringVal("test_sso"),
+			FieldSSOConnectionEmailDomain:    cty.StringVal("test_email"),
+			FieldSSOConnectionOrganizationID: cty.StringVal(orgID),
+		})
+		state := sdkterraform.NewInstanceStateShimmedFromValue(val, 0)
+		state.RawConfig = val
+		data := resource.Data(state)
+		r.NoError(data.Set(FieldSSOConnectionDefaultRoleID, unknownRoleID))
+
+		result := resource.CreateContext(context.Background(), data, provider)
+		r.True(result.HasError())
+		r.Contains(result[0].Summary, fmt.Sprintf("no role with id %q found in organization %s", unknownRoleID, orgID))
+	})
+
+	t.Run("update of another field preserves the role in the request body", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, mockOrgClient := newSSOTestProvider(t)
+		connectionID := uuid.NewString()
+		orgID := uuid.NewString()
+
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(defaultRoleID, "Owner", false), "")), nil)
+
+		mockClient.EXPECT().
+			SSOAPIUpdateSSOConnection(gomock.Any(), connectionID, gomock.Any()).
+			DoAndReturn(func(_ context.Context, _ string, body sdk.SSOAPIUpdateSSOConnectionJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				got, err := json.Marshal(body)
+				r.NoError(err)
+
+				expected := fmt.Sprintf(`{
+  "emailDomain": "test_email",
+  "defaultRoleId": %q,
+  "name": "updated_name"
+}`, defaultRoleID)
+				eq, err := JSONBytesEqual(got, []byte(expected))
+				r.NoError(err)
+				r.True(eq, fmt.Sprintf("got:      %v\nexpected: %v\n", string(got), expected))
+
+				return &http.Response{
+					StatusCode: 200,
+					Header:     map[string][]string{"Content-Type": {"json"}},
+					Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE","name":"updated_name","emailDomain":"test_email","defaultRoleId":%q}`, connectionID, defaultRoleID)))),
+				}, nil
+			})
+
+		mockClient.EXPECT().
+			SSOAPIGetSSOConnection(gomock.Any(), connectionID).
+			Return(&http.Response{
+				StatusCode: 200,
+				Header:     map[string][]string{"Content-Type": {"json"}},
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"updated_name","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, defaultRoleID)))),
+			}, nil)
+
+		mockOrgClient.EXPECT().
+			SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensWithResponse(gomock.Any(), orgID, gomock.Any()).
+			Return(okOrgEmailDomainIssueResponse("test_email"), nil)
+		mockOrgClient.EXPECT().
+			SettingsAPIGetSettingsWithResponse(gomock.Any(), orgID).
+			Return(okOrgSettingsGetResponse(toPtr(false)), nil)
+
+		resource := resourceSSOConnection()
+		data := schema.TestResourceDataRaw(t, resource.Schema, map[string]interface{}{
+			FieldSSOConnectionName:           "updated_name",
+			FieldSSOConnectionEmailDomain:    "test_email",
+			FieldSSOConnectionOrganizationID: orgID,
+			FieldSSOConnectionDefaultRoleID:  defaultRoleID,
+		})
+		data.SetId(connectionID)
+
+		result := resource.UpdateContext(context.Background(), data, provider)
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal(defaultRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
+	})
+
+	t.Run("update of only default_role_id triggers the SSO update API call", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, mockOrgClient := newSSOTestProvider(t)
+		connectionID := uuid.NewString()
+		orgID := uuid.NewString()
+
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(otherRoleID, "Viewer", false), "")), nil)
+
+		mockClient.EXPECT().
+			SSOAPIUpdateSSOConnection(gomock.Any(), connectionID, gomock.Any()).
+			DoAndReturn(func(_ context.Context, _ string, body sdk.SSOAPIUpdateSSOConnectionJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				got, err := json.Marshal(body)
+				r.NoError(err)
+
+				expected := fmt.Sprintf(`{
+  "emailDomain": "test_email",
+  "defaultRoleId": %q,
+  "name": "test_sso"
+}`, otherRoleID)
+				eq, err := JSONBytesEqual(got, []byte(expected))
+				r.NoError(err)
+				r.True(eq, fmt.Sprintf("got:      %v\nexpected: %v\n", string(got), expected))
+
+				return &http.Response{
+					StatusCode: 200,
+					Header:     map[string][]string{"Content-Type": {"json"}},
+					Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"id":%q,"status":"STATUS_ACTIVE","name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}`, connectionID, otherRoleID)))),
+				}, nil
+			})
+
+		mockClient.EXPECT().
+			SSOAPIGetSSOConnection(gomock.Any(), connectionID).
+			Return(&http.Response{
+				StatusCode: 200,
+				Header:     map[string][]string{"Content-Type": {"json"}},
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"test_sso","emailDomain":"test_email","defaultRoleId":%q}}`, connectionID, otherRoleID)))),
+			}, nil)
+
+		mockOrgClient.EXPECT().
+			SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensWithResponse(gomock.Any(), orgID, gomock.Any()).
+			Return(okOrgEmailDomainIssueResponse("test_email"), nil)
+		mockOrgClient.EXPECT().
+			SettingsAPIGetSettingsWithResponse(gomock.Any(), orgID).
+			Return(okOrgSettingsGetResponse(toPtr(false)), nil)
+
+		resource := resourceSSOConnection()
+		data := schema.TestResourceDataRaw(t, resource.Schema, map[string]interface{}{
+			FieldSSOConnectionName:           "test_sso",
+			FieldSSOConnectionEmailDomain:    "test_email",
+			FieldSSOConnectionOrganizationID: orgID,
+			FieldSSOConnectionDefaultRoleID:  otherRoleID,
+		})
+		data.SetId(connectionID)
+
+		result := resource.UpdateContext(context.Background(), data, provider)
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal(otherRoleID, data.Get(FieldSSOConnectionDefaultRoleID))
+	})
+
+	t.Run("update to an unknown default_role_id errors before calling the SSO API", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, _ := newSSOTestProvider(t)
+		connectionID := uuid.NewString()
+		orgID := uuid.NewString()
+
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), orgID, gomock.Any()).
+			Return(rolesTestResponse(t, rolesTestPage(rolesTestRole(otherRoleID, "Viewer", false), "")), nil)
+
+		// No SSOAPIUpdateSSOConnection expectation: an unexpected call fails the mock.
+
+		resource := resourceSSOConnection()
+		data := schema.TestResourceDataRaw(t, resource.Schema, map[string]interface{}{
+			FieldSSOConnectionName:           "test_sso",
+			FieldSSOConnectionEmailDomain:    "test_email",
+			FieldSSOConnectionOrganizationID: orgID,
+			FieldSSOConnectionDefaultRoleID:  unknownRoleID,
+		})
+		data.SetId(connectionID)
+
+		result := resource.UpdateContext(context.Background(), data, provider)
+		r.True(result.HasError())
+		r.Contains(result[0].Summary, fmt.Sprintf("no role with id %q found in organization %s", unknownRoleID, orgID))
+	})
+
+	t.Run("read maps a nil default_role_id to an empty string", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		provider, mockClient, _ := newSSOTestProvider(t)
+		connectionID := uuid.NewString()
+
+		mockClient.EXPECT().
+			SSOAPIGetSSOConnection(gomock.Any(), connectionID).
+			Return(&http.Response{
+				StatusCode: 200,
+				Header:     map[string][]string{"Content-Type": {"json"}},
+				Body:       io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{"connection":{"id":%q,"name":"test_sso","emailDomain":"test_email","defaultRoleId":null}}`, connectionID)))),
+			}, nil)
+
+		resource := resourceSSOConnection()
+		val := cty.ObjectVal(map[string]cty.Value{
+			FieldSSOConnectionName:          cty.StringVal("test_sso"),
+			FieldSSOConnectionEmailDomain:   cty.StringVal("test_email"),
+			FieldSSOConnectionDefaultRoleID: cty.StringVal(defaultRoleID),
+		})
+		state := sdkterraform.NewInstanceStateShimmedFromValue(val, 0)
+		state.RawConfig = val
+		data := resource.Data(state)
+		data.SetId(connectionID)
+
+		result := resource.ReadContext(context.Background(), data, provider)
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal("", data.Get(FieldSSOConnectionDefaultRoleID))
+	})
+}
+
 func TestSSOConnection_SchemaOrganizationAndBlockInvitations(t *testing.T) {
 	r := require.New(t)
 	res := resourceSSOConnection()
