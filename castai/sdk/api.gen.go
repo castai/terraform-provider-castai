@@ -8077,6 +8077,12 @@ type NodeconfigV1GKEConfig struct {
 	SecondaryBootDisks *[]NodeconfigV1SecondaryBootDisk `json:"secondaryBootDisks,omitempty"`
 	SecondaryIpRange   *NodeconfigV1SecondaryIPRange    `json:"secondaryIpRange,omitempty"`
 
+	// SecureBoot Enables verification of all boot components' signatures,
+	// ensuring only software signed with authentic and expected keys is allowed to run.
+	//
+	// See https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot for details.
+	SecureBoot *bool `json:"secureBoot"`
+
 	// UseEphemeralStorageLocalSsd Flag indicating whether to use local SSD storage for the node. Defaults to false.
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty"`
 
@@ -10059,7 +10065,8 @@ type WorkloadoptimizationV1Container struct {
 	// memory when JVM metrics are missing). Always exposed — anomaly windows included;
 	// the shipping state is inferable from the recommendation itself. Absent/empty when
 	// nothing is unqualified.
-	UnqualifiedResources *[]WorkloadoptimizationV1UnqualifiedResource `json:"unqualifiedResources,omitempty"`
+	UnqualifiedResources   *[]WorkloadoptimizationV1UnqualifiedResource `json:"unqualifiedResources,omitempty"`
+	WeightedRecommendation *WorkloadoptimizationV1Resources             `json:"weightedRecommendation,omitempty"`
 }
 
 // WorkloadoptimizationV1ContainerConfig ContainerConfig defines configuration settings for a specific container within a workload.
