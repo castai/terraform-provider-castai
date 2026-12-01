@@ -17,6 +17,11 @@ import (
 	"github.com/castai/terraform-provider-castai/castai/sdk/organization_management"
 )
 
+// headerCastaiOrganizationID names the organization a request acts on. The
+// organization endpoints reject a child ID (400 "invalid organization id") unless
+// the request carries it.
+const headerCastaiOrganizationID = "X-castai-organization-id"
+
 func resourceEnterpriseChildOrganization() *schema.Resource {
 	return &schema.Resource{
 		CreateContext: resourceEnterpriseChildOrganizationCreate,
@@ -40,9 +45,10 @@ func resourceEnterpriseChildOrganization() *schema.Resource {
 				Description:      "Enterprise organization ID.",
 			},
 			FieldEnterpriseChildOrgName: {
-				Type:        schema.TypeString,
-				Required:    true,
-				Description: "Name of the child organization. Names must be unique within the enterprise; a duplicate name is rejected by the API. Renaming is done in place.",
+				Type:             schema.TypeString,
+				Required:         true,
+				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotEmpty),
+				Description:      "Name of the child organization. Names must be unique within the enterprise; a duplicate name is rejected by the API. Renaming is done in place.",
 			},
 			FieldEnterpriseChildOrgCreateTime: {
 				Type:        schema.TypeString,
@@ -54,11 +60,11 @@ func resourceEnterpriseChildOrganization() *schema.Resource {
 }
 
 func resourceEnterpriseChildOrganizationCreate(ctx context.Context, data *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*ProviderConfig).organizationManagementClient
+	provider := meta.(*ProviderConfig)
 	enterpriseID := data.Get(FieldEnterpriseChildOrgEnterpriseID).(string)
 	name := data.Get(FieldEnterpriseChildOrgName).(string)
 
-	resp, err := client.EnterpriseAPICreateChildOrganizationWithResponse(ctx, enterpriseID, organization_management.CreateChildOrganizationRequestChildOrganization{
+	resp, err := provider.organizationManagementClient.EnterpriseAPICreateChildOrganizationWithResponse(ctx, enterpriseID, organization_management.CreateChildOrganizationRequestChildOrganization{
 		Name: name,
 	})
 	if err := sdk.CheckOKResponse(resp, err); err != nil {
@@ -68,9 +74,28 @@ func resourceEnterpriseChildOrganizationCreate(ctx context.Context, data *schema
 		return diag.FromErr(fmt.Errorf("unexpected empty response from creating child organization %q", name))
 	}
 
-	data.SetId(*resp.JSON200.OrganizationId)
+	// The ID is set before the read-back so that a failed read still saves the
+	// created organization to state; the next apply then re-checks it instead of
+	// orphaning it.
+	childID := *resp.JSON200.OrganizationId
+	data.SetId(childID)
 
-	return resourceEnterpriseChildOrganizationRead(ctx, data, meta)
+	org, found, err := getEnterpriseChildOrganization(ctx, provider.api, enterpriseID, childID)
+	if err != nil {
+		return diag.FromErr(fmt.Errorf("child organization %s was created but could not be read: %w", childID, err))
+	}
+	if !found {
+		return diag.FromErr(fmt.Errorf("child organization %s was created but is not readable yet; it is saved in state and will be checked on the next apply", childID))
+	}
+
+	if err := data.Set(FieldEnterpriseChildOrgName, org.Name); err != nil {
+		return diag.FromErr(fmt.Errorf("setting name: %w", err))
+	}
+	if err := data.Set(FieldEnterpriseChildOrgCreateTime, formatChildOrgCreateTime(org.CreatedAt)); err != nil {
+		return diag.FromErr(fmt.Errorf("setting create_time: %w", err))
+	}
+
+	return nil
 }
 
 func resourceEnterpriseChildOrganizationRead(ctx context.Context, data *schema.ResourceData, meta any) diag.Diagnostics {
@@ -96,12 +121,10 @@ func resourceEnterpriseChildOrganizationRead(ctx context.Context, data *schema.R
 	return nil
 }
 
-// childOrgContextEditor names the child organization in X-castai-organization-id.
-// The organization endpoints reject a child ID with 400 "invalid organization id"
-// unless the request carries this header.
+// childOrgContextEditor names the child organization in headerCastaiOrganizationID.
 func childOrgContextEditor(childID string) sdk.RequestEditorFn {
 	return func(_ context.Context, req *http.Request) error {
-		req.Header.Set("X-castai-organization-id", childID)
+		req.Header.Set(headerCastaiOrganizationID, childID)
 		return nil
 	}
 }
@@ -149,8 +172,9 @@ func resourceEnterpriseChildOrganizationUpdate(ctx context.Context, data *schema
 		return diag.FromErr(fmt.Errorf("child organization %s no longer exists; remove it from state and recreate", data.Id()))
 	}
 
-	// Send the full object back: the edit endpoint replaces the organization,
-	// so parentId, metadata and billingType must be carried over unchanged.
+	// The edit endpoint replaces the organization, so the object read here is sent
+	// back in full with only the name changed. A change made between this read and
+	// the edit is overwritten; the API offers no partial update to avoid that.
 	org.Name = name
 
 	rsp, err := client.UsersAPIEditOrganization(ctx, data.Id(), *org, childOrgContextEditor(data.Id()))
@@ -174,28 +198,19 @@ func resourceEnterpriseChildOrganizationDelete(ctx context.Context, data *schema
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("deleting child organization %q: %w", name, err))
 	}
-	if resp == nil || resp.StatusCode() < http.StatusOK || resp.StatusCode() >= http.StatusMultipleChoices {
-		return diag.FromErr(fmt.Errorf(
-			"child organization %q could not be deleted (status %d): %s; an organization that still has clusters must have them removed before it can be destroyed",
-			name, statusOrZero(resp), strings.TrimSpace(string(bodyOrEmpty(resp))),
-		))
-	}
-
-	return nil
-}
-
-func statusOrZero(resp *organization_management.EnterpriseAPIDeleteChildOrganizationResponse) int {
 	if resp == nil {
-		return 0
+		return diag.FromErr(fmt.Errorf("unexpected nil response deleting child organization %q", name))
 	}
-	return resp.StatusCode()
-}
-
-func bodyOrEmpty(resp *organization_management.EnterpriseAPIDeleteChildOrganizationResponse) []byte {
-	if resp == nil {
+	status := resp.StatusCode()
+	if status == http.StatusNotFound || (status >= http.StatusOK && status < http.StatusMultipleChoices) {
 		return nil
 	}
-	return resp.Body
+
+	msg := fmt.Sprintf("child organization %q could not be deleted (status %d): %s", name, status, strings.TrimSpace(string(resp.Body)))
+	if status == http.StatusBadRequest || status == http.StatusConflict || status == http.StatusPreconditionFailed {
+		msg += "; an organization that still has clusters must have them removed before it can be destroyed"
+	}
+	return diag.FromErr(errors.New(msg))
 }
 
 func resourceEnterpriseChildOrganizationImport(ctx context.Context, data *schema.ResourceData, _ any) ([]*schema.ResourceData, error) {

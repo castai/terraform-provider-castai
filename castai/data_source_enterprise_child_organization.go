@@ -37,9 +37,10 @@ func dataSourceEnterpriseChildOrganization() *schema.Resource {
 				Description:      "Enterprise organization ID.",
 			},
 			FieldEnterpriseChildOrgName: {
-				Type:        schema.TypeString,
-				Required:    true,
-				Description: "Exact name of the child organization. Names are unique within an enterprise.",
+				Type:             schema.TypeString,
+				Required:         true,
+				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotEmpty),
+				Description:      "Exact name of the child organization. Names are unique within an enterprise.",
 			},
 			FieldEnterpriseChildOrgCreateTime: {
 				Type:        schema.TypeString,

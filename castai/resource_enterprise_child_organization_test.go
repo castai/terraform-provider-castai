@@ -12,6 +12,7 @@ import (
 
 	"github.com/golang/mock/gomock"
 	"github.com/google/uuid"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -140,7 +141,7 @@ func TestEnterpriseChildOrganizationRead(t *testing.T) {
 		api.EXPECT().
 			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
 			DoAndReturn(func(_ context.Context, _ string, editors ...sdk.RequestEditorFn) (*http.Response, error) {
-				r.Equal(childID, editorHeaders(t, editors).Get("X-Castai-Organization-Id"))
+				r.Equal(childID, editorHeaders(t, editors).Get(headerCastaiOrganizationID))
 				return childOrgRawResponse(t, http.StatusOK, childOrgOrganization(childID, enterpriseID, "team-a")), nil
 			})
 
@@ -224,7 +225,7 @@ func TestEnterpriseChildOrganizationUpdate(t *testing.T) {
 			api.EXPECT().
 				UsersAPIEditOrganization(gomock.Any(), childID, gomock.Any(), gomock.Any()).
 				DoAndReturn(func(_ context.Context, id string, body sdk.UsersAPIEditOrganizationJSONRequestBody, editors ...sdk.RequestEditorFn) (*http.Response, error) {
-					r.Equal(childID, editorHeaders(t, editors).Get("X-Castai-Organization-Id"))
+					r.Equal(childID, editorHeaders(t, editors).Get(headerCastaiOrganizationID))
 					r.Equal("team-b", body.Name)
 					r.Equal(enterpriseID, lo.FromPtr(body.ParentId))
 					r.Equal("usage", lo.FromPtr(body.BillingType))
@@ -319,5 +320,105 @@ func TestEnterpriseChildOrganizationImport(t *testing.T) {
 			_, err := resourceEnterpriseChildOrganizationImport(context.Background(), data, nil)
 			require.Error(t, err, id)
 		}
+	})
+}
+
+func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
+	t.Parallel()
+
+	t.Run("delete of an already removed organization succeeds", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		orgMgmt := mockOrganizationManagement.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		enterpriseID := uuid.NewString()
+		childID := uuid.NewString()
+
+		orgMgmt.EXPECT().
+			EnterpriseAPIDeleteChildOrganizationWithResponse(gomock.Any(), enterpriseID, childID).
+			Return(&organization_management.EnterpriseAPIDeleteChildOrganizationResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusNotFound},
+			}, nil)
+
+		data := childOrgResourceData(t, enterpriseID, "team-a", childID)
+		provider := &ProviderConfig{organizationManagementClient: orgMgmt}
+		diags := resourceEnterpriseChildOrganization().DeleteContext(context.Background(), data, provider)
+
+		r.False(diags.HasError(), diags)
+	})
+
+	t.Run("server error on delete is reported without the cluster hint", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		orgMgmt := mockOrganizationManagement.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		enterpriseID := uuid.NewString()
+		childID := uuid.NewString()
+
+		orgMgmt.EXPECT().
+			EnterpriseAPIDeleteChildOrganizationWithResponse(gomock.Any(), enterpriseID, childID).
+			Return(&organization_management.EnterpriseAPIDeleteChildOrganizationResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusInternalServerError},
+				Body:         []byte(`{"message":"boom"}`),
+			}, nil)
+
+		data := childOrgResourceData(t, enterpriseID, "team-a", childID)
+		provider := &ProviderConfig{organizationManagementClient: orgMgmt}
+		diags := resourceEnterpriseChildOrganization().DeleteContext(context.Background(), data, provider)
+
+		r.True(diags.HasError())
+		r.Contains(diags[0].Summary, "(status 500)")
+		r.NotContains(diags[0].Summary, "still has clusters")
+	})
+
+	t.Run("create keeps the ID when the organization is not readable afterwards", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		orgMgmt := mockOrganizationManagement.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		api := mock_sdk.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		enterpriseID := uuid.NewString()
+		childID := uuid.NewString()
+
+		orgMgmt.EXPECT().
+			EnterpriseAPICreateChildOrganizationWithResponse(gomock.Any(), enterpriseID, gomock.Any()).
+			Return(&organization_management.EnterpriseAPICreateChildOrganizationResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusOK},
+				JSON200:      &organization_management.CreateChildOrganizationResponse{OrganizationId: lo.ToPtr(childID)},
+			}, nil)
+		api.EXPECT().
+			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
+			Return(childOrgRawResponse(t, http.StatusNotFound, nil), nil)
+
+		data := childOrgResourceData(t, enterpriseID, "team-a", "")
+		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
+		diags := resourceEnterpriseChildOrganization().CreateContext(context.Background(), data, provider)
+
+		r.True(diags.HasError())
+		r.Contains(diags[0].Summary, "is not readable yet")
+		r.Equal(childID, data.Id())
+	})
+
+	t.Run("update of a missing organization returns an error", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		api := mock_sdk.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		childID := uuid.NewString()
+
+		api.EXPECT().
+			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
+			Return(childOrgRawResponse(t, http.StatusNotFound, nil), nil)
+
+		data := childOrgResourceData(t, uuid.NewString(), "team-b", childID)
+		provider := &ProviderConfig{api: api}
+		diags := resourceEnterpriseChildOrganization().UpdateContext(context.Background(), data, provider)
+
+		r.True(diags.HasError())
+		r.Contains(diags[0].Summary, "no longer exists")
+	})
+
+	t.Run("empty name fails validation", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		validate := resourceEnterpriseChildOrganization().Schema[FieldEnterpriseChildOrgName].ValidateDiagFunc
+		r.NotEmpty(validate("", cty.Path{}))
+		r.Empty(validate("team-a", cty.Path{}))
 	})
 }
