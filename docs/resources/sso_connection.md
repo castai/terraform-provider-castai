@@ -28,12 +28,7 @@ resource "castai_sso_connection" "keycloak" {
   organization_id   = var.organization_id
   email_domain      = "example.com"
   block_invitations = true
-  # Default role for new users signing up through this connection. Validated
-  # against the organization's roles on create/update. Leave unset for no
-  # default role; when unset the attribute mirrors the server-side value (the
-  # SSO update API cannot remove an already-set default role).
-  # Viewer:
-  default_role_id = "6fc95bd7-6049-4735-80b0-ce5ccde71cb1"
+  default_role_id   = "6fc95bd7-6049-4735-80b0-ce5ccde71cb1" # Viewer
   oidc {
     issuer_url    = "https://keycloak.example.com/realms/my-realm"
     client_id     = "castai"
