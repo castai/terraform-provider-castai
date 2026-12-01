@@ -80,6 +80,7 @@ func Provider(version string) *schema.Provider {
 			"castai_sso_connection":                resourceSSOConnection(),
 			"castai_service_account":               resourceServiceAccount(),
 			"castai_service_account_key":           resourceServiceAccountKey(),
+			"castai_cluster_token":                 resourceClusterToken(),
 			"castai_organization_group":            resourceOrganizationGroup(),
 			"castai_role_bindings":                 resourceRoleBindings(),
 			"castai_hibernation_schedule":          resourceHibernationSchedule(),
