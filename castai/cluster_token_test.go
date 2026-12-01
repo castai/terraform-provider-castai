@@ -16,6 +16,11 @@ import (
 	mock_sdk "github.com/castai/terraform-provider-castai/castai/sdk/mock"
 )
 
+// unknownVariableValue mirrors the SDK's internal hcl2shim.UnknownVariableValue
+// sentinel: the placeholder a raw config carries for a value not known until
+// apply time, e.g. one derived from a variable or another resource.
+const unknownVariableValue = "74D93920-ED26-11E3-AC10-0800200C9A66"
+
 func clusterTokenStateValue(clusterID, tokenType string, rotate bool) cty.Value {
 	return cty.ObjectVal(map[string]cty.Value{
 		FieldClusterTokenClusterID: cty.StringVal(clusterID),
@@ -171,6 +176,31 @@ Tainted = false
 		r.Equal("creating cluster token: response carries no token type, refusing to store an unverified credential", result[0].Summary)
 		r.Empty(data.Id())
 	})
+
+	t.Run("when rotating a DEFAULT token then refuse to call the API", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		ctx := context.Background()
+		provider := &ProviderConfig{
+			api: &sdk.ClientWithResponses{
+				ClientInterface: mockClient,
+			},
+		}
+
+		// No mock expectations are registered: any API call fails the test.
+		resource := resourceClusterToken()
+		state := terraform.NewInstanceStateShimmedFromValue(clusterTokenStateValue(clusterID, ClusterTokenTypeDefault, true), 0)
+		data := resource.Data(state)
+
+		result := resource.CreateContext(ctx, data, provider)
+
+		r.NotNil(result)
+		r.True(result.HasError())
+		r.Len(result, 1)
+		r.Equal("rotate applies to CONFIG_SYNC tokens only", result[0].Summary)
+		r.Empty(data.Id())
+	})
 }
 
 func TestClusterToken_ReadContext(t *testing.T) {
@@ -273,6 +303,34 @@ func TestClusterToken_RotationValidation(t *testing.T) {
 				FieldClusterTokenClusterID: clusterID,
 				FieldClusterTokenType:      ClusterTokenTypeConfigSync,
 				FieldClusterTokenRotate:    true,
+			}), nil)
+
+		r.NoError(err)
+		r.NotNil(diff)
+	})
+
+	t.Run("unknown token type with rotate skips plan-time validation", func(t *testing.T) {
+		r := require.New(t)
+
+		diff, err := resourceClusterToken().Diff(context.Background(), nil,
+			terraform.NewResourceConfigRaw(map[string]interface{}{
+				FieldClusterTokenClusterID: clusterID,
+				FieldClusterTokenType:      unknownVariableValue,
+				FieldClusterTokenRotate:    true,
+			}), nil)
+
+		r.NoError(err)
+		r.NotNil(diff)
+	})
+
+	t.Run("unknown rotate with DEFAULT skips plan-time validation", func(t *testing.T) {
+		r := require.New(t)
+
+		diff, err := resourceClusterToken().Diff(context.Background(), nil,
+			terraform.NewResourceConfigRaw(map[string]interface{}{
+				FieldClusterTokenClusterID: clusterID,
+				FieldClusterTokenType:      ClusterTokenTypeDefault,
+				FieldClusterTokenRotate:    unknownVariableValue,
 			}), nil)
 
 		r.NoError(err)

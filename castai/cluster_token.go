@@ -67,6 +67,13 @@ func resourceClusterToken() *schema.Resource {
 }
 
 func resourceClusterTokenCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	// Values resolved at apply time (e.g. from variables or data sources) are
+	// unknown during planning: d.Get would surface their zero values, rejecting
+	// valid combos or blessing invalid ones. Validate only once both are known.
+	if !d.NewValueKnown(FieldClusterTokenType) || !d.NewValueKnown(FieldClusterTokenRotate) {
+		return nil
+	}
+
 	return validateClusterTokenRotation(
 		d.Get(FieldClusterTokenType).(string),
 		d.Get(FieldClusterTokenRotate).(bool),
@@ -87,6 +94,12 @@ func resourceClusterTokenCreate(ctx context.Context, data *schema.ResourceData, 
 	clusterID := data.Get(FieldClusterTokenClusterID).(string)
 	tokenType := data.Get(FieldClusterTokenType).(string)
 	rotate := data.Get(FieldClusterTokenRotate).(bool)
+
+	// The plan-time guard skips unknown values, so re-validate the resolved
+	// combination before it reaches the API.
+	if err := validateClusterTokenRotation(tokenType, rotate); err != nil {
+		return diag.FromErr(err)
+	}
 
 	logParams := map[string]interface{}{
 		"cluster_id": clusterID,
