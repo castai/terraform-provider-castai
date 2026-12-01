@@ -115,8 +115,11 @@ func Provider(version string) *schema.Provider {
 			"castai_impersonation_service_account": dataSourceImpersonationServiceAccount(),
 			"castai_roles":                         dataSourceRoles(),
 			"castai_role":                          dataSourceRole(),
+			"castai_organization_users":            dataSourceOrganizationUsers(),
 			"castai_organization_group":            dataSourceOrganizationGroup(),
 			"castai_organization_groups":           dataSourceOrganizationGroups(),
+			"castai_service_accounts":              dataSourceServiceAccounts(),
+			"castai_service_account":               dataSourceServiceAccount(),
 		},
 
 		ConfigureContextFunc: providerConfigure(version),
