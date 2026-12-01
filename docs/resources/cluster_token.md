@@ -2,12 +2,12 @@
 page_title: "castai_cluster_token Resource - terraform-provider-castai"
 subcategory: ""
 description: |-
-  Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path.
+  Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path. Use one resource block per cluster and token type; the resource ID is derived from the pair.
 ---
 
 # castai_cluster_token (Resource)
 
-Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path.
+Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path. Use one resource block per cluster and token type; the resource ID is derived from the pair.
 
 ## Example Usage
 
@@ -15,6 +15,8 @@ Cluster token resource allows minting CAST AI cluster tokens with a selectable t
 resource "castai_cluster_token" "config_sync" {
   cluster_id = var.castai_cluster_id
   token_type = "CONFIG_SYNC"
+  # Required to re-mint once the operator has presented the token:
+  # rotate = true
 }
 
 output "config_sync_token" {
@@ -39,8 +41,8 @@ output "config_sync_token" {
 
 ### Optional
 
-- `rotate` (Boolean) Replace the cluster's existing token of the requested type instead of issuing an additional one. Applies to CONFIG_SYNC only: once the operator has presented a CONFIG_SYNC token, a plain mint fails and rotation is required. A DEFAULT token is short-lived, so rotation is meaningless for it.
-- `token_type` (String) Type of the token to mint: DEFAULT (the agent and cluster controller install credential, short-lived) or CONFIG_SYNC (the castai-config-sync operator credential).
+- `rotate` (Boolean) Replace the cluster's existing token of the requested type instead of issuing an additional one. Applies to CONFIG_SYNC only: once the operator has presented a CONFIG_SYNC token, a plain mint fails and rotation is required. A DEFAULT token is short-lived, so rotation is meaningless for it. Defaults to `false`.
+- `token_type` (String) Type of the token to mint: DEFAULT (the agent and cluster controller install credential, short-lived) or CONFIG_SYNC (the castai-config-sync operator credential). Defaults to `DEFAULT`.
 
 ### Read-Only
 

@@ -80,6 +80,48 @@ Tainted = false
 `, data.State().String())
 	})
 
+	t.Run("when rotating a CONFIG_SYNC token then forward rotate to the API and populate the state", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		ctx := context.Background()
+		provider := &ProviderConfig{
+			api: &sdk.ClientWithResponses{
+				ClientInterface: mockClient,
+			},
+		}
+
+		var gotParams *sdk.ExternalClusterAPICreateClusterTokenParams
+		mockClient.EXPECT().
+			ExternalClusterAPICreateClusterToken(gomock.Any(), clusterID, gomock.Any()).
+			DoAndReturn(func(_ context.Context, _ string, params *sdk.ExternalClusterAPICreateClusterTokenParams, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				gotParams = params
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       clusterTokenJSONResponse("rotated-secret", ClusterTokenTypeConfigSync),
+					Header:     map[string][]string{"Content-Type": {"json"}},
+				}, nil
+			})
+
+		resource := resourceClusterToken()
+		state := terraform.NewInstanceStateShimmedFromValue(clusterTokenStateValue(clusterID, ClusterTokenTypeConfigSync, true), 0)
+		data := resource.Data(state)
+
+		result := resource.CreateContext(ctx, data, provider)
+
+		r.Nil(result)
+		r.Equal(clusterID+"-"+ClusterTokenTypeConfigSync, data.Id())
+		r.Equal(sdk.ExternalClusterAPICreateClusterTokenParamsTokenType(ClusterTokenTypeConfigSync), *gotParams.TokenType)
+		r.True(*gotParams.Rotate)
+		r.Equal(`ID = `+clusterID+`-CONFIG_SYNC
+cluster_id = `+clusterID+`
+rotate = true
+token = rotated-secret
+token_type = CONFIG_SYNC
+Tainted = false
+`, data.State().String())
+	})
+
 	t.Run("when the API echoes a different token type then refuse to store the token", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))

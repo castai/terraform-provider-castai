@@ -26,7 +26,7 @@ const (
 
 func resourceClusterToken() *schema.Resource {
 	return &schema.Resource{
-		Description:   "Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path.",
+		Description:   "Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path. Use one resource block per cluster and token type; the resource ID is derived from the pair.",
 		CreateContext: resourceClusterTokenCreate,
 		ReadContext:   resourceClusterTokenRead,
 		DeleteContext: resourceClusterTokenDelete,
@@ -44,7 +44,7 @@ func resourceClusterToken() *schema.Resource {
 				Optional:         true,
 				Default:          ClusterTokenTypeDefault,
 				ForceNew:         true,
-				Description:      "Type of the token to mint: DEFAULT (the agent and cluster controller install credential, short-lived) or CONFIG_SYNC (the castai-config-sync operator credential).",
+				Description:      "Type of the token to mint: DEFAULT (the agent and cluster controller install credential, short-lived) or CONFIG_SYNC (the castai-config-sync operator credential). Defaults to `DEFAULT`.",
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{ClusterTokenTypeDefault, ClusterTokenTypeConfigSync}, false)),
 			},
 			FieldClusterTokenRotate: {
@@ -54,7 +54,7 @@ func resourceClusterToken() *schema.Resource {
 				ForceNew: true,
 				Description: "Replace the cluster's existing token of the requested type instead of issuing an additional one. " +
 					"Applies to CONFIG_SYNC only: once the operator has presented a CONFIG_SYNC token, a plain mint fails and rotation is required. " +
-					"A DEFAULT token is short-lived, so rotation is meaningless for it.",
+					"A DEFAULT token is short-lived, so rotation is meaningless for it. Defaults to `false`.",
 			},
 			FieldClusterTokenToken: {
 				Type:        schema.TypeString,
@@ -133,11 +133,11 @@ func resourceClusterTokenCreate(ctx context.Context, data *schema.ResourceData, 
 
 	tflog.Info(ctx, "created cluster token", logParams)
 
-	data.SetId(fmt.Sprintf("%s-%s", clusterID, tokenType))
-
 	if err := data.Set(FieldClusterTokenToken, *resp.JSON200.Token); err != nil {
 		return diag.Errorf("setting field %s: %v", FieldClusterTokenToken, err)
 	}
+
+	data.SetId(fmt.Sprintf("%s-%s", clusterID, tokenType))
 
 	return nil
 }
