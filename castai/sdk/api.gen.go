@@ -138,6 +138,13 @@ const (
 	CastaiInventoryV1beta1GCPFlexCUDCUDPlanTWELVEMONTH    CastaiInventoryV1beta1GCPFlexCUDCUDPlan = "TWELVE_MONTH"
 )
 
+// Defines values for CastaiInventoryV1beta1GCPReservationDeploymentType.
+const (
+	CastaiInventoryV1beta1GCPReservationDeploymentTypeGCPRESERVATIONDEPLOYMENTTYPEDENSE       CastaiInventoryV1beta1GCPReservationDeploymentType = "GCP_RESERVATION_DEPLOYMENT_TYPE_DENSE"
+	CastaiInventoryV1beta1GCPReservationDeploymentTypeGCPRESERVATIONDEPLOYMENTTYPEFLEXIBLE    CastaiInventoryV1beta1GCPReservationDeploymentType = "GCP_RESERVATION_DEPLOYMENT_TYPE_FLEXIBLE"
+	CastaiInventoryV1beta1GCPReservationDeploymentTypeGCPRESERVATIONDEPLOYMENTTYPEUNSPECIFIED CastaiInventoryV1beta1GCPReservationDeploymentType = "GCP_RESERVATION_DEPLOYMENT_TYPE_UNSPECIFIED"
+)
+
 // Defines values for CastaiInventoryV1beta1GCPReservationLocalSsdInterface.
 const (
 	CastaiInventoryV1beta1GCPReservationLocalSsdInterfaceGCPRESERVATIONLOCALSSDINTERFACENVME        CastaiInventoryV1beta1GCPReservationLocalSsdInterface = "GCP_RESERVATION_LOCAL_SSD_INTERFACE_NVME"
@@ -279,6 +286,21 @@ const (
 const (
 	CastaiRbacV1beta1ScopeTypeCLUSTER      CastaiRbacV1beta1ScopeType = "CLUSTER"
 	CastaiRbacV1beta1ScopeTypeORGANIZATION CastaiRbacV1beta1ScopeType = "ORGANIZATION"
+)
+
+// Defines values for CastaiServiceaccountsV1beta1AccessModel.
+const (
+	CastaiServiceaccountsV1beta1AccessModelACCESSMODELFINEGRAINED CastaiServiceaccountsV1beta1AccessModel = "ACCESS_MODEL_FINE_GRAINED"
+	CastaiServiceaccountsV1beta1AccessModelACCESSMODELROLEBASED   CastaiServiceaccountsV1beta1AccessModel = "ACCESS_MODEL_ROLE_BASED"
+	CastaiServiceaccountsV1beta1AccessModelACCESSMODELUNSPECIFIED CastaiServiceaccountsV1beta1AccessModel = "ACCESS_MODEL_UNSPECIFIED"
+)
+
+// Defines values for CastaiServiceaccountsV1beta1ScopeKind.
+const (
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDCLUSTER      CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_CLUSTER"
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDENTERPRISE   CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_ENTERPRISE"
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDORGANIZATION CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_ORGANIZATION"
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDUNSPECIFIED  CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_UNSPECIFIED"
 )
 
 // Defines values for CastaiSsoV1beta1OIDCType.
@@ -530,6 +552,12 @@ const (
 	ExternalclusterV1OperationModeOPERATIONMODEUNSPECIFIED ExternalclusterV1OperationMode = "OPERATION_MODE_UNSPECIFIED"
 )
 
+// Defines values for ExternalclusterV1TokenType.
+const (
+	ExternalclusterV1TokenTypeCONFIGSYNC ExternalclusterV1TokenType = "CONFIG_SYNC"
+	ExternalclusterV1TokenTypeDEFAULT    ExternalclusterV1TokenType = "DEFAULT"
+)
+
 // Defines values for K8sSelectorV1Operator.
 const (
 	K8sSelectorV1OperatorDoesNotExist  K8sSelectorV1Operator = "DoesNotExist"
@@ -622,12 +650,27 @@ const (
 	NodeconfigV1EKSConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEUNSPECIFIED NodeconfigV1EKSConfigNestedVirtualisationMode = "NESTED_VIRTUALISATION_MODE_UNSPECIFIED"
 )
 
+// Defines values for NodeconfigV1GKEConfigImageFamily.
+const (
+	NodeconfigV1GKEConfigImageFamilyFAMILYCOSCONTAINERD    NodeconfigV1GKEConfigImageFamily = "FAMILY_COS_CONTAINERD"
+	NodeconfigV1GKEConfigImageFamilyFAMILYUBUNTUCONTAINERD NodeconfigV1GKEConfigImageFamily = "FAMILY_UBUNTU_CONTAINERD"
+	NodeconfigV1GKEConfigImageFamilyFAMILYUNSPECIFIED      NodeconfigV1GKEConfigImageFamily = "FAMILY_UNSPECIFIED"
+)
+
 // Defines values for NodeconfigV1GKEConfigOnHostMaintenance.
 const (
 	NodeconfigV1GKEConfigOnHostMaintenanceMIGRATE   NodeconfigV1GKEConfigOnHostMaintenance = "MIGRATE"
 	NodeconfigV1GKEConfigOnHostMaintenanceMigrate   NodeconfigV1GKEConfigOnHostMaintenance = "migrate"
 	NodeconfigV1GKEConfigOnHostMaintenanceTERMINATE NodeconfigV1GKEConfigOnHostMaintenance = "TERMINATE"
 	NodeconfigV1GKEConfigOnHostMaintenanceTerminate NodeconfigV1GKEConfigOnHostMaintenance = "terminate"
+)
+
+// Defines values for NodeconfigV1GKELocalSSDConfigMode.
+const (
+	NodeconfigV1GKELocalSSDConfigModeBLOCK           NodeconfigV1GKELocalSSDConfigMode = "BLOCK"
+	NodeconfigV1GKELocalSSDConfigModeEPHEMERAL       NodeconfigV1GKELocalSSDConfigMode = "EPHEMERAL"
+	NodeconfigV1GKELocalSSDConfigModeMIXED           NodeconfigV1GKELocalSSDConfigMode = "MIXED"
+	NodeconfigV1GKELocalSSDConfigModeMODEUNSPECIFIED NodeconfigV1GKELocalSSDConfigMode = "MODE_UNSPECIFIED"
 )
 
 // Defines values for NodeconfigV1SecondaryBootDiskMode.
@@ -1259,6 +1302,12 @@ const (
 	RbacServiceAPIListPermissionGroupsParamsScopeORGANIZATION RbacServiceAPIListPermissionGroupsParamsScope = "ORGANIZATION"
 )
 
+// Defines values for RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind.
+const (
+	RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKindCLUSTER      RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind = "CLUSTER"
+	RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKindORGANIZATION RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind = "ORGANIZATION"
+)
+
 // Defines values for CommitmentsAPIGetCommitmentUsageHistoryParamsAggregationInterval.
 const (
 	CommitmentsAPIGetCommitmentUsageHistoryParamsAggregationIntervalAGGREGATIONINTERVALUNSPECIFIED CommitmentsAPIGetCommitmentUsageHistoryParamsAggregationInterval = "AGGREGATION_INTERVAL_UNSPECIFIED"
@@ -1390,6 +1439,12 @@ const (
 	ExternalClusterAPITriggerResumeClusterParamsModeOPERATIONMODEUNSPECIFIED ExternalClusterAPITriggerResumeClusterParamsMode = "OPERATION_MODE_UNSPECIFIED"
 )
 
+// Defines values for ExternalClusterAPICreateClusterTokenParamsTokenType.
+const (
+	ExternalClusterAPICreateClusterTokenParamsTokenTypeCONFIGSYNC ExternalClusterAPICreateClusterTokenParamsTokenType = "CONFIG_SYNC"
+	ExternalClusterAPICreateClusterTokenParamsTokenTypeDEFAULT    ExternalClusterAPICreateClusterTokenParamsTokenType = "DEFAULT"
+)
+
 // Defines values for UsersAPILeaveOrganizationParamsProduct.
 const (
 	UsersAPILeaveOrganizationParamsProductPRODUCTTYPECASTAI      UsersAPILeaveOrganizationParamsProduct = "PRODUCT_TYPE_CASTAI"
@@ -1416,6 +1471,22 @@ const (
 	RbacServiceAPIListRolesParamsTypeALL        RbacServiceAPIListRolesParamsType = "ALL"
 	RbacServiceAPIListRolesParamsTypeDEFAULT    RbacServiceAPIListRolesParamsType = "DEFAULT"
 	RbacServiceAPIListRolesParamsTypeENTERPRISE RbacServiceAPIListRolesParamsType = "ENTERPRISE"
+)
+
+// Defines values for ServiceAccountsAPIListServiceAccountsParamsActions.
+const (
+	ServiceAccountsAPIListServiceAccountsParamsActionsCREATE ServiceAccountsAPIListServiceAccountsParamsActions = "CREATE"
+	ServiceAccountsAPIListServiceAccountsParamsActionsDELETE ServiceAccountsAPIListServiceAccountsParamsActions = "DELETE"
+	ServiceAccountsAPIListServiceAccountsParamsActionsREAD   ServiceAccountsAPIListServiceAccountsParamsActions = "READ"
+	ServiceAccountsAPIListServiceAccountsParamsActionsWRITE  ServiceAccountsAPIListServiceAccountsParamsActions = "WRITE"
+)
+
+// Defines values for ServiceAccountsAPIListServiceAccountsParamsScopeKind.
+const (
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDCLUSTER      ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_CLUSTER"
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDENTERPRISE   ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_ENTERPRISE"
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDORGANIZATION ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_ORGANIZATION"
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDUNSPECIFIED  ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_UNSPECIFIED"
 )
 
 // Defines values for UsersAPIRemoveOrganizationUsersParamsProduct.
@@ -2558,6 +2629,13 @@ type CastaiInventoryV1beta1GCPCapacityReservationContext struct {
 	Accelerators         *[]CastaiInventoryV1beta1GCPReservationAccelerator `json:"accelerators,omitempty"`
 	AssuredInstanceCount *string                                            `json:"assuredInstanceCount,omitempty"`
 
+	// DeploymentType Deployment type reported by GCP.
+	//
+	//  - GCP_RESERVATION_DEPLOYMENT_TYPE_UNSPECIFIED: The reservation does not report a deployment type.
+	//  - GCP_RESERVATION_DEPLOYMENT_TYPE_FLEXIBLE: Highly flexible, logical deployment of reserved capacity.
+	//  - GCP_RESERVATION_DEPLOYMENT_TYPE_DENSE: Densely deployed reserved capacity.
+	DeploymentType *CastaiInventoryV1beta1GCPReservationDeploymentType `json:"deploymentType,omitempty"`
+
 	// EffectiveCount Effective instance count is the adjusted original commitment count based only on the portion remaining after out-of-cluster usage.
 	EffectiveCount *string `json:"effectiveCount,omitempty"`
 
@@ -2645,6 +2723,13 @@ type CastaiInventoryV1beta1GCPReservationAccelerator struct {
 	// "https://www.googleapis.com/compute/v1/projects/<p>/zones/<z>/acceleratorTypes/nvidia-tesla-t4".
 	AcceleratorType *string `json:"acceleratorType,omitempty"`
 }
+
+// CastaiInventoryV1beta1GCPReservationDeploymentType Deployment type reported by GCP.
+//
+//   - GCP_RESERVATION_DEPLOYMENT_TYPE_UNSPECIFIED: The reservation does not report a deployment type.
+//   - GCP_RESERVATION_DEPLOYMENT_TYPE_FLEXIBLE: Highly flexible, logical deployment of reserved capacity.
+//   - GCP_RESERVATION_DEPLOYMENT_TYPE_DENSE: Densely deployed reserved capacity.
+type CastaiInventoryV1beta1GCPReservationDeploymentType string
 
 // CastaiInventoryV1beta1GCPReservationLocalSsd GCPReservationLocalSsd describes a local SSD disk that a reserved VM must
 // match exactly to consume a GCP capacity reservation.
@@ -3432,6 +3517,9 @@ type CastaiOperationsV1beta1OperationError struct {
 	// Details Details is a concise human readable explanation for the error.
 	Details *string `json:"details,omitempty"`
 
+	// Message Message is the original error message that caused the operation to fail.
+	Message *string `json:"message,omitempty"`
+
 	// Reason Reason is an operation specific failure code. Refer to documentation about possible outcomes.
 	Reason *string `json:"reason,omitempty"`
 }
@@ -3892,13 +3980,20 @@ type CastaiRbacV1beta1UserSubject struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// CastaiServiceaccountsV1beta1AccessModel AccessModel identifies how a service account gets its permissions.
+//
+//   - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+//   - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+//   - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+type CastaiServiceaccountsV1beta1AccessModel string
+
 // CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey Key is the key to create.
 type CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey struct {
 	// Active Active is the active state of the key. If not provided, the default is true.
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
-	// A null value means that the key will never expire.
+	// Required: it must be set to a time in the future, at most 366 days ahead.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Name Name is the name of the service account key.
@@ -3917,6 +4012,7 @@ type CastaiServiceaccountsV1beta1CreateServiceAccountKeyResponse struct {
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -3934,8 +4030,19 @@ type CastaiServiceaccountsV1beta1CreateServiceAccountKeyResponse struct {
 
 // CastaiServiceaccountsV1beta1CreateServiceAccountRequestServiceAccount ServiceAccounts is the service account to be created.
 type CastaiServiceaccountsV1beta1CreateServiceAccountRequestServiceAccount struct {
+	// AccessModel AccessModel identifies how a service account gets its permissions.
+	//
+	//  - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+	//  - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+	//  - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+	AccessModel *CastaiServiceaccountsV1beta1AccessModel `json:"accessModel,omitempty"`
+
 	// Description Description is the description of the role binding.
 	Description *string `json:"description,omitempty"`
+
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
 
 	// Name Name is the name of the service account.
 	Name string `json:"name"`
@@ -3946,13 +4053,24 @@ type CastaiServiceaccountsV1beta1CreateServiceAccountRequestServiceAccount struc
 
 // CastaiServiceaccountsV1beta1CreateServiceAccountResponse CreateServiceAccountResponse is the response for creating a service account.
 type CastaiServiceaccountsV1beta1CreateServiceAccountResponse struct {
+	// AccessModel AccessModel identifies how a service account gets its permissions.
+	//
+	//  - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+	//  - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+	//  - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+	AccessModel *CastaiServiceaccountsV1beta1AccessModel `json:"accessModel,omitempty"`
+
 	// Author Author is the author of the service account.
 	Author      *CastaiServiceaccountsV1beta1CreateServiceAccountResponseAuthor `json:"author,omitempty"`
 	CreatedAt   *time.Time                                                      `json:"createdAt,omitempty"`
 	Description *string                                                         `json:"description,omitempty"`
 	Email       *string                                                         `json:"email,omitempty"`
-	Id          *string                                                         `json:"id,omitempty"`
-	Name        *string                                                         `json:"name,omitempty"`
+
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
+	Id                *string                                        `json:"id,omitempty"`
+	Name              *string                                        `json:"name,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1CreateServiceAccountResponseAuthor Author is the author of the service account.
@@ -3969,6 +4087,30 @@ type CastaiServiceaccountsV1beta1DeleteServiceAccountResponse = map[string]inter
 
 // CastaiServiceaccountsV1beta1DeleteServiceAccountsResponse DeleteServiceAccountsResponse is the response for batch deleting service accounts.
 type CastaiServiceaccountsV1beta1DeleteServiceAccountsResponse = map[string]interface{}
+
+// CastaiServiceaccountsV1beta1FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+// All scopes must have the same kind and must not contain duplicate targets.
+type CastaiServiceaccountsV1beta1FineGrainedAccess struct {
+	// PermissionGroups PermissionGroups are the names of the permission groups given to the service account.
+	PermissionGroups []string `json:"permissionGroups"`
+
+	// Scopes Scopes are the targets to which all permission groups apply.
+	Scopes []CastaiServiceaccountsV1beta1FineGrainedAccessScope `json:"scopes"`
+}
+
+// CastaiServiceaccountsV1beta1FineGrainedAccessScope Scope identifies one target to which access applies.
+type CastaiServiceaccountsV1beta1FineGrainedAccessScope struct {
+	// Id ID is the UUID of the target.
+	Id string `json:"id"`
+
+	// Kind ScopeKind identifies the type of target to which access applies.
+	//
+	//  - SCOPE_KIND_UNSPECIFIED: Default value. It is not valid in a scope or scope filter.
+	//  - SCOPE_KIND_ENTERPRISE: The entire enterprise, including its child organizations.
+	//  - SCOPE_KIND_ORGANIZATION: A standalone organization or a selected child organization.
+	//  - SCOPE_KIND_CLUSTER: A single cluster.
+	Kind CastaiServiceaccountsV1beta1ScopeKind `json:"kind"`
+}
 
 // CastaiServiceaccountsV1beta1GetServiceAccountKeyResponse GetServiceAccountKeyResponse is the response for getting a service account key.
 type CastaiServiceaccountsV1beta1GetServiceAccountKeyResponse struct {
@@ -4006,6 +4148,7 @@ type CastaiServiceaccountsV1beta1ListOrganizationServiceAccountKeysResponseKey s
 	CreatedBy *CastaiServiceaccountsV1beta1ServiceAccountAuthor `json:"createdBy,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4072,8 +4215,23 @@ type CastaiServiceaccountsV1beta1ListServiceAccountsResponse struct {
 	TotalCount *string `json:"totalCount,omitempty"`
 }
 
+// CastaiServiceaccountsV1beta1ScopeKind ScopeKind identifies the type of target to which access applies.
+//
+//   - SCOPE_KIND_UNSPECIFIED: Default value. It is not valid in a scope or scope filter.
+//   - SCOPE_KIND_ENTERPRISE: The entire enterprise, including its child organizations.
+//   - SCOPE_KIND_ORGANIZATION: A standalone organization or a selected child organization.
+//   - SCOPE_KIND_CLUSTER: A single cluster.
+type CastaiServiceaccountsV1beta1ScopeKind string
+
 // CastaiServiceaccountsV1beta1ServiceAccount ServiceAccounts is the readable version of the service accounts.
 type CastaiServiceaccountsV1beta1ServiceAccount struct {
+	// AccessModel AccessModel identifies how a service account gets its permissions.
+	//
+	//  - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+	//  - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+	//  - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+	AccessModel *CastaiServiceaccountsV1beta1AccessModel `json:"accessModel,omitempty"`
+
 	// Author Author is the author of the service account.
 	Author *CastaiServiceaccountsV1beta1ServiceAccountAuthor `json:"author,omitempty"`
 
@@ -4085,6 +4243,10 @@ type CastaiServiceaccountsV1beta1ServiceAccount struct {
 
 	// Email Email is the email of the service account.
 	Email *string `json:"email,omitempty"`
+
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
 
 	// Id ID is the unique identifier of the service account.
 	Id *string `json:"id,omitempty"`
@@ -4127,6 +4289,7 @@ type CastaiServiceaccountsV1beta1ServiceAccountKey struct {
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4151,6 +4314,7 @@ type CastaiServiceaccountsV1beta1UpdateServiceAccountKeyResponse struct {
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4169,7 +4333,11 @@ type CastaiServiceaccountsV1beta1UpdateServiceAccountKeyResponse struct {
 // CastaiServiceaccountsV1beta1UpdateServiceAccountRequestServiceAccount ServiceAccount is the service account to be updated.
 type CastaiServiceaccountsV1beta1UpdateServiceAccountRequestServiceAccount struct {
 	Description *string `json:"description,omitempty"`
-	Name        string  `json:"name"`
+
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
+	Name              string                                         `json:"name"`
 }
 
 // CastaiServiceaccountsV1beta1UpdateServiceAccountResponse UpdateServiceAccountResponse is the response for updating a service account.
@@ -6510,6 +6678,13 @@ type ExternalclusterV1CreateAssumeRolePrincipalResponse struct {
 // ExternalclusterV1CreateClusterTokenResponse defines model for externalcluster.v1.CreateClusterTokenResponse.
 type ExternalclusterV1CreateClusterTokenResponse struct {
 	Token *string `json:"token,omitempty"`
+
+	// TokenType TokenType selects which credential a cluster token request issues.
+	//
+	//  - DEFAULT: Issues the default cluster token, used by the agent and the cluster controller.
+	//  - CONFIG_SYNC: Issues the config-sync operator token, which is scoped to the endpoints the
+	// operator drives and tracks its first use.
+	TokenType *ExternalclusterV1TokenType `json:"tokenType,omitempty"`
 }
 
 // ExternalclusterV1DeleteAssumeRolePrincipalResponse defines model for externalcluster.v1.DeleteAssumeRolePrincipalResponse.
@@ -6612,6 +6787,9 @@ type ExternalclusterV1GCPCreateSAResponse struct {
 
 // ExternalclusterV1GCPNodeConfig GCPNodeConfig holds GCP-specific configuration for node provisioning.
 type ExternalclusterV1GCPNodeConfig struct {
+	// ProvisioningModel The provisioning model for the GCE instance. Only set when the node
+	// consumes a reservation whose capacity is reservation-bound.
+	ProvisioningModel   *string                                            `json:"provisioningModel"`
 	ReservationAffinity *ExternalclusterV1GCPNodeConfigReservationAffinity `json:"reservationAffinity,omitempty"`
 }
 
@@ -7305,6 +7483,14 @@ type ExternalclusterV1Taint struct {
 	Value  string `json:"value"`
 }
 
+// ExternalclusterV1TokenType TokenType selects which credential a cluster token request issues.
+//
+//   - DEFAULT: Issues the default cluster token, used by the agent and the cluster controller.
+//   - CONFIG_SYNC: Issues the config-sync operator token, which is scoped to the endpoints the
+//
+// operator drives and tracks its first use.
+type ExternalclusterV1TokenType string
+
 // ExternalclusterV1TriggerHibernateClusterResponse TriggerHibernateClusterResponse is the result of HibernateClusterRequest.
 type ExternalclusterV1TriggerHibernateClusterResponse struct {
 	// ClusterId The ID of the cluster.
@@ -7832,8 +8018,17 @@ type NodeconfigV1GKEConfig struct {
 	// FallbackConfiguration Contains the configuration of fallback node pools.
 	FallbackConfiguration *NodeconfigV1FallbackConfiguration `json:"fallbackConfiguration,omitempty"`
 
+	// ImageFamily List of supported image families (OSes) for GKE nodes; the concrete image (and, for Ubuntu, the Ubuntu version) is resolved by the provider from the cluster and node pool Kubernetes version.
+	ImageFamily *NodeconfigV1GKEConfigImageFamily `json:"imageFamily,omitempty"`
+
 	// LoadBalancers List of load balancers to be used for the cluster.
 	LoadBalancers *[]NodeconfigV1GKEConfigLoadBalancers `json:"loadBalancers,omitempty"`
+
+	// LocalSsd Recipe describing how local SSDs are exposed on nodes of a node configuration.
+	// The autoscaler reads it, derives the local SSD disk count and constructs the AddNode
+	// local_ssd payload from it; the AddNode payload remains the single source of local SSD
+	// configuration applied to a node.
+	LocalSsd *NodeconfigV1GKELocalSSDConfig `json:"localSsd,omitempty"`
 
 	// MaxPodsPerNode Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 110.
 	// For Standard GKE clusters, you can run a maximum of 256 Pods on a node with a /23 range, not 512 as you might expect.
@@ -7882,6 +8077,12 @@ type NodeconfigV1GKEConfig struct {
 	SecondaryBootDisks *[]NodeconfigV1SecondaryBootDisk `json:"secondaryBootDisks,omitempty"`
 	SecondaryIpRange   *NodeconfigV1SecondaryIPRange    `json:"secondaryIpRange,omitempty"`
 
+	// SecureBoot Enables verification of all boot components' signatures,
+	// ensuring only software signed with authentic and expected keys is allowed to run.
+	//
+	// See https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot for details.
+	SecureBoot *bool `json:"secureBoot"`
+
 	// UseEphemeralStorageLocalSsd Flag indicating whether to use local SSD storage for the node. Defaults to false.
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty"`
 
@@ -7901,6 +8102,9 @@ type NodeconfigV1GKEConfigComputed struct {
 	// as secondary_boot_disks. One entry per configured disk.
 	SecondaryBootDisks *[]NodeconfigV1GKEConfigSecondaryBootDiskComputed `json:"secondaryBootDisks,omitempty"`
 }
+
+// NodeconfigV1GKEConfigImageFamily List of supported image families (OSes) for GKE nodes; the concrete image (and, for Ubuntu, the Ubuntu version) is resolved by the provider from the cluster and node pool Kubernetes version.
+type NodeconfigV1GKEConfigImageFamily string
 
 // NodeconfigV1GKEConfigLoadBalancers defines model for nodeconfig.v1.GKEConfig.LoadBalancers.
 type NodeconfigV1GKEConfigLoadBalancers struct {
@@ -7938,6 +8142,51 @@ type NodeconfigV1GKEConfigSecondaryBootDiskComputed struct {
 	// SizeGb Resolved disk size of the configured disk image in GiB, read from the GCP compute images API.
 	SizeGb *string `json:"sizeGb"`
 }
+
+// NodeconfigV1GKELocalSSDConfig Recipe describing how local SSDs are exposed on nodes of a node configuration.
+// The autoscaler reads it, derives the local SSD disk count and constructs the AddNode
+// local_ssd payload from it; the AddNode payload remains the single source of local SSD
+// configuration applied to a node.
+type NodeconfigV1GKELocalSSDConfig struct {
+	// EphemeralStoragePercent MIXED only: percentage (1-99) of the TOTAL local SSD capacity striped into kubelet ephemeral
+	// storage (GKE ephemeralCapacityGb). The rest of each disk stays as raw block devices.
+	EphemeralStoragePercent *int32 `json:"ephemeralStoragePercent"`
+
+	// LocalStoragePerCpuGib Additional local SSD capacity per vCPU (GiB). Autoscaler derives the disk count from it:
+	// disks = ceil((min-local-storage-size + ratio x vCPU) / per-disk size), snapped to the closest valid count for the
+	// instance type.
+	LocalStoragePerCpuGib *float64 `json:"localStoragePerCpuGib"`
+
+	// MinIops Minimum IOPS for the ephemeral storage, which might be on multiple disks with RAID0.
+	MinIops *int32 `json:"minIops"`
+
+	// MinLocalStorageGib Minimum local SSD capacity (GiB).
+	MinLocalStorageGib *string `json:"minLocalStorageGib"`
+
+	// Mode How local SSDs are exposed on the node.
+	//
+	//  - EPHEMERAL: Local SSDs become the node's kubelet ephemeral storage (emptyDir, writable layers, runtime state).
+	//  - MIXED: Each SSD is partitioned: the first partitions are striped into a RAID-0 kubelet ephemeral
+	// storage sized ephemeral_storage_percent of the total local SSD capacity; the remaining
+	// per-disk partitions stay as independent raw block devices.
+	// Requires GKE >= 1.37.0-gke.3570000
+	//  - BLOCK: Local SSDs are exposed as unformatted raw block devices; kubelet ephemeral storage stays on
+	// the boot disk.
+	Mode *NodeconfigV1GKELocalSSDConfigMode `json:"mode,omitempty"`
+}
+
+// NodeconfigV1GKELocalSSDConfigMode How local SSDs are exposed on the node.
+//
+//   - EPHEMERAL: Local SSDs become the node's kubelet ephemeral storage (emptyDir, writable layers, runtime state).
+//   - MIXED: Each SSD is partitioned: the first partitions are striped into a RAID-0 kubelet ephemeral
+//
+// storage sized ephemeral_storage_percent of the total local SSD capacity; the remaining
+// per-disk partitions stay as independent raw block devices.
+// Requires GKE >= 1.37.0-gke.3570000
+//   - BLOCK: Local SSDs are exposed as unformatted raw block devices; kubelet ephemeral storage stays on
+//
+// the boot disk.
+type NodeconfigV1GKELocalSSDConfigMode string
 
 // NodeconfigV1GetSuggestedConfigurationResponse defines model for nodeconfig.v1.GetSuggestedConfigurationResponse.
 type NodeconfigV1GetSuggestedConfigurationResponse struct {
@@ -9816,7 +10065,8 @@ type WorkloadoptimizationV1Container struct {
 	// memory when JVM metrics are missing). Always exposed — anomaly windows included;
 	// the shipping state is inferable from the recommendation itself. Absent/empty when
 	// nothing is unqualified.
-	UnqualifiedResources *[]WorkloadoptimizationV1UnqualifiedResource `json:"unqualifiedResources,omitempty"`
+	UnqualifiedResources   *[]WorkloadoptimizationV1UnqualifiedResource `json:"unqualifiedResources,omitempty"`
+	WeightedRecommendation *WorkloadoptimizationV1Resources             `json:"weightedRecommendation,omitempty"`
 }
 
 // WorkloadoptimizationV1ContainerConfig ContainerConfig defines configuration settings for a specific container within a workload.
@@ -12944,6 +13194,15 @@ type RbacServiceAPIListPermissionGroupsParams struct {
 	//  - ORGANIZATION: Organization scope represents the organization level authentication (Organization -> ResourceID)
 	//  - CLUSTER: Cluster scope represents the cluster level authentication (Organization -> Cluster -> ResourceID)
 	Scope *RbacServiceAPIListPermissionGroupsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+
+	// TargetScopesScopeKind Kind of every target scope.
+	//
+	//  - ORGANIZATION: Organization scope represents the organization level authentication (Organization -> ResourceID)
+	//  - CLUSTER: Cluster scope represents the cluster level authentication (Organization -> Cluster -> ResourceID)
+	TargetScopesScopeKind *RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind `form:"targetScopes.scopeKind,omitempty" json:"targetScopes.scopeKind,omitempty"`
+
+	// TargetScopesResourceIds IDs of the target organizations or clusters. They must all belong to scope_kind.
+	TargetScopesResourceIds *[]string `form:"targetScopes.resourceIds,omitempty" json:"targetScopes.resourceIds,omitempty"`
 }
 
 // RbacServiceAPIListPermissionGroupsParamsProduct defines parameters for RbacServiceAPIListPermissionGroups.
@@ -12951,6 +13210,9 @@ type RbacServiceAPIListPermissionGroupsParamsProduct string
 
 // RbacServiceAPIListPermissionGroupsParamsScope defines parameters for RbacServiceAPIListPermissionGroups.
 type RbacServiceAPIListPermissionGroupsParamsScope string
+
+// RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind defines parameters for RbacServiceAPIListPermissionGroups.
+type RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind string
 
 // CommitmentsAPIGetCommitmentUsageHistoryParams defines parameters for CommitmentsAPIGetCommitmentUsageHistory.
 type CommitmentsAPIGetCommitmentUsageHistoryParams struct {
@@ -13694,6 +13956,26 @@ type ExternalClusterAPITriggerResumeClusterParamsMode string
 // ExternalClusterAPIUpdateClusterTagsJSONBody defines parameters for ExternalClusterAPIUpdateClusterTags.
 type ExternalClusterAPIUpdateClusterTagsJSONBody map[string]string
 
+// ExternalClusterAPICreateClusterTokenParams defines parameters for ExternalClusterAPICreateClusterToken.
+type ExternalClusterAPICreateClusterTokenParams struct {
+	// TokenType The type of token to issue.
+	//
+	//  - DEFAULT: Issues the default cluster token, used by the agent and the cluster controller.
+	//  - CONFIG_SYNC: Issues the config-sync operator token, which is scoped to the endpoints the
+	// operator drives and tracks its first use.
+	TokenType *ExternalClusterAPICreateClusterTokenParamsTokenType `form:"tokenType,omitempty" json:"tokenType,omitempty"`
+
+	// Rotate Rotates the cluster's existing token of the requested type instead of
+	// issuing an additional one. Applies to CONFIG_SYNC only: a DEFAULT token
+	// is short-lived (pending component install, 4h) and can be minted an
+	// unlimited number of times concurrently, so there is no single live token
+	// to gate and rotation is meaningless for it.
+	Rotate *bool `form:"rotate,omitempty" json:"rotate,omitempty"`
+}
+
+// ExternalClusterAPICreateClusterTokenParamsTokenType defines parameters for ExternalClusterAPICreateClusterToken.
+type ExternalClusterAPICreateClusterTokenParamsTokenType string
+
 // RbacServiceAPIListGroupsParams defines parameters for RbacServiceAPIListGroups.
 type RbacServiceAPIListGroupsParams struct {
 	PageLimit *string `form:"page.limit,omitempty" json:"page.limit,omitempty"`
@@ -13799,7 +14081,39 @@ type ServiceAccountsAPIListServiceAccountsParams struct {
 
 	// ServiceAccountName Service account name filter.
 	ServiceAccountName *string `form:"serviceAccountName,omitempty" json:"serviceAccountName,omitempty"`
+
+	// ManagedBy Filter by the exact managed_by value for either access model. An empty string matches legacy values.
+	ManagedBy *[]string `form:"managedBy,omitempty" json:"managedBy,omitempty"`
+
+	// PermissionGroups Filter fine-grained service accounts by permission group. Every given group must be present.
+	// Role-based service accounts do not match this filter.
+	PermissionGroups *[]string `form:"permissionGroups,omitempty" json:"permissionGroups,omitempty"`
+
+	// Actions Filter either access model by action. A role-based service account matches through its assigned roles;
+	// a fine-grained service account matches through its permission groups. At least one action must match.
+	Actions *[]ServiceAccountsAPIListServiceAccountsParamsActions `form:"actions,omitempty" json:"actions,omitempty"`
+
+	// ScopeKind Filter either access model by the exact stored scope kind.
+	//
+	//  - SCOPE_KIND_UNSPECIFIED: Default value. It is not valid in a scope or scope filter.
+	//  - SCOPE_KIND_ENTERPRISE: The entire enterprise, including its child organizations.
+	//  - SCOPE_KIND_ORGANIZATION: A standalone organization or a selected child organization.
+	//  - SCOPE_KIND_CLUSTER: A single cluster.
+	ScopeKind *[]ServiceAccountsAPIListServiceAccountsParamsScopeKind `form:"scopeKind,omitempty" json:"scopeKind,omitempty"`
+
+	// ScopeClusterId Filter either access model by an exact stored cluster scope.
+	// This does not return an organization-scoped service account only because it covers the cluster.
+	ScopeClusterId *[]string `form:"scopeClusterId,omitempty" json:"scopeClusterId,omitempty"`
+
+	// RoleId Filter role-based service accounts by an assigned role ID. Fine-grained service accounts do not match.
+	RoleId *[]string `form:"roleId,omitempty" json:"roleId,omitempty"`
 }
+
+// ServiceAccountsAPIListServiceAccountsParamsActions defines parameters for ServiceAccountsAPIListServiceAccounts.
+type ServiceAccountsAPIListServiceAccountsParamsActions string
+
+// ServiceAccountsAPIListServiceAccountsParamsScopeKind defines parameters for ServiceAccountsAPIListServiceAccounts.
+type ServiceAccountsAPIListServiceAccountsParamsScopeKind string
 
 // ServiceAccountsAPIListOrganizationServiceAccountKeysParams defines parameters for ServiceAccountsAPIListOrganizationServiceAccountKeys.
 type ServiceAccountsAPIListOrganizationServiceAccountKeysParams struct {

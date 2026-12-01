@@ -21,6 +21,13 @@ const (
 	BatchCreateEnterpriseGroupsRequestMemberKindSUBJECTKINDUSER           BatchCreateEnterpriseGroupsRequestMemberKind = "SUBJECT_KIND_USER"
 )
 
+// Defines values for BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModel.
+const (
+	BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModelACCESSMODELFINEGRAINED BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModel = "ACCESS_MODEL_FINE_GRAINED"
+	BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModelACCESSMODELROLEBASED   BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModel = "ACCESS_MODEL_ROLE_BASED"
+	BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModelACCESSMODELUNSPECIFIED BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModel = "ACCESS_MODEL_UNSPECIFIED"
+)
+
 // Defines values for BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestProduct.
 const (
 	BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestProductPRODUCTTYPECASTAI      BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestProduct = "PRODUCT_TYPE_CASTAI"
@@ -48,6 +55,14 @@ const (
 	DefinitionMemberKindSUBJECTKINDSERVICEACCOUNT DefinitionMemberKind = "SUBJECT_KIND_SERVICE_ACCOUNT"
 	DefinitionMemberKindSUBJECTKINDUNSPECIFIED    DefinitionMemberKind = "SUBJECT_KIND_UNSPECIFIED"
 	DefinitionMemberKindSUBJECTKINDUSER           DefinitionMemberKind = "SUBJECT_KIND_USER"
+)
+
+// Defines values for FineGrainedAccessScopeKind.
+const (
+	FineGrainedAccessScopeKindSCOPEKINDCLUSTER      FineGrainedAccessScopeKind = "SCOPE_KIND_CLUSTER"
+	FineGrainedAccessScopeKindSCOPEKINDENTERPRISE   FineGrainedAccessScopeKind = "SCOPE_KIND_ENTERPRISE"
+	FineGrainedAccessScopeKindSCOPEKINDORGANIZATION FineGrainedAccessScopeKind = "SCOPE_KIND_ORGANIZATION"
+	FineGrainedAccessScopeKindSCOPEKINDUNSPECIFIED  FineGrainedAccessScopeKind = "SCOPE_KIND_UNSPECIFIED"
 )
 
 // Defines values for GetEnterpriseGroupResponseSsoProvider.
@@ -81,6 +96,21 @@ const (
 	ListChildrenOrganizationsResponseChildOrganizationTypeORGANIZATIONTYPEUNSPECIFIED ListChildrenOrganizationsResponseChildOrganizationType = "ORGANIZATION_TYPE_UNSPECIFIED"
 )
 
+// Defines values for ListEnterpriseServiceAccountsResponseServiceAccountAccessModel.
+const (
+	ListEnterpriseServiceAccountsResponseServiceAccountAccessModelACCESSMODELFINEGRAINED ListEnterpriseServiceAccountsResponseServiceAccountAccessModel = "ACCESS_MODEL_FINE_GRAINED"
+	ListEnterpriseServiceAccountsResponseServiceAccountAccessModelACCESSMODELROLEBASED   ListEnterpriseServiceAccountsResponseServiceAccountAccessModel = "ACCESS_MODEL_ROLE_BASED"
+	ListEnterpriseServiceAccountsResponseServiceAccountAccessModelACCESSMODELUNSPECIFIED ListEnterpriseServiceAccountsResponseServiceAccountAccessModel = "ACCESS_MODEL_UNSPECIFIED"
+)
+
+// Defines values for ListEnterpriseServiceAccountsResponseServiceAccountProduct.
+const (
+	ListEnterpriseServiceAccountsResponseServiceAccountProductPRODUCTTYPECASTAI      ListEnterpriseServiceAccountsResponseServiceAccountProduct = "PRODUCT_TYPE_CASTAI"
+	ListEnterpriseServiceAccountsResponseServiceAccountProductPRODUCTTYPEKIMCHI      ListEnterpriseServiceAccountsResponseServiceAccountProduct = "PRODUCT_TYPE_KIMCHI"
+	ListEnterpriseServiceAccountsResponseServiceAccountProductPRODUCTTYPEPLATFORM    ListEnterpriseServiceAccountsResponseServiceAccountProduct = "PRODUCT_TYPE_PLATFORM"
+	ListEnterpriseServiceAccountsResponseServiceAccountProductPRODUCTTYPEUNSPECIFIED ListEnterpriseServiceAccountsResponseServiceAccountProduct = "PRODUCT_TYPE_UNSPECIFIED"
+)
+
 // Defines values for RoleBindingRoleBindingStatusState.
 const (
 	RoleBindingRoleBindingStatusStatePOLICIESSTATEACCEPTED    RoleBindingRoleBindingStatusState = "POLICIES_STATE_ACCEPTED"
@@ -93,6 +123,25 @@ const (
 const (
 	RoleBindingScopeScopeCLUSTER      RoleBindingScopeScope = "CLUSTER"
 	RoleBindingScopeScopeORGANIZATION RoleBindingScopeScope = "ORGANIZATION"
+)
+
+// Defines values for SSOEmailDomainValidationLastCheckOutcome.
+const (
+	SSOEmailDomainValidationLastCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMELOOKUPFAILED      SSOEmailDomainValidationLastCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_LOOKUP_FAILED"
+	SSOEmailDomainValidationLastCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMESECRETMISMATCH    SSOEmailDomainValidationLastCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_SECRET_MISMATCH"
+	SSOEmailDomainValidationLastCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMETXTRECORDNOTFOUND SSOEmailDomainValidationLastCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_TXT_RECORD_NOT_FOUND"
+	SSOEmailDomainValidationLastCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMEUNSPECIFIED       SSOEmailDomainValidationLastCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_UNSPECIFIED"
+	SSOEmailDomainValidationLastCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMEVERIFIED          SSOEmailDomainValidationLastCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_VERIFIED"
+)
+
+// Defines values for SSOEmailDomainValidationStatus.
+const (
+	SSOEmailDomainValidationStatusSSOEMAILDOMAINSTATUSDENIED      SSOEmailDomainValidationStatus = "SSO_EMAIL_DOMAIN_STATUS_DENIED"
+	SSOEmailDomainValidationStatusSSOEMAILDOMAINSTATUSERROR       SSOEmailDomainValidationStatus = "SSO_EMAIL_DOMAIN_STATUS_ERROR"
+	SSOEmailDomainValidationStatusSSOEMAILDOMAINSTATUSEXPIRED     SSOEmailDomainValidationStatus = "SSO_EMAIL_DOMAIN_STATUS_EXPIRED"
+	SSOEmailDomainValidationStatusSSOEMAILDOMAINSTATUSPENDING     SSOEmailDomainValidationStatus = "SSO_EMAIL_DOMAIN_STATUS_PENDING"
+	SSOEmailDomainValidationStatusSSOEMAILDOMAINSTATUSUNSPECIFIED SSOEmailDomainValidationStatus = "SSO_EMAIL_DOMAIN_STATUS_UNSPECIFIED"
+	SSOEmailDomainValidationStatusSSOEMAILDOMAINSTATUSVERIFIED    SSOEmailDomainValidationStatus = "SSO_EMAIL_DOMAIN_STATUS_VERIFIED"
 )
 
 // Defines values for EnterpriseAPIListGroupsParamsSortOrder.
@@ -140,6 +189,22 @@ const (
 	EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrderAsc  EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrder = "asc"
 	EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrderDESC EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrder = "DESC"
 	EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrderDesc EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrder = "desc"
+)
+
+// Defines values for EnterpriseAPIListEnterpriseServiceAccountsParamsActions.
+const (
+	EnterpriseAPIListEnterpriseServiceAccountsParamsActionsCREATE EnterpriseAPIListEnterpriseServiceAccountsParamsActions = "CREATE"
+	EnterpriseAPIListEnterpriseServiceAccountsParamsActionsDELETE EnterpriseAPIListEnterpriseServiceAccountsParamsActions = "DELETE"
+	EnterpriseAPIListEnterpriseServiceAccountsParamsActionsREAD   EnterpriseAPIListEnterpriseServiceAccountsParamsActions = "READ"
+	EnterpriseAPIListEnterpriseServiceAccountsParamsActionsWRITE  EnterpriseAPIListEnterpriseServiceAccountsParamsActions = "WRITE"
+)
+
+// Defines values for EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind.
+const (
+	EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKindSCOPEKINDCLUSTER      EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind = "SCOPE_KIND_CLUSTER"
+	EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKindSCOPEKINDENTERPRISE   EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind = "SCOPE_KIND_ENTERPRISE"
+	EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKindSCOPEKINDORGANIZATION EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind = "SCOPE_KIND_ORGANIZATION"
+	EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKindSCOPEKINDUNSPECIFIED  EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind = "SCOPE_KIND_UNSPECIFIED"
 )
 
 // AddUserToChildOrganizationRequest Request message for adding a user to a child organization
@@ -317,8 +382,15 @@ type BatchCreateEnterpriseServiceAccountsRequest struct {
 
 // BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequest ServiceAccountRequest is a single service account to create.
 type BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequest struct {
+	// AccessModel AccessModel selects role-based or fine-grained access. Unspecified means role-based.
+	AccessModel *BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModel `json:"accessModel,omitempty"`
+
 	// Description Description of the service account.
 	Description *string `json:"description,omitempty"`
+
+	// FineGrainedAccess FineGrainedAccess is required for fine-grained access and rejected for role-based access.
+	//  A fine-grained service account cannot have the platform product.
+	FineGrainedAccess *FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
 
 	// Name Name of the service account.
 	Name string `json:"name"`
@@ -331,6 +403,9 @@ type BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequest struct {
 	//  All or nothing across the batch: omit it on every item or set the same value on every item.
 	Product *BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestProduct `json:"product,omitempty"`
 }
+
+// BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModel AccessModel selects role-based or fine-grained access. Unspecified means role-based.
+type BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestAccessModel string
 
 // BatchCreateEnterpriseServiceAccountsRequestServiceAccountRequestProduct Which product the service account belongs to (castai or kimchi).
 //
@@ -547,6 +622,9 @@ type BatchUpdateEnterpriseServiceAccountsRequestUpdateServiceAccountRequest stru
 	// Description If absent, the existing description is preserved. If present and empty, the description is cleared.
 	Description *string `json:"description,omitempty"`
 
+	// FineGrainedAccess If omitted, access is unchanged. If present, scopes and permission groups are replaced together.
+	FineGrainedAccess *FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
+
 	// Name If absent, the existing name is preserved.
 	Name *string `json:"name,omitempty"`
 
@@ -584,6 +662,15 @@ type ChildOrganizationOrganizationCounters struct {
 type ClusterScope struct {
 	// Id ID is the unique identifier of the resource.
 	Id string `json:"id"`
+}
+
+// CopilotSettings CopilotSettings defines the settings related to the copilot feature
+type CopilotSettings struct {
+	// Enabled Whether copilot features are enabled for the organization
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// OrganizationInitialized Whether the organization has explicitly initialized copilot settings
+	OrganizationInitialized *bool `json:"organizationInitialized,omitempty"`
 }
 
 // CreateChildOrganizationRequestChildOrganization Represents child organization details
@@ -650,6 +737,31 @@ type DefinitionRoleBinding struct {
 	Scopes *[]RoleBindingScope `json:"scopes,omitempty"`
 }
 
+// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+//
+//	All scopes must have the same kind and must not contain duplicate targets.
+//	An enterprise scope covers the entire enterprise and must be the only scope.
+//	Organization scopes for an enterprise parent name selected child organizations.
+type FineGrainedAccess struct {
+	// PermissionGroups PermissionGroups are the names of the permission groups given to the service account.
+	PermissionGroups []string `json:"permissionGroups"`
+
+	// Scopes Scopes are the targets to which all permission groups apply.
+	Scopes []FineGrainedAccessScope `json:"scopes"`
+}
+
+// FineGrainedAccessScope Scope identifies one target to which access applies.
+type FineGrainedAccessScope struct {
+	// Id ID is the UUID of the target.
+	Id string `json:"id"`
+
+	// Kind Kind is the type of the target.
+	Kind FineGrainedAccessScopeKind `json:"kind"`
+}
+
+// FineGrainedAccessScopeKind Kind is the type of the target.
+type FineGrainedAccessScopeKind string
+
 // GetEnterpriseGroupResponse Response message containing the requested enterprise group
 type GetEnterpriseGroupResponse struct {
 	// CreateTime CreateTime is the timestamp when the group was created.
@@ -696,6 +808,43 @@ type GetEnterpriseGroupResponseGroupDefinition struct {
 type GetEnterpriseMemberResponse struct {
 	// Item Users in the enterprise or child organization
 	Item *ListMembersResponseItem `json:"item,omitempty"`
+}
+
+// GetSettingsResponse Response message for getting organization settings
+type GetSettingsResponse struct {
+	// BlockEscalatedPrivilege Whether to block users with escalated privileges from accessing the organization
+	BlockEscalatedPrivilege *bool `json:"blockEscalatedPrivilege,omitempty"`
+
+	// BlockInvitations Whether to block invitations to be sent to users
+	BlockInvitations *bool `json:"blockInvitations,omitempty"`
+
+	// BlockUserApiKeyCreation Whether creating user API keys is blocked for the organization.
+	//  Defaults to false (creation is allowed).
+	BlockUserApiKeyCreation *bool `json:"blockUserApiKeyCreation,omitempty"`
+
+	// BypassIpWhitelist Whether IP whitelist rules are bypassed for Cast AI staff
+	BypassIpWhitelist *bool `json:"bypassIpWhitelist,omitempty"`
+
+	// CopilotSettings Copilot-related settings
+	CopilotSettings *CopilotSettings `json:"copilotSettings,omitempty"`
+
+	// CreateTime When the settings were created
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// EnterpriseCommitments Whether enterprise commitments sharing is enabled
+	EnterpriseCommitments *bool `json:"enterpriseCommitments,omitempty"`
+
+	// EnterpriseMultipleSso Whether the organization supports multiple SSO connections
+	EnterpriseMultipleSso *bool `json:"enterpriseMultipleSso,omitempty"`
+
+	// ProductAwareRbac Whether the organization is migrated to product-aware RBAC roles
+	ProductAwareRbac *bool `json:"productAwareRbac,omitempty"`
+
+	// ReadOnly Whether organization is in read only mode
+	ReadOnly *bool `json:"readOnly,omitempty"`
+
+	// UpdateTime When the settings were last updated
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
 }
 
 // GoogleProtobufAny Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
@@ -912,6 +1061,9 @@ type ListEnterpriseServiceAccountsResponse struct {
 
 // ListEnterpriseServiceAccountsResponseServiceAccount ServiceAccount represents a service account item in the enterprise.
 type ListEnterpriseServiceAccountsResponseServiceAccount struct {
+	// AccessModel AccessModel identifies how the service account gets its permissions.
+	AccessModel *ListEnterpriseServiceAccountsResponseServiceAccountAccessModel `json:"accessModel,omitempty"`
+
 	// Author Author is the author of the service account.
 	Author *ServiceAccountAuthor `json:"author,omitempty"`
 
@@ -923,6 +1075,9 @@ type ListEnterpriseServiceAccountsResponseServiceAccount struct {
 
 	// Email Email is the email of the service account.
 	Email *string `json:"email,omitempty"`
+
+	// FineGrainedAccess FineGrainedAccess is present only for fine-grained service accounts.
+	FineGrainedAccess *FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
 
 	// Id ID is the unique identifier of the service account.
 	Id *string `json:"id,omitempty"`
@@ -938,7 +1093,16 @@ type ListEnterpriseServiceAccountsResponseServiceAccount struct {
 
 	// OrganizationId OrganizationID is the organization this service account belongs to.
 	OrganizationId *string `json:"organizationId,omitempty"`
+
+	// Product Which product the service account belongs to: castai or kimchi; platform means visible in all products.
+	Product *ListEnterpriseServiceAccountsResponseServiceAccountProduct `json:"product,omitempty"`
 }
+
+// ListEnterpriseServiceAccountsResponseServiceAccountAccessModel AccessModel identifies how the service account gets its permissions.
+type ListEnterpriseServiceAccountsResponseServiceAccountAccessModel string
+
+// ListEnterpriseServiceAccountsResponseServiceAccountProduct Which product the service account belongs to: castai or kimchi; platform means visible in all products.
+type ListEnterpriseServiceAccountsResponseServiceAccountProduct string
 
 // ListGroupsResponse Response message containing the list of groups in the enterprise organization
 type ListGroupsResponse struct {
@@ -1138,6 +1302,12 @@ type ListRoleBindingsResponse struct {
 	TotalCount *int32 `json:"totalCount,omitempty"`
 }
 
+// ListSSOEmailDomainsResponse Defines the container for the email-domain claims list response.
+type ListSSOEmailDomainsResponse struct {
+	// SsoEmailDomains SsoEmailDomains are the organization's email-domain claims with their validation status.
+	SsoEmailDomains *[]SSOEmailDomainValidation `json:"ssoEmailDomains,omitempty"`
+}
+
 // OrganizationScope OrganizationScope represents the organization scope.
 type OrganizationScope struct {
 	// Id ID is the unique identifier of the organization.
@@ -1182,6 +1352,22 @@ type OverrideUserRoleBindingsRequestUserAccess struct {
 
 // OverrideUserRoleBindingsResponse Response message for overriding users role bindings for enterprise and child organizations
 type OverrideUserRoleBindingsResponse = map[string]interface{}
+
+// RegenerateSSOEmailDomainsTokensRequest Defines the container for the SSO connection email-domain verification token regeneration request.
+type RegenerateSSOEmailDomainsTokensRequest struct {
+	// Domains Email domains to regenerate the verification tokens for.
+	Domains []string `json:"domains"`
+
+	// OrganizationId Organization ID.
+	OrganizationId string `json:"organizationId"`
+}
+
+// RegenerateSSOEmailDomainsTokensResponse Defines the container for the verification secrets regeneration response.
+type RegenerateSSOEmailDomainsTokensResponse struct {
+	// EmailDomains EmailDomain is the updated validation state of the claim, including the TXT record to
+	//  publish. The TXT record is returned exactly once and its secret is never stored in plaintext.
+	EmailDomains *[]SSOEmailDomainValidation `json:"emailDomains,omitempty"`
+}
 
 // ResourceScope ResourceScope represents the resource scope.
 //
@@ -1327,6 +1513,51 @@ type SCIMSchemaAttribute struct {
 	Uniqueness *string `json:"uniqueness,omitempty"`
 }
 
+// SSOEmailDomainTxtRecord SSOEmailDomainTxtRecord represents the DNS TXT record to publish for email-domain verification.
+type SSOEmailDomainTxtRecord struct {
+	// Name Name is the DNS TXT record name.
+	Name *string `json:"name,omitempty"`
+
+	// Value Value is the DNS TXT record value carrying the verification secret.
+	Value *string `json:"value,omitempty"`
+}
+
+// SSOEmailDomainValidation SSOEmailDomainValidation represents the verification state of a claimed SSO connection email domain.
+type SSOEmailDomainValidation struct {
+	// Domain Domain is the claimed email domain.
+	Domain *string `json:"domain,omitempty"`
+
+	// LastCheckOutcome LastCheckOutcome is the result of the most recent DNS verification check. It is reset to
+	//  SSO_EMAIL_DOMAIN_CHECK_OUTCOME_UNSPECIFIED whenever a new secret is minted, and is
+	//  SSO_EMAIL_DOMAIN_CHECK_OUTCOME_LOOKUP_FAILED when the resolver errored.
+	LastCheckOutcome *SSOEmailDomainValidationLastCheckOutcome `json:"lastCheckOutcome,omitempty"`
+
+	// LastCheckedTime LastCheckedAt is the time the domain was last checked for the verification TXT record.
+	LastCheckedTime *time.Time `json:"lastCheckedTime,omitempty"`
+
+	// NextRetryTime NextRetryAt is the earliest time the next verification check may run.
+	NextRetryTime *time.Time `json:"nextRetryTime,omitempty"`
+
+	// Status Status is the verification status of the email-domain claim.
+	Status *SSOEmailDomainValidationStatus `json:"status,omitempty"`
+
+	// TxtRecord TxtRecord is the TXT record to publish for verification. It is only set in the response of the
+	//  operation that (re)generated the secret; it is never set on read operations.
+	TxtRecord *SSOEmailDomainTxtRecord `json:"txtRecord,omitempty"`
+
+	// VerifiedTime VerifiedAt is the time the domain was verified.
+	VerifiedTime *time.Time `json:"verifiedTime,omitempty"`
+}
+
+// SSOEmailDomainValidationLastCheckOutcome LastCheckOutcome is the result of the most recent DNS verification check. It is reset to
+//
+//	SSO_EMAIL_DOMAIN_CHECK_OUTCOME_UNSPECIFIED whenever a new secret is minted, and is
+//	SSO_EMAIL_DOMAIN_CHECK_OUTCOME_LOOKUP_FAILED when the resolver errored.
+type SSOEmailDomainValidationLastCheckOutcome string
+
+// SSOEmailDomainValidationStatus Status is the verification status of the email-domain claim.
+type SSOEmailDomainValidationStatus string
+
 // Scope Scope represents the scope of the role binding.
 type Scope struct {
 	// Cluster ClusterScope represents the cluster scope.
@@ -1382,6 +1613,45 @@ type Subject struct {
 
 	// User UserSubject represents the user subject.
 	User *UserSubject `json:"user,omitempty"`
+}
+
+// UpdateSettingsRequestSettings The settings to update
+type UpdateSettingsRequestSettings struct {
+	// BlockEscalatedPrivilege Whether to block users with escalated privileges from accessing the organization
+	BlockEscalatedPrivilege *bool `json:"blockEscalatedPrivilege,omitempty"`
+
+	// BlockInvitations Whether to block invitations to be sent to users
+	BlockInvitations *bool `json:"blockInvitations,omitempty"`
+
+	// CopilotSettings Copilot-related settings
+	CopilotSettings *CopilotSettings `json:"copilotSettings,omitempty"`
+
+	// EnterpriseCommitments Whether enterprise commitments sharing is enabled
+	EnterpriseCommitments *bool `json:"enterpriseCommitments,omitempty"`
+
+	// EnterpriseMultipleSso Whether the organization supports multiple SSO connections
+	EnterpriseMultipleSso *bool `json:"enterpriseMultipleSso,omitempty"`
+}
+
+// UpdateSettingsResponse Response message for updating organization settings
+type UpdateSettingsResponse struct {
+	// BlockEscalatedPrivilege Whether to block users with escalated privileges from accessing the organization
+	BlockEscalatedPrivilege *bool `json:"blockEscalatedPrivilege,omitempty"`
+
+	// BlockInvitations Whether to block invitations to be sent to users
+	BlockInvitations *bool `json:"blockInvitations,omitempty"`
+
+	// CopilotSettings Copilot-related settings
+	CopilotSettings *CopilotSettings `json:"copilotSettings,omitempty"`
+
+	// CreateTime When the settings were created
+	CreateTime *time.Time `json:"createTime,omitempty"`
+
+	// EnterpriseMultipleSso Whether the organization supports multiple SSO connections
+	EnterpriseMultipleSso *bool `json:"enterpriseMultipleSso,omitempty"`
+
+	// UpdateTime When the settings were last updated
+	UpdateTime *time.Time `json:"updateTime,omitempty"`
 }
 
 // UserSubject UserSubject represents the user subject.
@@ -1524,8 +1794,8 @@ type EnterpriseAPIListEnterpriseServiceAccountsParams struct {
 	//  Empty value indicates to start from beginning of the dataset.
 	PageCursor *string `form:"page.cursor,omitempty" json:"page.cursor,omitempty"`
 
-	// OrganizationId Filter by organization ID. Multiple values can be passed as query
-	//  parameters (e.g., &organization_id=x&organization_id=y).
+	// OrganizationId Filter by the organization that owns the service account, not by its access scope.
+	//  Multiple values can be passed as query parameters (e.g., &organization_id=x&organization_id=y).
 	OrganizationId *[]string `form:"organizationId,omitempty" json:"organizationId,omitempty"`
 
 	// SortField The field name to order by. Nested fields can be specified by using a dot (e.g. user.name).
@@ -1536,10 +1806,51 @@ type EnterpriseAPIListEnterpriseServiceAccountsParams struct {
 
 	// Name Filter by name. Performs case-insensitive partial matching.
 	Name *string `form:"name,omitempty" json:"name,omitempty"`
+
+	// ManagedBy Filter by the exact managed_by value for either access model. An empty string matches legacy values.
+	ManagedBy *[]string `form:"managedBy,omitempty" json:"managedBy,omitempty"`
+
+	// PermissionGroups Filter fine-grained service accounts by permission group. Every given group must be present.
+	//  Role-based service accounts do not match this filter.
+	PermissionGroups *[]string `form:"permissionGroups,omitempty" json:"permissionGroups,omitempty"`
+
+	// Actions Filter either access model by action. A role-based service account matches through its assigned roles;
+	//  a fine-grained service account matches through its permission groups. At least one action must match.
+	Actions *[]EnterpriseAPIListEnterpriseServiceAccountsParamsActions `form:"actions,omitempty" json:"actions,omitempty"`
+
+	// ScopeKind Filter either access model by the exact stored scope kind.
+	ScopeKind *[]EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind `form:"scopeKind,omitempty" json:"scopeKind,omitempty"`
+
+	// ScopeOrganizationId Filter either access model by an exact stored organization scope.
+	//  This does not return an entire-enterprise service account only because it covers a child organization.
+	ScopeOrganizationId *[]string `form:"scopeOrganizationId,omitempty" json:"scopeOrganizationId,omitempty"`
+
+	// ScopeClusterId Filter either access model by an exact stored cluster scope.
+	//  This does not return an organization-scoped service account only because it covers the cluster.
+	ScopeClusterId *[]string `form:"scopeClusterId,omitempty" json:"scopeClusterId,omitempty"`
+
+	// RoleId Filter role-based service accounts by an assigned role ID. Fine-grained service accounts do not match.
+	RoleId *[]string `form:"roleId,omitempty" json:"roleId,omitempty"`
 }
 
 // EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrder defines parameters for EnterpriseAPIListEnterpriseServiceAccounts.
 type EnterpriseAPIListEnterpriseServiceAccountsParamsSortOrder string
+
+// EnterpriseAPIListEnterpriseServiceAccountsParamsActions defines parameters for EnterpriseAPIListEnterpriseServiceAccounts.
+type EnterpriseAPIListEnterpriseServiceAccountsParamsActions string
+
+// EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind defines parameters for EnterpriseAPIListEnterpriseServiceAccounts.
+type EnterpriseAPIListEnterpriseServiceAccountsParamsScopeKind string
+
+// SSOEmailDomainAPIListSSOEmailDomainsParams defines parameters for SSOEmailDomainAPIListSSOEmailDomains.
+type SSOEmailDomainAPIListSSOEmailDomainsParams struct {
+	// PageLimit Defines the number of items that should be returned
+	PageLimit *string `form:"page.limit,omitempty" json:"page.limit,omitempty"`
+
+	// PageCursor Cursor that defines token indicating where to start the next page.
+	//  Empty value indicates to start from beginning of the dataset.
+	PageCursor *string `form:"page.cursor,omitempty" json:"page.cursor,omitempty"`
+}
 
 // EnterpriseAPIBatchCreateEnterpriseGroupsJSONRequestBody defines body for EnterpriseAPIBatchCreateEnterpriseGroups for application/json ContentType.
 type EnterpriseAPIBatchCreateEnterpriseGroupsJSONRequestBody = BatchCreateEnterpriseGroupsRequest
@@ -1579,6 +1890,12 @@ type EnterpriseAPIAddUserToChildOrganizationJSONRequestBody = AddUserToChildOrga
 
 // EnterpriseAPIOverrideUserRoleBindingsJSONRequestBody defines body for EnterpriseAPIOverrideUserRoleBindings for application/json ContentType.
 type EnterpriseAPIOverrideUserRoleBindingsJSONRequestBody = OverrideUserRoleBindingsRequest
+
+// SettingsAPIUpdateSettingsJSONRequestBody defines body for SettingsAPIUpdateSettings for application/json ContentType.
+type SettingsAPIUpdateSettingsJSONRequestBody = UpdateSettingsRequestSettings
+
+// SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensJSONRequestBody defines body for SSOEmailDomainAPIRegenerateSSOEmailDomainsTokens for application/json ContentType.
+type SSOEmailDomainAPIRegenerateSSOEmailDomainsTokensJSONRequestBody = RegenerateSSOEmailDomainsTokensRequest
 
 // Getter for additional properties for GoogleProtobufAny. Returns the specified
 // element and whether it was found
