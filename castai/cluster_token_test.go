@@ -136,7 +136,7 @@ Tainted = false
 		r.NotNil(result)
 		r.True(result.HasError())
 		r.Len(result, 1)
-		r.Equal("creating cluster token: expected status code 200, received: status=409 body=token is already in use", result[0].Summary)
+		r.Equal("creating cluster token: expected status code 200, received: status=409 body=token is already in use; if the token is already in use, set rotate = true to replace it", result[0].Summary)
 		r.Empty(data.Id())
 	})
 
@@ -232,6 +232,8 @@ func TestClusterToken_DeleteContext(t *testing.T) {
 func TestClusterToken_RotationValidation(t *testing.T) {
 	t.Parallel()
 
+	clusterID := "4e4cd9eb-82eb-407e-a926-e5fef81cab50"
+
 	t.Run("rotate with DEFAULT is rejected", func(t *testing.T) {
 		r := require.New(t)
 
@@ -247,5 +249,43 @@ func TestClusterToken_RotationValidation(t *testing.T) {
 		r.NoError(validateClusterTokenRotation(ClusterTokenTypeConfigSync, true))
 		r.NoError(validateClusterTokenRotation(ClusterTokenTypeConfigSync, false))
 		r.NoError(validateClusterTokenRotation(ClusterTokenTypeDefault, false))
+	})
+
+	t.Run("rotate with DEFAULT is rejected at plan time via the CustomizeDiff hook", func(t *testing.T) {
+		r := require.New(t)
+
+		diff, err := resourceClusterToken().Diff(context.Background(), nil,
+			terraform.NewResourceConfigRaw(map[string]interface{}{
+				FieldClusterTokenClusterID: clusterID,
+				FieldClusterTokenType:      ClusterTokenTypeDefault,
+				FieldClusterTokenRotate:    true,
+			}), nil)
+
+		r.Nil(diff)
+		r.ErrorContains(err, "rotate applies to CONFIG_SYNC tokens only")
+	})
+
+	t.Run("rotate with CONFIG_SYNC passes plan-time validation", func(t *testing.T) {
+		r := require.New(t)
+
+		diff, err := resourceClusterToken().Diff(context.Background(), nil,
+			terraform.NewResourceConfigRaw(map[string]interface{}{
+				FieldClusterTokenClusterID: clusterID,
+				FieldClusterTokenType:      ClusterTokenTypeConfigSync,
+				FieldClusterTokenRotate:    true,
+			}), nil)
+
+		r.NoError(err)
+		r.NotNil(diff)
+	})
+}
+
+func TestClusterToken_Schema(t *testing.T) {
+	t.Parallel()
+
+	t.Run("the token attribute is sensitive", func(t *testing.T) {
+		r := require.New(t)
+
+		r.True(resourceClusterToken().Schema[FieldClusterTokenToken].Sensitive)
 	})
 }

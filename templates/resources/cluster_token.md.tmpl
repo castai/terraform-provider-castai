@@ -1,0 +1,23 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+{{ tffile "examples/resources/castai_cluster_token/resource.tf" }}
+
+## Notes
+
+- The minted token is verified against the requested type: a response carrying a different token type is refused and nothing is stored.
+- Minting a `CONFIG_SYNC` token that the operator has already presented fails with an "already in use" error from the API. Set `rotate = true` to replace the live token; the running operator loses access until it reads the new token and restarts.
+- A `DEFAULT` token is short-lived (4 hours) and is meant for component installs, not for long-lived configuration.
+- `rotate` defaults to `false` and every attribute forces replacement. After a rotation, flipping `rotate` back to `false` triggers another replacement (a plain mint that fails while the token is in use). To rotate again without editing the configuration, run `terraform apply -replace=castai_cluster_token.<name>`.
+
+{{ .SchemaMarkdown | trimspace }}

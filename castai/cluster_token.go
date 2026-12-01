@@ -103,7 +103,7 @@ func resourceClusterTokenCreate(ctx context.Context, data *schema.ResourceData, 
 
 	resp, err := client.ExternalClusterAPICreateClusterTokenWithResponse(ctx, clusterID, params)
 	if err := sdk.CheckOKResponse(resp, err); err != nil {
-		return diag.Errorf("creating cluster token: %v", err)
+		return diag.Errorf("creating cluster token: %v; if the token is already in use, set rotate = true to replace it", err)
 	}
 
 	if resp.JSON200 == nil || resp.JSON200.Token == nil {
