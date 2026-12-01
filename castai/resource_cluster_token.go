@@ -3,6 +3,7 @@ package castai
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -44,7 +45,7 @@ func resourceClusterToken() *schema.Resource {
 				Optional:         true,
 				Default:          ClusterTokenTypeDefault,
 				ForceNew:         true,
-				Description:      "Type of the token to mint: DEFAULT (the agent and cluster controller install credential, short-lived) or CONFIG_SYNC (the castai-config-sync operator credential). Defaults to `DEFAULT`.",
+				Description:      "Type of the token to mint: DEFAULT (the agent and cluster controller install credential, short-lived) or CONFIG_SYNC (the castai-config-sync operator credential). Defaults to `DEFAULT`. A DEFAULT token expires after 4 hours; the resource stores the minted value in state and does not track expiry.",
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{ClusterTokenTypeDefault, ClusterTokenTypeConfigSync}, false)),
 			},
 			FieldClusterTokenRotate: {
@@ -52,6 +53,9 @@ func resourceClusterToken() *schema.Resource {
 				Optional: true,
 				Default:  false,
 				ForceNew: true,
+				DiffSuppressFunc: func(k, old, new string, d *schema.ResourceData) bool {
+					return old == "true" && new == "false"
+				},
 				Description: "Replace the cluster's existing token of the requested type instead of issuing an additional one. " +
 					"Applies to CONFIG_SYNC only: once the operator has presented a CONFIG_SYNC token, a plain mint fails and rotation is required. " +
 					"A DEFAULT token is short-lived, so rotation is meaningless for it. Defaults to `false`.",
@@ -115,20 +119,23 @@ func resourceClusterTokenCreate(ctx context.Context, data *schema.ResourceData, 
 	}
 
 	resp, err := client.ExternalClusterAPICreateClusterTokenWithResponse(ctx, clusterID, params)
-	// The rotation hint only makes sense when the API answered: a bad status
-	// means the request reached it. A transport failure (resp == nil) has
-	// nothing to do with token rotation, so it gets the plain error.
-	if resp != nil {
-		if err := sdk.CheckOKResponse(resp, nil); err != nil {
+	if err != nil {
+		return diag.Errorf("creating cluster token: %v", err)
+	}
+	if err := sdk.CheckOKResponse(resp, nil); err != nil {
+		// The in-use FailedPrecondition reaches the client as 400 or 409
+		// depending on the gateway, and only that failure mode is helped by
+		// rotation: the hint is meaningless for auth failures, missing
+		// clusters and server errors, and for a mint that already rotated.
+		if (resp.StatusCode() == http.StatusBadRequest || resp.StatusCode() == http.StatusConflict) &&
+			tokenType == ClusterTokenTypeConfigSync && !rotate {
 			return diag.Errorf("creating cluster token: %v; if the token is already in use, set rotate = true to replace it", err)
 		}
-	}
-	if err := sdk.CheckOKResponse(resp, err); err != nil {
 		return diag.Errorf("creating cluster token: %v", err)
 	}
 
-	if resp.JSON200 == nil || resp.JSON200.Token == nil {
-		return diag.Errorf("creating cluster token: response is missing")
+	if resp.JSON200 == nil || resp.JSON200.Token == nil || *resp.JSON200.Token == "" {
+		return diag.Errorf("creating cluster token: response contained no token; a credential may have been issued server-side and is not stored in state")
 	}
 
 	if resp.JSON200.TokenType == nil {
@@ -136,7 +143,7 @@ func resourceClusterTokenCreate(ctx context.Context, data *schema.ResourceData, 
 	}
 
 	if string(*resp.JSON200.TokenType) != tokenType {
-		return diag.Errorf("creating cluster token: requested %s but the API issued %s, refusing to store it", tokenType, *resp.JSON200.TokenType)
+		return diag.Errorf("creating cluster token: requested %s but the API issued %s, refusing to store it; a new credential may have been issued server-side", tokenType, *resp.JSON200.TokenType)
 	}
 
 	tflog.Info(ctx, "created cluster token", logParams)
@@ -163,5 +170,9 @@ func resourceClusterTokenDelete(ctx context.Context, data *schema.ResourceData, 
 
 	data.SetId("")
 
-	return nil
+	return diag.Diagnostics{{
+		Severity: diag.Warning,
+		Summary:  "castai_cluster_token removed from state; the credential is NOT revoked",
+		Detail:   "The CAST AI API offers no revocation for cluster tokens. The credential remains live until it expires (a DEFAULT token expires after 4 hours) or is rotated: set rotate = true and apply on a new castai_cluster_token resource for the same cluster and token type.",
+	}}
 }

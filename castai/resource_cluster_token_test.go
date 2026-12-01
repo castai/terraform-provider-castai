@@ -10,17 +10,13 @@ import (
 
 	"github.com/golang/mock/gomock"
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/stretchr/testify/require"
 
 	"github.com/castai/terraform-provider-castai/castai/sdk"
 	mock_sdk "github.com/castai/terraform-provider-castai/castai/sdk/mock"
 )
-
-// unknownVariableValue mirrors the SDK's internal hcl2shim.UnknownVariableValue
-// sentinel: the placeholder a raw config carries for a value not known until
-// apply time, e.g. one derived from a variable or another resource.
-const unknownVariableValue = "74D93920-ED26-11E3-AC10-0800200C9A66"
 
 func newClusterTokenProvider(mockClient *mock_sdk.MockClientInterface) *ProviderConfig {
 	return &ProviderConfig{
@@ -36,6 +32,21 @@ func clusterTokenStateValue(clusterID, tokenType string, rotate bool) cty.Value 
 		FieldClusterTokenType:      cty.StringVal(tokenType),
 		FieldClusterTokenRotate:    cty.BoolVal(rotate),
 	})
+}
+
+// clusterTokenResourceConfig builds the plan-time configuration through the
+// SDK's own shim (the path Terraform core uses to hand a cty plan value to
+// the provider), so values that are unknown until apply time are real cty
+// unknowns instead of a hand-copied sentinel constant.
+func clusterTokenResourceConfig(clusterID string, tokenType, rotate cty.Value) *terraform.ResourceConfig {
+	return terraform.NewResourceConfigShimmed(
+		cty.ObjectVal(map[string]cty.Value{
+			FieldClusterTokenClusterID: cty.StringVal(clusterID),
+			FieldClusterTokenType:      tokenType,
+			FieldClusterTokenRotate:    rotate,
+		}),
+		resourceClusterToken().CoreConfigSchema(),
+	)
 }
 
 func clusterTokenJSONResponse(token, tokenType string) io.ReadCloser {
@@ -104,7 +115,7 @@ Tainted = false
 			name:      "the API echoing a different token type is refused",
 			tokenType: ClusterTokenTypeConfigSync,
 			respond:   okResponse("secret", ClusterTokenTypeDefault),
-			wantErr:   "creating cluster token: requested CONFIG_SYNC but the API issued DEFAULT, refusing to store it",
+			wantErr:   "creating cluster token: requested CONFIG_SYNC but the API issued DEFAULT, refusing to store it; a new credential may have been issued server-side",
 		},
 		{
 			name:      "an in-use token surfaces the API error",
@@ -116,6 +127,62 @@ Tainted = false
 				}, nil
 			},
 			wantErr: "creating cluster token: expected status code 200, received: status=409 body=token is already in use; if the token is already in use, set rotate = true to replace it",
+		},
+		{
+			name:      "an in-use token surfaces the hint when the gateway maps the failure to 400",
+			tokenType: ClusterTokenTypeConfigSync,
+			respond: func() (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusBadRequest,
+					Body:       clusterTokenJSONBody("token is already in use"),
+				}, nil
+			},
+			wantErr: "creating cluster token: expected status code 200, received: status=400 body=token is already in use; if the token is already in use, set rotate = true to replace it",
+		},
+		{
+			name:      "an auth failure surfaces the plain error without the rotation hint",
+			tokenType: ClusterTokenTypeConfigSync,
+			respond: func() (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusUnauthorized,
+					Body:       clusterTokenJSONBody("unauthorized"),
+				}, nil
+			},
+			wantErr: "creating cluster token: expected status code 200, received: status=401 body=unauthorized",
+		},
+		{
+			name:      "a server error surfaces the plain error without the rotation hint",
+			tokenType: ClusterTokenTypeConfigSync,
+			respond: func() (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusInternalServerError,
+					Body:       clusterTokenJSONBody("server error"),
+				}, nil
+			},
+			wantErr: "creating cluster token: expected status code 200, received: status=500 body=server error",
+		},
+		{
+			name:      "an in-use DEFAULT token surfaces the plain error: rotation does not apply to it",
+			tokenType: ClusterTokenTypeDefault,
+			respond: func() (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusConflict,
+					Body:       clusterTokenJSONBody("token is already in use"),
+				}, nil
+			},
+			wantErr: "creating cluster token: expected status code 200, received: status=409 body=token is already in use",
+		},
+		{
+			name:      "a failed rotation surfaces the plain error without the rotation hint",
+			tokenType: ClusterTokenTypeConfigSync,
+			rotate:    true,
+			respond: func() (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusConflict,
+					Body:       clusterTokenJSONBody("token is already in use"),
+				}, nil
+			},
+			wantErr: "creating cluster token: expected status code 200, received: status=409 body=token is already in use",
 		},
 		{
 			name:      "a transport failure surfaces the error without the rotation hint",
@@ -135,7 +202,19 @@ Tainted = false
 					Header:     map[string][]string{"Content-Type": {"json"}},
 				}, nil
 			},
-			wantErr: "creating cluster token: response is missing",
+			wantErr: "creating cluster token: response contained no token; a credential may have been issued server-side and is not stored in state",
+		},
+		{
+			name:      "a response with an empty token is refused",
+			tokenType: ClusterTokenTypeConfigSync,
+			respond: func() (*http.Response, error) {
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       clusterTokenJSONBody(`{"token": "", "tokenType": "CONFIG_SYNC"}`),
+					Header:     map[string][]string{"Content-Type": {"json"}},
+				}, nil
+			},
+			wantErr: "creating cluster token: response contained no token; a credential may have been issued server-side and is not stored in state",
 		},
 		{
 			name:      "a response with no token type is refused",
@@ -234,7 +313,7 @@ func TestClusterToken_ReadContext(t *testing.T) {
 func TestClusterToken_DeleteContext(t *testing.T) {
 	t.Parallel()
 
-	t.Run("delete clears the state without API calls", func(t *testing.T) {
+	t.Run("delete clears the state without API calls and warns that the credential is not revoked", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 		provider := newClusterTokenProvider(mockClient)
@@ -248,7 +327,11 @@ func TestClusterToken_DeleteContext(t *testing.T) {
 
 		result := resource.DeleteContext(context.Background(), data, provider)
 
-		r.Nil(result)
+		r.Len(result, 1)
+		r.False(result.HasError())
+		r.Equal(diag.Warning, result[0].Severity)
+		r.Equal("castai_cluster_token removed from state; the credential is NOT revoked", result[0].Summary)
+		r.Contains(result[0].Detail, "The CAST AI API offers no revocation for cluster tokens")
 		r.True(data.State().Empty())
 	})
 }
@@ -262,11 +345,9 @@ func TestClusterToken_PlanValidation(t *testing.T) {
 		r := require.New(t)
 
 		diff, err := resourceClusterToken().Diff(context.Background(), nil,
-			terraform.NewResourceConfigRaw(map[string]interface{}{
-				FieldClusterTokenClusterID: clusterID,
-				FieldClusterTokenType:      ClusterTokenTypeDefault,
-				FieldClusterTokenRotate:    true,
-			}), nil)
+			clusterTokenResourceConfig(clusterID,
+				cty.StringVal(ClusterTokenTypeDefault),
+				cty.BoolVal(true)), nil)
 
 		r.Nil(diff)
 		r.ErrorContains(err, "rotate applies to CONFIG_SYNC tokens only")
@@ -276,25 +357,55 @@ func TestClusterToken_PlanValidation(t *testing.T) {
 		r := require.New(t)
 
 		diff, err := resourceClusterToken().Diff(context.Background(), nil,
-			terraform.NewResourceConfigRaw(map[string]interface{}{
-				FieldClusterTokenClusterID: clusterID,
-				FieldClusterTokenType:      ClusterTokenTypeConfigSync,
-				FieldClusterTokenRotate:    true,
-			}), nil)
+			clusterTokenResourceConfig(clusterID,
+				cty.StringVal(ClusterTokenTypeConfigSync),
+				cty.BoolVal(true)), nil)
 
 		r.NoError(err)
 		r.NotNil(diff)
+	})
+
+	t.Run("flipping rotate back to false after a rotation plans no replacement", func(t *testing.T) {
+		r := require.New(t)
+
+		state := terraform.NewInstanceStateShimmedFromValue(clusterTokenStateValue(clusterID, ClusterTokenTypeConfigSync, true), 0)
+		state.ID = clusterID + "-" + ClusterTokenTypeConfigSync
+
+		diff, err := resourceClusterToken().Diff(context.Background(), state,
+			clusterTokenResourceConfig(clusterID,
+				cty.StringVal(ClusterTokenTypeConfigSync),
+				cty.BoolVal(false)), nil)
+
+		r.NoError(err)
+		if diff != nil {
+			r.False(diff.RequiresNew())
+			r.NotContains(diff.Attributes, FieldClusterTokenRotate)
+		}
+	})
+
+	t.Run("setting rotate to true still forces the replacement that re-mints", func(t *testing.T) {
+		r := require.New(t)
+
+		state := terraform.NewInstanceStateShimmedFromValue(clusterTokenStateValue(clusterID, ClusterTokenTypeConfigSync, false), 0)
+		state.ID = clusterID + "-" + ClusterTokenTypeConfigSync
+
+		diff, err := resourceClusterToken().Diff(context.Background(), state,
+			clusterTokenResourceConfig(clusterID,
+				cty.StringVal(ClusterTokenTypeConfigSync),
+				cty.BoolVal(true)), nil)
+
+		r.NoError(err)
+		r.NotNil(diff)
+		r.True(diff.RequiresNew())
 	})
 
 	t.Run("unknown token type with rotate skips plan-time validation", func(t *testing.T) {
 		r := require.New(t)
 
 		diff, err := resourceClusterToken().Diff(context.Background(), nil,
-			terraform.NewResourceConfigRaw(map[string]interface{}{
-				FieldClusterTokenClusterID: clusterID,
-				FieldClusterTokenType:      unknownVariableValue,
-				FieldClusterTokenRotate:    true,
-			}), nil)
+			clusterTokenResourceConfig(clusterID,
+				cty.UnknownVal(cty.String),
+				cty.BoolVal(true)), nil)
 
 		r.NoError(err)
 		r.NotNil(diff)
@@ -304,11 +415,9 @@ func TestClusterToken_PlanValidation(t *testing.T) {
 		r := require.New(t)
 
 		diff, err := resourceClusterToken().Diff(context.Background(), nil,
-			terraform.NewResourceConfigRaw(map[string]interface{}{
-				FieldClusterTokenClusterID: clusterID,
-				FieldClusterTokenType:      ClusterTokenTypeDefault,
-				FieldClusterTokenRotate:    unknownVariableValue,
-			}), nil)
+			clusterTokenResourceConfig(clusterID,
+				cty.StringVal(ClusterTokenTypeDefault),
+				cty.UnknownVal(cty.Bool)), nil)
 
 		r.NoError(err)
 		r.NotNil(diff)
