@@ -3,6 +3,7 @@ package castai
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"testing"
@@ -184,6 +185,66 @@ Tainted = false
 		r.True(result.HasError())
 		r.Len(result, 1)
 		r.Equal("creating cluster token: expected status code 200, received: status=409 body=token is already in use; if the token is already in use, set rotate = true to replace it", result[0].Summary)
+		r.Empty(data.Id())
+	})
+
+	t.Run("when the mint call fails in transport then surface the error without the rotation hint", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		ctx := context.Background()
+		provider := &ProviderConfig{
+			api: &sdk.ClientWithResponses{
+				ClientInterface: mockClient,
+			},
+		}
+
+		mockClient.EXPECT().
+			ExternalClusterAPICreateClusterToken(gomock.Any(), clusterID, gomock.Any()).
+			Return(nil, errors.New("connection refused"))
+
+		resource := resourceClusterToken()
+		state := terraform.NewInstanceStateShimmedFromValue(clusterTokenStateValue(clusterID, ClusterTokenTypeConfigSync, false), 0)
+		data := resource.Data(state)
+
+		result := resource.CreateContext(ctx, data, provider)
+
+		r.NotNil(result)
+		r.True(result.HasError())
+		r.Len(result, 1)
+		r.Equal("creating cluster token: connection refused", result[0].Summary)
+		r.Empty(data.Id())
+	})
+
+	t.Run("when the mint succeeds with an empty JSON body then refuse to store a missing token", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		ctx := context.Background()
+		provider := &ProviderConfig{
+			api: &sdk.ClientWithResponses{
+				ClientInterface: mockClient,
+			},
+		}
+
+		mockClient.EXPECT().
+			ExternalClusterAPICreateClusterToken(gomock.Any(), clusterID, gomock.Any()).
+			Return(&http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(bytes.NewReader([]byte(`{}`))),
+				Header:     map[string][]string{"Content-Type": {"json"}},
+			}, nil)
+
+		resource := resourceClusterToken()
+		state := terraform.NewInstanceStateShimmedFromValue(clusterTokenStateValue(clusterID, ClusterTokenTypeConfigSync, false), 0)
+		data := resource.Data(state)
+
+		result := resource.CreateContext(ctx, data, provider)
+
+		r.NotNil(result)
+		r.True(result.HasError())
+		r.Len(result, 1)
+		r.Equal("creating cluster token: response is missing", result[0].Summary)
 		r.Empty(data.Id())
 	})
 

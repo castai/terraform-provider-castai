@@ -18,6 +18,6 @@ description: |-
 - The minted token is verified against the requested type: a response carrying a different token type is refused and nothing is stored.
 - Minting a `CONFIG_SYNC` token that the operator has already presented fails with an "already in use" error from the API. Set `rotate = true` to replace the live token; the running operator loses access until it reads the new token and restarts.
 - A `DEFAULT` token is short-lived (4 hours) and is meant for component installs, not for long-lived configuration.
-- `rotate` defaults to `false` and every attribute forces replacement. After a rotation, flipping `rotate` back to `false` triggers another replacement (a plain mint that fails while the token is in use). To rotate again without editing the configuration, run `terraform apply -replace=castai_cluster_token.<name>`.
+- `rotate` defaults to `false` and every attribute forces replacement. To rotate, set `rotate = true` in the configuration and apply. `terraform apply -replace=castai_cluster_token.<name>` only rotates when the configuration already holds `rotate = true`; with the default `false` it performs a plain mint and fails while the token is in use. After a rotation, keep `rotate = true` in the configuration: flipping it back to `false` triggers a replacement with the same failing plain mint.
 
 {{ .SchemaMarkdown | trimspace }}
