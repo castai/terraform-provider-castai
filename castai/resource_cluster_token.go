@@ -64,7 +64,7 @@ func resourceClusterToken() *schema.Resource {
 				Type:        schema.TypeString,
 				Computed:    true,
 				Sensitive:   true,
-				Description: "The minted token, stored in the Terraform state.",
+				Description: "The minted token. A CONFIG_SYNC token authenticates the castai-config-sync operator against the CAST AI API; a DEFAULT token authenticates the agent and cluster controller during component install.",
 			},
 		},
 	}

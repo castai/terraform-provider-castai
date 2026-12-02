@@ -27,7 +27,6 @@ output "config_sync_token" {
 
 ## Notes
 
-- The minted token is verified against the requested type: a response carrying a different token type is refused and nothing is stored.
 - Minting a `CONFIG_SYNC` token that the operator has already presented fails with an "already in use" error from the API. Set `rotate = true` to replace the live token; the running operator loses access until it reads the new token and restarts.
 - A `DEFAULT` token is short-lived (4 hours) and is meant for component installs, not for long-lived configuration.
 - The stored `token` is a point-in-time value: the API offers no read endpoint, so later applies see the value minted at creation. A `DEFAULT` token is valid for roughly 4 hours after minting, and downstream consumers reading it on a later apply may get an already-expired credential — consume the token at apply time, or use `CONFIG_SYNC` for long-lived credentials.
@@ -48,4 +47,4 @@ output "config_sync_token" {
 ### Read-Only
 
 - `id` (String) The ID of this resource.
-- `token` (String, Sensitive) The minted token, stored in the Terraform state.
+- `token` (String, Sensitive) The minted token. A CONFIG_SYNC token authenticates the castai-config-sync operator against the CAST AI API; a DEFAULT token authenticates the agent and cluster controller during component install.
