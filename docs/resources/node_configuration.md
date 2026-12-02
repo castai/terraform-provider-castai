@@ -220,6 +220,7 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 - `provisioned_throughput` (Number) Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.
 - `secondary_boot_disks` (Block List) Secondary boot disks to be attached to provisioned nodes. Can be used to preload container images or arbitrary data on new nodes. (see [below for nested schema](#nestedblock--gke--secondary_boot_disks))
 - `secondary_ip_range` (Block List, Max: 1) Secondary IP range configuration for pods in GKE nodes (see [below for nested schema](#nestedblock--gke--secondary_ip_range))
+- `secure_boot` (Boolean) Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))
 - `use_ephemeral_storage_local_ssd` (Boolean) Use ephemeral storage local SSD. Defaults to false
 - `zones` (List of String, Deprecated) List of preferred availability zones to choose from when provisioning new nodes.
 

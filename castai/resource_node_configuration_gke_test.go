@@ -6,13 +6,14 @@ import (
 	"os"
 	"testing"
 
-	"github.com/castai/terraform-provider-castai/castai/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/stretchr/testify/require"
+
+	"github.com/castai/terraform-provider-castai/castai/sdk"
 )
 
 const (
@@ -52,6 +53,7 @@ func TestAccGKE_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "gke.0.disk_type", "hyperdisk-balanced"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.provisioned_iops", "4000"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.provisioned_throughput", "200"),
+					resource.TestCheckResourceAttr(resourceName, "gke.0.secure_boot", "true"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.0", "ab"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.1", "bc"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.zones.#", "0"),
@@ -117,6 +119,7 @@ func TestAccGKE_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.1", "dd"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.zones.0", "us-central1-c"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.use_ephemeral_storage_local_ssd", "true"),
+					resource.TestCheckResourceAttr(resourceName, "gke.0.secure_boot", "false"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.0.disk_image", fmt.Sprintf("projects/%s/global/images/ep-e2e-2dary-images-cache", projectID)),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.0.mode", "MODE_UNSPECIFIED"),
@@ -139,6 +142,7 @@ func testAccGKENodeConfigurationConfig(rName, clusterName, projectID string) str
 		disk_type = "hyperdisk-balanced"
 		provisioned_iops = 4000
 		provisioned_throughput = 200
+		secure_boot = true
 		on_host_maintenance = "MIGRATE"
 		secondary_boot_disks {
 			disk_image = "projects/%[1]s/global/images/ep-e2e-2dary-images-cache"
@@ -207,6 +211,7 @@ resource "castai_node_configuration" "test" {
     disk_type = "pd-ssd"
     zones = ["us-central1-c"]
     use_ephemeral_storage_local_ssd = true
+    secure_boot = false
 	secondary_boot_disks {
 		disk_image = "projects/%[2]s/global/images/ep-e2e-2dary-images-cache"
 		mode = "MODE_UNSPECIFIED"
@@ -283,6 +288,25 @@ func TestGKEConfigProvisionedIopsThroughputEmpty(t *testing.T) {
 	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
 	require.NotContains(t, flat[0], "provisioned_iops")
 	require.NotContains(t, flat[0], "provisioned_throughput")
+}
+
+func TestGKEConfigSecureBoot(t *testing.T) {
+	for _, enabled := range []bool{true, false} {
+		cfg := toGKEConfig(map[string]any{"secure_boot": enabled})
+		require.NotNil(t, cfg.SecureBoot)
+		require.Equal(t, enabled, *cfg.SecureBoot)
+
+		flat := flattenGKEConfig(cfg)
+		require.Equal(t, enabled, flat[0]["secure_boot"])
+	}
+}
+
+func TestGKEConfigSecureBootEmpty(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{})
+	require.Nil(t, cfg.SecureBoot)
+
+	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
+	require.NotContains(t, flat[0], "secure_boot")
 }
 
 func TestValidateGKEProvisionedDiskType(t *testing.T) {
