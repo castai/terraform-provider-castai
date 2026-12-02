@@ -1283,6 +1283,13 @@ const (
 	WorkloadoptimizationV1SystemOverrideTargetSYSTEMOVERRIDETARGETVERTICALOPTIMIZATION WorkloadoptimizationV1SystemOverrideTarget = "SYSTEM_OVERRIDE_TARGET_VERTICAL_OPTIMIZATION"
 )
 
+// Defines values for WorkloadoptimizationV1UnqualifiedResourceAction.
+const (
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONNOTOPTIMIZED       WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED"
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONPAUSEDOPTIMIZATION WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION"
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONUNSPECIFIED        WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED"
+)
+
 // Defines values for WorkloadoptimizationV1UnqualifiedResourceReason.
 const (
 	WorkloadoptimizationV1UnqualifiedResourceReasonUNQUALIFIEDRESOURCEREASONJVMMETRICSDEGRADED WorkloadoptimizationV1UnqualifiedResourceReason = "UNQUALIFIED_RESOURCE_REASON_JVM_METRICS_DEGRADED"
@@ -8103,6 +8110,11 @@ type NodeconfigV1GKEConfig struct {
 	// DiskType Type of boot disk attached to the node. For available types please read official GCP docs(https://cloud.google.com/compute/docs/disks#pdspecs).
 	DiskType *string `json:"diskType"`
 
+	// EnablePrivateNodes Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP).
+	// Set to false to always give CAST-created nodes an ephemeral external IP.
+	// When unset, the setting is derived from Cast's nodepool.
+	EnablePrivateNodes *bool `json:"enablePrivateNodes"`
+
 	// FallbackConfiguration Contains the configuration of fallback node pools.
 	FallbackConfiguration *NodeconfigV1FallbackConfiguration `json:"fallbackConfiguration,omitempty"`
 
@@ -12809,9 +12821,27 @@ type WorkloadoptimizationV1TwoPhaseRecommendations struct {
 type WorkloadoptimizationV1UnboundMemoryGrowthEvent = map[string]interface{}
 
 // WorkloadoptimizationV1UnqualifiedResource A per-container runtime condition that marks one resource of the recommendation
-// as unqualified for optimization, hint not a final decision.
-// Containers with nothing unqualified carry an absent/empty list.
+// as unqualified for optimization. All markers are retained with their own reason,
+// action, and condition start; list order carries no priority.
+//
+// Clients deriving an effective disposition for a resource must apply this
+// order-independent precedence: any NOT_OPTIMIZED marker wins; otherwise any
+// PAUSED_OPTIMIZATION marker wins; otherwise the resource is generically
+// unqualified/unknown. When displaying a duration, use the earliest since among
+// markers with the winning action, without merging timestamps across actions.
 type WorkloadoptimizationV1UnqualifiedResource struct {
+	// Action The server-owned optimization disposition of an unqualified resource, not a UI
+	// command or an input to optimization execution. Unrecognized future values must
+	// receive the same conservative handling as UNSPECIFIED.
+	//
+	//  - UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED: No disposition is known. Treat this as generic unqualified, never as active
+	// optimization, and do not infer a recommendation value from it.
+	//  - UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED: Optimization is unsupported for this resource in the current workload role/design.
+	//  - UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION: Optimization is temporarily stopped because required evidence is degraded or absent.
+	// No new recommendation for this resource is emitted while paused, but optimization
+	// can resume after the condition recovers.
+	Action *WorkloadoptimizationV1UnqualifiedResourceAction `json:"action,omitempty"`
+
 	// Reason Why a resource of the recommendation is unqualified for optimization.
 	//
 	//  - UNQUALIFIED_RESOURCE_REASON_JVM_METRICS_DEGRADED: JVM metrics are degraded (missing or insufficient for sizing)
@@ -12823,9 +12853,25 @@ type WorkloadoptimizationV1UnqualifiedResource struct {
 	//  - UNQUALIFIED_RESOURCE_TYPE_MEMORY: The memory resource is unqualified for optimization.
 	Resource *WorkloadoptimizationV1UnqualifiedResourceType `json:"resource,omitempty"`
 
-	// Since Generation time.
+	// Since First time this exact resource/reason condition was observed. Preserved while
+	// that condition persists and restarted after recovery; not a generation or
+	// action-onset timestamp.
 	Since *time.Time `json:"since,omitempty"`
 }
+
+// WorkloadoptimizationV1UnqualifiedResourceAction The server-owned optimization disposition of an unqualified resource, not a UI
+// command or an input to optimization execution. Unrecognized future values must
+// receive the same conservative handling as UNSPECIFIED.
+//
+//   - UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED: No disposition is known. Treat this as generic unqualified, never as active
+//
+// optimization, and do not infer a recommendation value from it.
+//   - UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED: Optimization is unsupported for this resource in the current workload role/design.
+//   - UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION: Optimization is temporarily stopped because required evidence is degraded or absent.
+//
+// No new recommendation for this resource is emitted while paused, but optimization
+// can resume after the condition recovers.
+type WorkloadoptimizationV1UnqualifiedResourceAction string
 
 // WorkloadoptimizationV1UnqualifiedResourceReason Why a resource of the recommendation is unqualified for optimization.
 //
