@@ -14,6 +14,7 @@ resource "castai_sso_connection" "keycloak" {
   organization_id   = var.organization_id
   email_domain      = "example.com"
   block_invitations = true
+  default_role_id   = "6fc95bd7-6049-4735-80b0-ce5ccde71cb1" # Viewer
   oidc {
     issuer_url    = "https://keycloak.example.com/realms/my-realm"
     client_id     = "castai"
