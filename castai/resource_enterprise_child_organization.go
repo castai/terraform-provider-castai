@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/samber/lo"
@@ -16,6 +17,9 @@ import (
 	"github.com/castai/terraform-provider-castai/castai/sdk"
 	"github.com/castai/terraform-provider-castai/castai/sdk/organization_management"
 )
+
+// childOrgCreateReadBackTimeout bounds the create read-back retry loop; overridden in tests.
+var childOrgCreateReadBackTimeout = 30 * time.Second
 
 // headerCastaiOrganizationID names the organization a request acts on. The
 // organization endpoints reject a child ID (400 "invalid organization id") unless
@@ -80,12 +84,20 @@ func resourceEnterpriseChildOrganizationCreate(ctx context.Context, data *schema
 	childID := *resp.JSON200.OrganizationId
 	data.SetId(childID)
 
-	org, found, err := getEnterpriseChildOrganization(ctx, provider.api, enterpriseID, childID)
+	var org *sdk.CastaiUsersV1beta1Organization
+	err = retry.RetryContext(ctx, childOrgCreateReadBackTimeout, func() *retry.RetryError {
+		read, found, e := getEnterpriseChildOrganization(ctx, provider.api, enterpriseID, childID)
+		if e != nil {
+			return retry.NonRetryableError(e)
+		}
+		if !found {
+			return retry.RetryableError(fmt.Errorf("child organization %s not visible yet", childID))
+		}
+		org = read
+		return nil
+	})
 	if err != nil {
 		return diag.FromErr(fmt.Errorf("child organization %s was created but could not be read: %w", childID, err))
-	}
-	if !found {
-		return diag.FromErr(fmt.Errorf("child organization %s was created but is not readable yet; it is saved in state and will be checked on the next apply", childID))
 	}
 
 	if err := data.Set(FieldEnterpriseChildOrgName, org.Name); err != nil {

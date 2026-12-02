@@ -369,7 +369,43 @@ func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
 		r.NotContains(diags[0].Summary, "still has clusters")
 	})
 
-	t.Run("create keeps the ID when the organization is not readable afterwards", func(t *testing.T) {
+	t.Run("create retries the read-back until the organization is visible", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		orgMgmt := mockOrganizationManagement.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		api := mock_sdk.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		enterpriseID := uuid.NewString()
+		childID := uuid.NewString()
+
+		orgMgmt.EXPECT().
+			EnterpriseAPICreateChildOrganizationWithResponse(gomock.Any(), enterpriseID, gomock.Any()).
+			Return(&organization_management.EnterpriseAPICreateChildOrganizationResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusOK},
+				JSON200:      &organization_management.CreateChildOrganizationResponse{OrganizationId: lo.ToPtr(childID)},
+			}, nil)
+		// The org is not visible to the first read, then appears.
+		gomock.InOrder(
+			api.EXPECT().
+				UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
+				Return(childOrgRawResponse(t, http.StatusNotFound, nil), nil),
+			api.EXPECT().
+				UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
+				Return(childOrgRawResponse(t, http.StatusOK, childOrgOrganization(childID, enterpriseID, "team-a")), nil),
+		)
+		oldTimeout := childOrgCreateReadBackTimeout
+		childOrgCreateReadBackTimeout = 500 * time.Millisecond
+		defer func() { childOrgCreateReadBackTimeout = oldTimeout }()
+
+		data := childOrgResourceData(t, enterpriseID, "team-a", "")
+		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
+		diags := resourceEnterpriseChildOrganization().CreateContext(context.Background(), data, provider)
+
+		r.False(diags.HasError(), diags)
+		r.Equal(childID, data.Id())
+		r.Equal("team-a", data.Get(FieldEnterpriseChildOrgName))
+	})
+
+	t.Run("create keeps the ID when the organization is never readable", func(t *testing.T) {
 		t.Parallel()
 		r := require.New(t)
 		orgMgmt := mockOrganizationManagement.NewMockClientWithResponsesInterface(gomock.NewController(t))
@@ -385,14 +421,18 @@ func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
 			}, nil)
 		api.EXPECT().
 			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
-			Return(childOrgRawResponse(t, http.StatusNotFound, nil), nil)
+			Return(childOrgRawResponse(t, http.StatusNotFound, nil), nil).
+			MinTimes(1)
+		oldTimeout := childOrgCreateReadBackTimeout
+		childOrgCreateReadBackTimeout = 200 * time.Millisecond
+		defer func() { childOrgCreateReadBackTimeout = oldTimeout }()
 
 		data := childOrgResourceData(t, enterpriseID, "team-a", "")
 		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
 		diags := resourceEnterpriseChildOrganization().CreateContext(context.Background(), data, provider)
 
 		r.True(diags.HasError())
-		r.Contains(diags[0].Summary, "is not readable yet")
+		r.Contains(diags[0].Summary, "could not be read")
 		r.Equal(childID, data.Id())
 	})
 
