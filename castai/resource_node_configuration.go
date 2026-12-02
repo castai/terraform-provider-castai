@@ -606,6 +606,11 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 							Description:      "Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.",
 							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(gkeProvisionedThroughputMin, gkeProvisionedThroughputMax)),
 						},
+						"secure_boot": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))",
+						},
 						"zones": {
 							Type:     schema.TypeList,
 							Optional: true,
@@ -1783,6 +1788,9 @@ func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 	if v, ok := obj["provisioned_throughput"].(int); ok && v != 0 {
 		out.ProvisionedThroughput = toPtr(int64(v))
 	}
+	if v, ok := obj["secure_boot"].(bool); ok {
+		out.SecureBoot = toPtr(v)
+	}
 	if v, ok := obj["zones"].([]interface{}); ok {
 		out.Zones = toPtr(toStringList(v))
 	}
@@ -1922,6 +1930,9 @@ func flattenGKEConfig(config *sdk.NodeconfigV1GKEConfig) []map[string]interface{
 	}
 	if v := config.ProvisionedThroughput; v != nil {
 		m["provisioned_throughput"] = *v
+	}
+	if v := config.SecureBoot; v != nil {
+		m["secure_boot"] = *v
 	}
 	if v := config.Zones; v != nil {
 		m["zones"] = *v
