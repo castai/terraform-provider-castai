@@ -475,6 +475,46 @@ func (mr *MockClientInterfaceMockRecorder) AuthTokenAPIListAuthTokens(ctx, param
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIListAuthTokens", reflect.TypeOf((*MockClientInterface)(nil).AuthTokenAPIListAuthTokens), varargs...)
 }
 
+// AuthTokenAPIRotateAuthToken mocks base method.
+func (m *MockClientInterface) AuthTokenAPIRotateAuthToken(ctx context.Context, id string, body sdk.AuthTokenAPIRotateAuthTokenJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, id, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "AuthTokenAPIRotateAuthToken", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AuthTokenAPIRotateAuthToken indicates an expected call of AuthTokenAPIRotateAuthToken.
+func (mr *MockClientInterfaceMockRecorder) AuthTokenAPIRotateAuthToken(ctx, id, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, id, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIRotateAuthToken", reflect.TypeOf((*MockClientInterface)(nil).AuthTokenAPIRotateAuthToken), varargs...)
+}
+
+// AuthTokenAPIRotateAuthTokenWithBody mocks base method.
+func (m *MockClientInterface) AuthTokenAPIRotateAuthTokenWithBody(ctx context.Context, id, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, id, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "AuthTokenAPIRotateAuthTokenWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AuthTokenAPIRotateAuthTokenWithBody indicates an expected call of AuthTokenAPIRotateAuthTokenWithBody.
+func (mr *MockClientInterfaceMockRecorder) AuthTokenAPIRotateAuthTokenWithBody(ctx, id, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, id, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIRotateAuthTokenWithBody", reflect.TypeOf((*MockClientInterface)(nil).AuthTokenAPIRotateAuthTokenWithBody), varargs...)
+}
+
 // AuthTokenAPIUpdateAuthToken mocks base method.
 func (m *MockClientInterface) AuthTokenAPIUpdateAuthToken(ctx context.Context, id string, body sdk.AuthTokenAPIUpdateAuthTokenJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
 	m.ctrl.T.Helper()
@@ -5715,6 +5755,46 @@ func (mr *MockClientInterfaceMockRecorder) ServiceAccountsAPIListServiceAccounts
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIListServiceAccounts", reflect.TypeOf((*MockClientInterface)(nil).ServiceAccountsAPIListServiceAccounts), varargs...)
 }
 
+// ServiceAccountsAPIRotateServiceAccountKey mocks base method.
+func (m *MockClientInterface) ServiceAccountsAPIRotateServiceAccountKey(ctx context.Context, organizationId, serviceAccountId, keyId string, body sdk.ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, keyId, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPIRotateServiceAccountKey", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPIRotateServiceAccountKey indicates an expected call of ServiceAccountsAPIRotateServiceAccountKey.
+func (mr *MockClientInterfaceMockRecorder) ServiceAccountsAPIRotateServiceAccountKey(ctx, organizationId, serviceAccountId, keyId, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, keyId, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIRotateServiceAccountKey", reflect.TypeOf((*MockClientInterface)(nil).ServiceAccountsAPIRotateServiceAccountKey), varargs...)
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithBody mocks base method.
+func (m *MockClientInterface) ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx context.Context, organizationId, serviceAccountId, keyId, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, keyId, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPIRotateServiceAccountKeyWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithBody indicates an expected call of ServiceAccountsAPIRotateServiceAccountKeyWithBody.
+func (mr *MockClientInterfaceMockRecorder) ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx, organizationId, serviceAccountId, keyId, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, keyId, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIRotateServiceAccountKeyWithBody", reflect.TypeOf((*MockClientInterface)(nil).ServiceAccountsAPIRotateServiceAccountKeyWithBody), varargs...)
+}
+
 // ServiceAccountsAPIUpdateServiceAccount mocks base method.
 func (m *MockClientInterface) ServiceAccountsAPIUpdateServiceAccount(ctx context.Context, organizationId, serviceAccountId string, body sdk.ServiceAccountsAPIUpdateServiceAccountJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
 	m.ctrl.T.Helper()
@@ -7976,6 +8056,76 @@ func (m *MockClientWithResponsesInterface) AuthTokenAPIListAuthTokensWithRespons
 func (mr *MockClientWithResponsesInterfaceMockRecorder) AuthTokenAPIListAuthTokensWithResponse(ctx, params interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIListAuthTokensWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).AuthTokenAPIListAuthTokensWithResponse), ctx, params)
+}
+
+// AuthTokenAPIRotateAuthToken mocks base method.
+func (m *MockClientWithResponsesInterface) AuthTokenAPIRotateAuthToken(ctx context.Context, id string, body sdk.AuthTokenAPIRotateAuthTokenJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, id, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "AuthTokenAPIRotateAuthToken", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AuthTokenAPIRotateAuthToken indicates an expected call of AuthTokenAPIRotateAuthToken.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) AuthTokenAPIRotateAuthToken(ctx, id, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, id, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIRotateAuthToken", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).AuthTokenAPIRotateAuthToken), varargs...)
+}
+
+// AuthTokenAPIRotateAuthTokenWithBody mocks base method.
+func (m *MockClientWithResponsesInterface) AuthTokenAPIRotateAuthTokenWithBody(ctx context.Context, id, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, id, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "AuthTokenAPIRotateAuthTokenWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AuthTokenAPIRotateAuthTokenWithBody indicates an expected call of AuthTokenAPIRotateAuthTokenWithBody.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) AuthTokenAPIRotateAuthTokenWithBody(ctx, id, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, id, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIRotateAuthTokenWithBody", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).AuthTokenAPIRotateAuthTokenWithBody), varargs...)
+}
+
+// AuthTokenAPIRotateAuthTokenWithBodyWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) AuthTokenAPIRotateAuthTokenWithBodyWithResponse(ctx context.Context, id, contentType string, body io.Reader) (*sdk.AuthTokenAPIRotateAuthTokenResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AuthTokenAPIRotateAuthTokenWithBodyWithResponse", ctx, id, contentType, body)
+	ret0, _ := ret[0].(*sdk.AuthTokenAPIRotateAuthTokenResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AuthTokenAPIRotateAuthTokenWithBodyWithResponse indicates an expected call of AuthTokenAPIRotateAuthTokenWithBodyWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) AuthTokenAPIRotateAuthTokenWithBodyWithResponse(ctx, id, contentType, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIRotateAuthTokenWithBodyWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).AuthTokenAPIRotateAuthTokenWithBodyWithResponse), ctx, id, contentType, body)
+}
+
+// AuthTokenAPIRotateAuthTokenWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) AuthTokenAPIRotateAuthTokenWithResponse(ctx context.Context, id string, body sdk.AuthTokenAPIRotateAuthTokenJSONRequestBody) (*sdk.AuthTokenAPIRotateAuthTokenResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AuthTokenAPIRotateAuthTokenWithResponse", ctx, id, body)
+	ret0, _ := ret[0].(*sdk.AuthTokenAPIRotateAuthTokenResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AuthTokenAPIRotateAuthTokenWithResponse indicates an expected call of AuthTokenAPIRotateAuthTokenWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) AuthTokenAPIRotateAuthTokenWithResponse(ctx, id, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AuthTokenAPIRotateAuthTokenWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).AuthTokenAPIRotateAuthTokenWithResponse), ctx, id, body)
 }
 
 // AuthTokenAPIUpdateAuthToken mocks base method.
@@ -17146,6 +17296,76 @@ func (m *MockClientWithResponsesInterface) ServiceAccountsAPIListServiceAccounts
 func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPIListServiceAccountsWithResponse(ctx, organizationId, params interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIListServiceAccountsWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPIListServiceAccountsWithResponse), ctx, organizationId, params)
+}
+
+// ServiceAccountsAPIRotateServiceAccountKey mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPIRotateServiceAccountKey(ctx context.Context, organizationId, serviceAccountId, keyId string, body sdk.ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, keyId, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPIRotateServiceAccountKey", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPIRotateServiceAccountKey indicates an expected call of ServiceAccountsAPIRotateServiceAccountKey.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPIRotateServiceAccountKey(ctx, organizationId, serviceAccountId, keyId, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, keyId, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIRotateServiceAccountKey", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPIRotateServiceAccountKey), varargs...)
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithBody mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx context.Context, organizationId, serviceAccountId, keyId, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, keyId, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPIRotateServiceAccountKeyWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithBody indicates an expected call of ServiceAccountsAPIRotateServiceAccountKeyWithBody.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx, organizationId, serviceAccountId, keyId, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, keyId, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIRotateServiceAccountKeyWithBody", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPIRotateServiceAccountKeyWithBody), varargs...)
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse(ctx context.Context, organizationId, serviceAccountId, keyId, contentType string, body io.Reader) (*sdk.ServiceAccountsAPIRotateServiceAccountKeyResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse", ctx, organizationId, serviceAccountId, keyId, contentType, body)
+	ret0, _ := ret[0].(*sdk.ServiceAccountsAPIRotateServiceAccountKeyResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse indicates an expected call of ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse(ctx, organizationId, serviceAccountId, keyId, contentType, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse), ctx, organizationId, serviceAccountId, keyId, contentType, body)
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPIRotateServiceAccountKeyWithResponse(ctx context.Context, organizationId, serviceAccountId, keyId string, body sdk.ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody) (*sdk.ServiceAccountsAPIRotateServiceAccountKeyResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ServiceAccountsAPIRotateServiceAccountKeyWithResponse", ctx, organizationId, serviceAccountId, keyId, body)
+	ret0, _ := ret[0].(*sdk.ServiceAccountsAPIRotateServiceAccountKeyResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyWithResponse indicates an expected call of ServiceAccountsAPIRotateServiceAccountKeyWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPIRotateServiceAccountKeyWithResponse(ctx, organizationId, serviceAccountId, keyId, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPIRotateServiceAccountKeyWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPIRotateServiceAccountKeyWithResponse), ctx, organizationId, serviceAccountId, keyId, body)
 }
 
 // ServiceAccountsAPIUpdateServiceAccount mocks base method.

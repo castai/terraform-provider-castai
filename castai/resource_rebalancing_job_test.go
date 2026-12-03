@@ -128,3 +128,11 @@ Tainted = false
 `, "\n"),
 		strings.Split(data.State().String(), "\n"))
 }
+
+// The API does not support moving an existing job between schedules, so a
+// change to rebalancing_schedule_id must force replacement.
+func TestRebalancingJobScheduleChangeForcesReplacement(t *testing.T) {
+	r := require.New(t)
+	resource := resourceRebalancingJob()
+	r.True(resource.Schema["rebalancing_schedule_id"].ForceNew)
+}
