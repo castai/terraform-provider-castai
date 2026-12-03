@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -880,6 +881,7 @@ func resourceNodeConfigurationCreate(ctx context.Context, d *schema.ResourceData
 	}
 	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok && len(v.([]interface{})) > 0 {
 		req.Gke = toGKEConfig(v.([]interface{})[0].(map[string]interface{}))
+		clearGKEFieldsAbsentFromConfig(req.Gke, d.GetRawConfig())
 	}
 
 	resp, err := client.NodeConfigurationAPICreateConfigurationWithResponse(ctx, clusterID, req)
@@ -1052,6 +1054,7 @@ func resourceNodeConfigurationUpdate(ctx context.Context, d *schema.ResourceData
 	}
 	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok && len(v.([]interface{})) > 0 {
 		req.Gke = toGKEConfig(v.([]interface{})[0].(map[string]interface{}))
+		clearGKEFieldsAbsentFromConfig(req.Gke, d.GetRawConfig())
 	}
 
 	resp, err := client.NodeConfigurationAPIUpdateConfigurationWithResponse(ctx, clusterID, d.Id(), req)
@@ -1761,6 +1764,16 @@ func fromAKSImageFamily(family sdk.NodeconfigV1AKSConfigImageFamily) string {
 		return aksImageFamilyWindows2025
 	default:
 		return ""
+	}
+}
+
+// clearGKEFieldsAbsentFromConfig drops tri-state GKE fields that the user did not set.
+// Framework v2 does not support "nullable" fields natively, only the plugin framework does.
+// => any primitive fields like TypeBool use the default value when unset.
+// Which is not always desired behavior as the API might distinguish "not set" from "default value set".
+func clearGKEFieldsAbsentFromConfig(cfg *sdk.NodeconfigV1GKEConfig, rawConfig cty.Value) {
+	if !rawConfigHasField(rawConfig, FieldNodeConfigurationGKE, "secure_boot") {
+		cfg.SecureBoot = nil
 	}
 }
 
