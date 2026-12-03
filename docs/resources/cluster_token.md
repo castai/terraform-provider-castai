@@ -2,12 +2,12 @@
 page_title: "castai_cluster_token Resource - terraform-provider-castai"
 subcategory: ""
 description: |-
-  Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path. Use one resource block per cluster and token type; the resource ID is derived from the pair.
+  EXPERIMENTAL — may change incompatibly or be removed in a future release; not yet covered by the provider's compatibility promises, pending read and revoke endpoints in the CAST AI API (the resource implements a mint/rotate lifecycle only). Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path. Use one resource block per cluster and token type; the resource ID is derived from the pair.
 ---
 
 # castai_cluster_token (Resource)
 
-Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path. Use one resource block per cluster and token type; the resource ID is derived from the pair.
+EXPERIMENTAL — may change incompatibly or be removed in a future release; not yet covered by the provider's compatibility promises, pending read and revoke endpoints in the CAST AI API (the resource implements a mint/rotate lifecycle only). Cluster token resource allows minting CAST AI cluster tokens with a selectable token type. A CONFIG_SYNC token is the castai-config-sync operator credential; once the operator has presented it, minting again requires rotate = true. Destroying the resource removes it from the Terraform state only: the API offers no revocation, and rotation is the replacement path. Use one resource block per cluster and token type; the resource ID is derived from the pair.
 
 ## Example Usage
 
