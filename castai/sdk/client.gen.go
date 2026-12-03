@@ -136,6 +136,11 @@ type ClientInterface interface {
 
 	AuthTokenAPIUpdateAuthToken(ctx context.Context, id string, body AuthTokenAPIUpdateAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AuthTokenAPIRotateAuthTokenWithBody request with any body
+	AuthTokenAPIRotateAuthTokenWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AuthTokenAPIRotateAuthToken(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AllocationGroupAPIGetAllocationGroupCostTimedSummaries request
 	AllocationGroupAPIGetAllocationGroupCostTimedSummaries(ctx context.Context, params *AllocationGroupAPIGetAllocationGroupCostTimedSummariesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -1273,6 +1278,30 @@ func (c *Client) AuthTokenAPIUpdateAuthTokenWithBody(ctx context.Context, id str
 
 func (c *Client) AuthTokenAPIUpdateAuthToken(ctx context.Context, id string, body AuthTokenAPIUpdateAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAuthTokenAPIUpdateAuthTokenRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AuthTokenAPIRotateAuthTokenWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthTokenAPIRotateAuthTokenRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AuthTokenAPIRotateAuthToken(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthTokenAPIRotateAuthTokenRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6108,6 +6137,53 @@ func NewAuthTokenAPIUpdateAuthTokenRequestWithBody(server string, id string, con
 	}
 
 	operationPath := fmt.Sprintf("/v1/auth/tokens/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAuthTokenAPIRotateAuthTokenRequest calls the generic AuthTokenAPIRotateAuthToken builder with application/json body
+func NewAuthTokenAPIRotateAuthTokenRequest(server string, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAuthTokenAPIRotateAuthTokenRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewAuthTokenAPIRotateAuthTokenRequestWithBody generates requests for AuthTokenAPIRotateAuthToken with any type of body
+func NewAuthTokenAPIRotateAuthTokenRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/auth/tokens/%s:rotate", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -22773,6 +22849,11 @@ type ClientWithResponsesInterface interface {
 
 	AuthTokenAPIUpdateAuthTokenWithResponse(ctx context.Context, id string, body AuthTokenAPIUpdateAuthTokenJSONRequestBody) (*AuthTokenAPIUpdateAuthTokenResponse, error)
 
+	// AuthTokenAPIRotateAuthToken request  with any body
+	AuthTokenAPIRotateAuthTokenWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader) (*AuthTokenAPIRotateAuthTokenResponse, error)
+
+	AuthTokenAPIRotateAuthTokenWithResponse(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody) (*AuthTokenAPIRotateAuthTokenResponse, error)
+
 	// AllocationGroupAPIGetAllocationGroupCostTimedSummaries request
 	AllocationGroupAPIGetAllocationGroupCostTimedSummariesWithResponse(ctx context.Context, params *AllocationGroupAPIGetAllocationGroupCostTimedSummariesParams) (*AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse, error)
 
@@ -24079,6 +24160,36 @@ func (r AuthTokenAPIUpdateAuthTokenResponse) StatusCode() int {
 // TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 // Body returns body of byte array
 func (r AuthTokenAPIUpdateAuthTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
+type AuthTokenAPIRotateAuthTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CastaiAuthtokenV1beta1AuthToken
+}
+
+// Status returns HTTPResponse.Status
+func (r AuthTokenAPIRotateAuthTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AuthTokenAPIRotateAuthTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r AuthTokenAPIRotateAuthTokenResponse) GetBody() []byte {
 	return r.Body
 }
 
@@ -31971,6 +32082,23 @@ func (c *ClientWithResponses) AuthTokenAPIUpdateAuthTokenWithResponse(ctx contex
 	return ParseAuthTokenAPIUpdateAuthTokenResponse(rsp)
 }
 
+// AuthTokenAPIRotateAuthTokenWithBodyWithResponse request with arbitrary body returning *AuthTokenAPIRotateAuthTokenResponse
+func (c *ClientWithResponses) AuthTokenAPIRotateAuthTokenWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader) (*AuthTokenAPIRotateAuthTokenResponse, error) {
+	rsp, err := c.AuthTokenAPIRotateAuthTokenWithBody(ctx, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthTokenAPIRotateAuthTokenResponse(rsp)
+}
+
+func (c *ClientWithResponses) AuthTokenAPIRotateAuthTokenWithResponse(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody) (*AuthTokenAPIRotateAuthTokenResponse, error) {
+	rsp, err := c.AuthTokenAPIRotateAuthToken(ctx, id, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthTokenAPIRotateAuthTokenResponse(rsp)
+}
+
 // AllocationGroupAPIGetAllocationGroupCostTimedSummariesWithResponse request returning *AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse
 func (c *ClientWithResponses) AllocationGroupAPIGetAllocationGroupCostTimedSummariesWithResponse(ctx context.Context, params *AllocationGroupAPIGetAllocationGroupCostTimedSummariesParams) (*AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse, error) {
 	rsp, err := c.AllocationGroupAPIGetAllocationGroupCostTimedSummaries(ctx, params)
@@ -35250,6 +35378,32 @@ func ParseAuthTokenAPIUpdateAuthTokenResponse(rsp *http.Response) (*AuthTokenAPI
 	}
 
 	response := &AuthTokenAPIUpdateAuthTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CastaiAuthtokenV1beta1AuthToken
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAuthTokenAPIRotateAuthTokenResponse parses an HTTP response from a AuthTokenAPIRotateAuthTokenWithResponse call
+func ParseAuthTokenAPIRotateAuthTokenResponse(rsp *http.Response) (*AuthTokenAPIRotateAuthTokenResponse, error) {
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AuthTokenAPIRotateAuthTokenResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

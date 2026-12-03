@@ -1748,6 +1748,17 @@ const (
 	WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationTypePERCENTILE                             WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationType = "PERCENTILE"
 )
 
+// AuthTokenAPIRotateAuthTokenRequest defines model for AuthTokenAPI_RotateAuthToken_request.
+type AuthTokenAPIRotateAuthTokenRequest struct {
+	// ExpiresAt Expiration time of the new auth token.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GracePeriodSeconds How long the old auth token keeps working after the rotation, in seconds. 0 or omitted means the old token
+	// stops working immediately; at most 604800 (7 days). An old token that expires earlier keeps its earlier
+	// expiration.
+	GracePeriodSeconds *int32 `json:"gracePeriodSeconds,omitempty"`
+}
+
 // CommitmentsAPIBatchDeleteCommitmentsRequest defines model for CommitmentsAPI_BatchDeleteCommitments_request.
 type CommitmentsAPIBatchDeleteCommitmentsRequest struct {
 	// CommitmentIds IDs of commitments to delete.  A maximum of 1000 commitments can be deleted in a batch.
@@ -14935,6 +14946,9 @@ type AuthTokenAPICreateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthToke
 
 // AuthTokenAPIUpdateAuthTokenJSONRequestBody defines body for AuthTokenAPIUpdateAuthToken for application/json ContentType.
 type AuthTokenAPIUpdateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthTokenUpdate
+
+// AuthTokenAPIRotateAuthTokenJSONRequestBody defines body for AuthTokenAPIRotateAuthToken for application/json ContentType.
+type AuthTokenAPIRotateAuthTokenJSONRequestBody = AuthTokenAPIRotateAuthTokenRequest
 
 // AllocationGroupAPICreateAllocationGroupJSONRequestBody defines body for AllocationGroupAPICreateAllocationGroup for application/json ContentType.
 type AllocationGroupAPICreateAllocationGroupJSONRequestBody = CostreportV1beta1AllocationGroupDetails
