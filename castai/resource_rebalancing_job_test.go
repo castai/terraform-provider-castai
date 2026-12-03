@@ -129,10 +129,45 @@ Tainted = false
 		strings.Split(data.State().String(), "\n"))
 }
 
-// The API does not support moving an existing job between schedules, so a
-// change to rebalancing_schedule_id must force replacement.
-func TestRebalancingJobScheduleChangeForcesReplacement(t *testing.T) {
+// A rebalancing job cannot be moved between schedules in place (the update API
+// only supports enabling/disabling the job), so changing rebalancing_schedule_id
+// must plan a replacement, while an enabled-only change stays in-place.
+func TestRebalancingJobScheduleChangeRequiresNew(t *testing.T) {
 	r := require.New(t)
-	resource := resourceRebalancingJob()
-	r.True(resource.Schema["rebalancing_schedule_id"].ForceNew)
+
+	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
+	scheduleA := "8155d717-ee9c-43b0-973f-55610beaf8c2"
+	scheduleB := "7d1c59e1-5e3a-4d15-9d29-1f0a3d9f1b0e"
+	jobID := "abc4192d-a400-48ed-9b22-5fcc9e045258"
+
+	priorState := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+		FieldClusterId:            cty.StringVal(clusterID),
+		"rebalancing_schedule_id": cty.StringVal(scheduleA),
+		"enabled":                 cty.BoolVal(true),
+		"id":                      cty.StringVal(jobID),
+	}), 0)
+	priorState.ID = jobID
+
+	config := func(scheduleID string, enabled bool) *terraform.ResourceConfig {
+		return terraform.NewResourceConfigRaw(map[string]interface{}{
+			FieldClusterId:            clusterID,
+			"rebalancing_schedule_id": scheduleID,
+			"enabled":                 enabled,
+		})
+	}
+
+	t.Run("schedule change requires replacement", func(t *testing.T) {
+		diff, err := resourceRebalancingJob().SimpleDiff(context.Background(), priorState, config(scheduleB, true), nil)
+		r.NoError(err)
+		attr := diff.Attributes["rebalancing_schedule_id"]
+		r.NotNil(attr, "a schedule change must produce a diff")
+		r.True(attr.RequiresNew, "a schedule change must force replacement")
+		r.True(diff.RequiresNew(), "the resource diff must require replacement")
+	})
+
+	t.Run("enabled-only change stays in-place", func(t *testing.T) {
+		diff, err := resourceRebalancingJob().SimpleDiff(context.Background(), priorState, config(scheduleA, false), nil)
+		r.NoError(err)
+		r.False(diff.RequiresNew(), "an enabled-only change must not force replacement")
+	})
 }
