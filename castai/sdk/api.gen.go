@@ -1748,6 +1748,17 @@ const (
 	WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationTypePERCENTILE                             WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationType = "PERCENTILE"
 )
 
+// AuthTokenAPIRotateAuthTokenRequest defines model for AuthTokenAPI_RotateAuthToken_request.
+type AuthTokenAPIRotateAuthTokenRequest struct {
+	// ExpiresAt Expiration time of the new auth token.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GracePeriodSeconds How long the old auth token keeps working after the rotation, in seconds. 0 or omitted means the old token
+	// stops working immediately; at most 604800 (7 days). An old token that expires earlier keeps its earlier
+	// expiration.
+	GracePeriodSeconds *int32 `json:"gracePeriodSeconds,omitempty"`
+}
+
 // CommitmentsAPIBatchDeleteCommitmentsRequest defines model for CommitmentsAPI_BatchDeleteCommitments_request.
 type CommitmentsAPIBatchDeleteCommitmentsRequest struct {
 	// CommitmentIds IDs of commitments to delete.  A maximum of 1000 commitments can be deleted in a batch.
@@ -1830,6 +1841,17 @@ type SSOAPISetSyncForSSOConnectionRequest struct {
 type ServiceAccountsAPICreateServiceAccountKeyRequest struct {
 	// Key Key is the key to create.
 	Key CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey `json:"key"`
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyRequest RotateServiceAccountKeyRequest is the request for rotating a service account key.
+type ServiceAccountsAPIRotateServiceAccountKeyRequest struct {
+	// ExpiresAt ExpiresAt is the expiration time of the new key. It must be in the future, at most 366 days ahead.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GracePeriodSeconds GracePeriodSeconds is how long the old key keeps working after the rotation, in seconds. 0 or omitted means the
+	// old key stops working immediately; at most 604800 (7 days). An old key that expires earlier keeps its earlier
+	// expiration.
+	GracePeriodSeconds *int32 `json:"gracePeriodSeconds,omitempty"`
 }
 
 // ServiceAccountsAPIUpdateServiceAccountRequest UpdateServiceAccountRequest is the request for updating a service account.
@@ -4308,6 +4330,30 @@ type CastaiServiceaccountsV1beta1ListServiceAccountsResponse struct {
 
 	// TotalCount TotalCount is the total number of service accounts in the dataset.
 	TotalCount *string `json:"totalCount,omitempty"`
+}
+
+// CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse RotateServiceAccountKeyResponse is the response for rotating a service account key: the new key.
+type CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse struct {
+	// Active Active determines if the new key is active.
+	Active *bool `json:"active,omitempty"`
+
+	// CreatedAt CreatedAt is the creation time of the new key.
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+	// ExpiresAt ExpiresAt is the expiration time of the new key.
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
+	// Id ID is the unique identifier of the new key.
+	Id *string `json:"id,omitempty"`
+
+	// Name Name is the name of the new key.
+	Name *string `json:"name,omitempty"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
+
+	// Token Token is the full secret of the new key.
+	Token *string `json:"token,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1ScopeKind ScopeKind identifies the type of target to which access applies.
@@ -14936,6 +14982,9 @@ type AuthTokenAPICreateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthToke
 // AuthTokenAPIUpdateAuthTokenJSONRequestBody defines body for AuthTokenAPIUpdateAuthToken for application/json ContentType.
 type AuthTokenAPIUpdateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthTokenUpdate
 
+// AuthTokenAPIRotateAuthTokenJSONRequestBody defines body for AuthTokenAPIRotateAuthToken for application/json ContentType.
+type AuthTokenAPIRotateAuthTokenJSONRequestBody = AuthTokenAPIRotateAuthTokenRequest
+
 // AllocationGroupAPICreateAllocationGroupJSONRequestBody defines body for AllocationGroupAPICreateAllocationGroup for application/json ContentType.
 type AllocationGroupAPICreateAllocationGroupJSONRequestBody = CostreportV1beta1AllocationGroupDetails
 
@@ -15085,6 +15134,9 @@ type ServiceAccountsAPICreateServiceAccountKeyJSONRequestBody = ServiceAccountsA
 
 // ServiceAccountsAPIUpdateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsAPIUpdateServiceAccountKey for application/json ContentType.
 type ServiceAccountsAPIUpdateServiceAccountKeyJSONRequestBody = KeyIsTheServiceAccountKeyToUpdate
+
+// ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsAPIRotateServiceAccountKey for application/json ContentType.
+type ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody = ServiceAccountsAPIRotateServiceAccountKeyRequest
 
 // UsersAPIAddUserToOrganizationJSONRequestBody defines body for UsersAPIAddUserToOrganization for application/json ContentType.
 type UsersAPIAddUserToOrganizationJSONRequestBody = CastaiUsersV1beta1NewMembership
