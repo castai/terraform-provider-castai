@@ -374,6 +374,20 @@ func (r *autoscalerPoliciesResource) Update(ctx context.Context, req resource.Up
 		plan.Version = state.Version
 	}
 
+	var config autoscalerPoliciesModel
+	if !req.Config.Raw.IsNull() {
+		resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+
+		// Config drives tri-state omission: a config-omitted attribute stays out
+		// of the payload even when UseStateForUnknown carries prior state.
+		if config.SoftZonalTopologySpreadingEnabled.IsNull() {
+			plan.SoftZonalTopologySpreadingEnabled = types.BoolNull()
+		}
+	}
+
 	clusterID := plan.ClusterID.ValueString()
 
 	policies, diags := r.upsert(ctx, clusterID, &plan)
@@ -504,8 +518,7 @@ func (r *autoscalerPoliciesResource) upsert(ctx context.Context, clusterID strin
 	}
 
 	// The update response carries the stored policies, including the new
-	// version; the persistence guard above may substitute the read-back value
-	// for soft_zonal_topology_spreading_enabled.
+	// version; the guard above may substitute the read-back field value.
 	return apiResp.JSON200, diags
 }
 
