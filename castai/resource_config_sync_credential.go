@@ -243,8 +243,8 @@ func resourceConfigSyncCredentialCreate(ctx context.Context, data *schema.Resour
 		FieldConfigSyncCredentialToken:  *keyResp.JSON201.Token,
 		FieldConfigSyncCredentialActive: lo.FromPtrOr(keyResp.JSON201.Active, active),
 	}
-	if keyResp.JSON201.ExpiresAt != nil {
-		fields[FieldConfigSyncCredentialExpiresAt] = keyResp.JSON201.ExpiresAt.Format(time.RFC3339)
+	if expiresAt := configSyncCredentialExpiresAt(data, keyResp.JSON201.ExpiresAt); expiresAt != "" {
+		fields[FieldConfigSyncCredentialExpiresAt] = expiresAt
 	}
 	if diags := setConfigSyncCredentialFields(data, fields); diags != nil {
 		return diags
@@ -323,11 +323,15 @@ func resourceConfigSyncCredentialRead(ctx context.Context, data *schema.Resource
 			return diag.Errorf("getting service account key: %v", err)
 		}
 
+		if keyResp.JSON200 == nil {
+			return diag.Errorf("getting service account key: the response could not be read")
+		}
+
 		fields := map[string]interface{}{
 			FieldConfigSyncCredentialActive: lo.FromPtr(keyResp.JSON200.Key.Active),
 		}
-		if keyResp.JSON200.Key.ExpiresAt != nil {
-			fields[FieldConfigSyncCredentialExpiresAt] = keyResp.JSON200.Key.ExpiresAt.Format(time.RFC3339)
+		if expiresAt := configSyncCredentialExpiresAt(data, keyResp.JSON200.Key.ExpiresAt); expiresAt != "" {
+			fields[FieldConfigSyncCredentialExpiresAt] = expiresAt
 		}
 		if diags := setConfigSyncCredentialFields(data, fields); diags != nil {
 			return diags
@@ -429,6 +433,23 @@ func checkDeleteNoContentOrNotFound(resp *http.Response, err error) error {
 	}
 
 	return sdk.CheckRawResponseNoContent(resp, err)
+}
+
+// configSyncCredentialExpiresAt returns the value to store for `expires_at`. The argument forces a replacement when
+// it changes, so a server that returns the configured instant in another format (offset, fractional seconds) must
+// not change it: when both denote the same instant, the configured value is kept as written.
+func configSyncCredentialExpiresAt(data *schema.ResourceData, serverValue *time.Time) string {
+	if serverValue == nil {
+		return ""
+	}
+
+	if configured, ok := data.Get(FieldConfigSyncCredentialExpiresAt).(string); ok && configured != "" {
+		if parsed, err := time.Parse(time.RFC3339, configured); err == nil && parsed.Equal(*serverValue) {
+			return configured
+		}
+	}
+
+	return serverValue.UTC().Format(time.RFC3339)
 }
 
 // findConfigSyncOperatorRole resolves the predefined role by its exact name, so the ID is never hardcoded.

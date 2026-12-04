@@ -213,6 +213,32 @@ func TestConfigSyncCredential_Create(t *testing.T) {
 		r.Equal("2027-01-02T03:04:05Z", data.Get("expires_at"))
 	})
 
+	t.Run("a server expiry in another format does not override the configured expires_at", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), csTestOrgID, gomock.Any()).
+			Return(csRolesResponse(rolesTestRole("role-1", "Config Sync Operator", false)), nil)
+		mockClient.EXPECT().
+			ServiceAccountsAPICreateServiceAccount(gomock.Any(), csTestOrgID, gomock.Any()).
+			Return(csJSON(http.StatusCreated, `{"id":"sa-1"}`), nil)
+		mockClient.EXPECT().
+			RbacServiceAPICreateRoleBindings(gomock.Any(), csTestOrgID, gomock.Any()).
+			Return(csJSON(http.StatusOK, `[{"id":"rb-1","definition":{"roleId":"role-1"}}]`), nil)
+		mockClient.EXPECT().
+			ServiceAccountsAPICreateServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusCreated, `{"id":"key-1","token":"secret-token","active":true,"expiresAt":"2027-01-02T03:04:05.000Z"}`), nil)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csState(map[string]cty.Value{"expires_at": cty.StringVal("2027-01-02T05:04:05+02:00")}))
+
+		result := resource.CreateContext(context.Background(), data, csProvider(mockClient))
+
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal("2027-01-02T05:04:05+02:00", data.Get("expires_at"), "the configured value must be kept when it is the same instant")
+	})
+
 	t.Run("a missing role fails before anything is created", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
@@ -432,6 +458,77 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 		r.Empty(data.Id())
 	})
 
+	t.Run("a 200 with an unreadable key body is an error, not a panic", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		// The body is not JSON the client can decode, so the parsed key is nil.
+		keyCall := mockClient.EXPECT().
+			ServiceAccountsAPIGetServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(&http.Response{
+				StatusCode: http.StatusOK,
+				Body:       io.NopCloser(bytes.NewReader([]byte("not json"))),
+				Header:     map[string][]string{"Content-Type": {"text/plain"}},
+			}, nil)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingOK(mockClient), keyCall)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		var result diag.Diagnostics
+		r.NotPanics(func() {
+			result = resource.ReadContext(context.Background(), data, csProvider(mockClient))
+		})
+
+		r.True(result.HasError())
+		r.Contains(result[0].Summary, "service account key")
+		r.Equal("sa-1", data.Id(), "an unreadable response must not drop the resource from state")
+	})
+
+	t.Run("a server-side expiry that is the same instant in another format does not change the state", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		// The configured value uses a +02:00 offset; the server returns the same instant in UTC with fractional
+		// seconds. Normalising to UTC would turn the ForceNew argument into a diff.
+		keyCall := mockClient.EXPECT().
+			ServiceAccountsAPIGetServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(csJSON(http.StatusOK, `{"key":{"id":"key-1","name":"n","active":true,"expiresAt":"2027-01-02T03:04:05.000Z"}}`), nil)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingOK(mockClient), keyCall)
+
+		state := csAppliedState()
+		state.Attributes["expires_at"] = "2027-01-02T05:04:05+02:00"
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(state)
+
+		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
+
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal("2027-01-02T05:04:05+02:00", data.Get("expires_at"))
+	})
+
+	t.Run("a different server-side expiry is recorded", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		keyCall := mockClient.EXPECT().
+			ServiceAccountsAPIGetServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(csJSON(http.StatusOK, `{"key":{"id":"key-1","name":"n","active":true,"expiresAt":"2028-05-06T07:08:09Z"}}`), nil)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingOK(mockClient), keyCall)
+
+		state := csAppliedState()
+		state.Attributes["expires_at"] = "2027-01-02T03:04:05Z"
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(state)
+
+		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
+
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal("2028-05-06T07:08:09Z", data.Get("expires_at"))
+	})
+
 	t.Run("a server error is returned and the state is kept", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
@@ -542,6 +639,7 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 		result := resource.DeleteContext(context.Background(), data, csProvider(mockClient))
 
 		r.True(result.HasError())
+		r.Contains(result[0].Summary, "boom", "the API error body must still be readable in the message")
 		r.Equal("sa-1", data.Id())
 	})
 
