@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -37,13 +38,14 @@ var wholeSecondsRegex = regexp.MustCompile(`^\d+s$`)
 // tags cannot reference constants, so tfsdk tags are the only place the names
 // appear as string literals.
 const (
-	FieldAutoscalerPoliciesID                = "id"
-	FieldAutoscalerPoliciesVersion           = "version"
-	FieldAutoscalerPoliciesEnabled           = "enabled"
-	FieldAutoscalerPoliciesScopedMode        = "scoped_mode"
-	FieldAutoscalerPoliciesClusterLimits     = "cluster_limits"
-	FieldAutoscalerPoliciesNodeDownscaler    = "node_downscaler"
-	FieldAutoscalerPoliciesUnschedulablePods = "unschedulable_pods"
+	FieldAutoscalerPoliciesID                      = "id"
+	FieldAutoscalerPoliciesVersion                 = "version"
+	FieldAutoscalerPoliciesEnabled                 = "enabled"
+	FieldAutoscalerPoliciesScopedMode              = "scoped_mode"
+	FieldAutoscalerPoliciesClusterLimits           = "cluster_limits"
+	FieldAutoscalerPoliciesNodeDownscaler          = "node_downscaler"
+	FieldAutoscalerPoliciesUnschedulablePods       = "unschedulable_pods"
+	FieldAutoscalerPoliciesSoftTSCSpreadingEnabled = "soft_tsc_spreading_enabled"
 
 	FieldClusterLimitsEnabled     = "enabled"
 	FieldClusterLimitsCPU         = "cpu"
@@ -81,14 +83,15 @@ type autoscalerPoliciesResource struct {
 }
 
 type autoscalerPoliciesModel struct {
-	ID                types.String             `tfsdk:"id"`
-	ClusterID         types.String             `tfsdk:"cluster_id"`
-	Enabled           types.Bool               `tfsdk:"enabled"`
-	ScopedMode        types.Bool               `tfsdk:"scoped_mode"`
-	Version           types.String             `tfsdk:"version"`
-	ClusterLimits     []clusterLimitsModel     `tfsdk:"cluster_limits"`
-	NodeDownscaler    []nodeDownscalerModel    `tfsdk:"node_downscaler"`
-	UnschedulablePods []unschedulablePodsModel `tfsdk:"unschedulable_pods"`
+	ID                      types.String             `tfsdk:"id"`
+	ClusterID               types.String             `tfsdk:"cluster_id"`
+	Enabled                 types.Bool               `tfsdk:"enabled"`
+	ScopedMode              types.Bool               `tfsdk:"scoped_mode"`
+	SoftTSCSpreadingEnabled types.Bool               `tfsdk:"soft_tsc_spreading_enabled"`
+	Version                 types.String             `tfsdk:"version"`
+	ClusterLimits           []clusterLimitsModel     `tfsdk:"cluster_limits"`
+	NodeDownscaler          []nodeDownscalerModel    `tfsdk:"node_downscaler"`
+	UnschedulablePods       []unschedulablePodsModel `tfsdk:"unschedulable_pods"`
 }
 
 type clusterLimitsModel struct {
@@ -156,6 +159,16 @@ func (r *autoscalerPoliciesResource) Schema(_ context.Context, _ resource.Schema
 				Computed:    true,
 				Description: "Run the node autoscaler in scoped mode.",
 				Default:     booldefault.StaticBool(false),
+			},
+			FieldAutoscalerPoliciesSoftTSCSpreadingEnabled: schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					// Keeps unconfigured fields at their prior state value instead
+					// of unknown.
+					boolplanmodifier.UseStateForUnknown(),
+				},
+				Description: "Enables spreading of pods with soft (ScheduleAnyway) zonal topologySpreadConstraints across zones.",
 			},
 			FieldAutoscalerPoliciesVersion: schema.StringAttribute{
 				Computed:    true,
@@ -407,6 +420,7 @@ func (r *autoscalerPoliciesResource) ModifyPlan(ctx context.Context, req resourc
 		plan.ClusterID.Equal(state.ClusterID) &&
 		plan.Enabled.Equal(state.Enabled) &&
 		plan.ScopedMode.Equal(state.ScopedMode) &&
+		plan.SoftTSCSpreadingEnabled.Equal(state.SoftTSCSpreadingEnabled) &&
 		equalNestedSections(plan.ClusterLimits, state.ClusterLimits) &&
 		equalNestedSections(plan.NodeDownscaler, state.NodeDownscaler) &&
 		equalNestedSections(plan.UnschedulablePods, state.UnschedulablePods) {
@@ -466,8 +480,32 @@ func (r *autoscalerPoliciesResource) upsert(ctx context.Context, clusterID strin
 		return nil, diags
 	}
 
+	// A backend that omits or clamps the field would otherwise fail with an
+	// opaque inconsistent-apply-result error; confirm with a read first.
+	if policies.SoftTscSpreadingEnabled != nil {
+		sent := *policies.SoftTscSpreadingEnabled
+		echoed := apiResp.JSON200.SoftTscSpreadingEnabled
+		if echoed == nil || *echoed != sent {
+			stored, found, readDiags := r.readPolicies(ctx, clusterID)
+			diags.Append(readDiags...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			if !found || stored.SoftTscSpreadingEnabled == nil || *stored.SoftTscSpreadingEnabled != sent {
+				diags.AddError(
+					"Failed to update autoscaler policies",
+					"the API did not persist soft_tsc_spreading_enabled (the update response and the read-back both omit or disagree on it); the cluster API may predate the field or have it disabled behind a feature flag",
+				)
+				return nil, diags
+			}
+			// Adopt only the guarded field; the PATCH response stays authoritative.
+			apiResp.JSON200.SoftTscSpreadingEnabled = stored.SoftTscSpreadingEnabled
+		}
+	}
+
 	// The update response carries the stored policies, including the new
-	// version; no read-back is needed.
+	// version; the persistence guard above may substitute the read-back value
+	// for soft_tsc_spreading_enabled.
 	return apiResp.JSON200, diags
 }
 
@@ -515,6 +553,12 @@ func policiesFromModel(m *autoscalerPoliciesModel) *cluster_autoscaler_v2.Polici
 
 	if !m.ScopedMode.IsNull() {
 		policies.ScopedMode = lo.ToPtr(m.ScopedMode.ValueBool())
+	}
+
+	// Sticky server-side field: the create-time unknown plan value must not
+	// serialize as false.
+	if !m.SoftTSCSpreadingEnabled.IsNull() && !m.SoftTSCSpreadingEnabled.IsUnknown() {
+		policies.SoftTscSpreadingEnabled = lo.ToPtr(m.SoftTSCSpreadingEnabled.ValueBool())
 	}
 
 	policies.ClusterLimits = clusterLimitsFromModel(m.ClusterLimits)
@@ -628,14 +672,15 @@ func (r *autoscalerPoliciesResource) policiesToModel(clusterID string, policies 
 // always-materialized response does not leak unmanaged values into state.
 func stateFromResponse(clusterID string, policies *cluster_autoscaler_v2.PoliciesV2, plan autoscalerPoliciesModel) autoscalerPoliciesModel {
 	return autoscalerPoliciesModel{
-		ID:                types.StringValue(clusterID),
-		ClusterID:         types.StringValue(clusterID),
-		Enabled:           boolPtrToValue(policies.Enabled),
-		ScopedMode:        boolPtrToValue(policies.ScopedMode),
-		Version:           stringPtrToValue(policies.Version),
-		ClusterLimits:     plan.ClusterLimits,
-		NodeDownscaler:    plan.NodeDownscaler,
-		UnschedulablePods: plan.UnschedulablePods,
+		ID:                      types.StringValue(clusterID),
+		ClusterID:               types.StringValue(clusterID),
+		Enabled:                 boolPtrToValue(policies.Enabled),
+		ScopedMode:              boolPtrToValue(policies.ScopedMode),
+		SoftTSCSpreadingEnabled: boolPtrToAttr(policies.SoftTscSpreadingEnabled),
+		Version:                 stringPtrToValue(policies.Version),
+		ClusterLimits:           plan.ClusterLimits,
+		NodeDownscaler:          plan.NodeDownscaler,
+		UnschedulablePods:       plan.UnschedulablePods,
 	}
 }
 
@@ -645,8 +690,8 @@ func stateFromResponse(clusterID string, policies *cluster_autoscaler_v2.Policie
 // sections and nested blocks the user is not managing.
 //
 // Rules:
-//   - Computed attributes (id, cluster_id, enabled, scoped_mode, version)
-//     come from the response.
+//   - Computed attributes (id, cluster_id, enabled, scoped_mode,
+//     soft_tsc_spreading_enabled, version) come from the response.
 //   - A section the prior state declared adopts the response's values for
 //     fields the user is managing — server-side drift stays visible on
 //     refresh.
@@ -662,11 +707,12 @@ func stateFromResponse(clusterID string, policies *cluster_autoscaler_v2.Policie
 //     flow.
 func refreshedState(clusterID string, policies *cluster_autoscaler_v2.PoliciesV2, prior autoscalerPoliciesModel) autoscalerPoliciesModel {
 	out := autoscalerPoliciesModel{
-		ID:         types.StringValue(clusterID),
-		ClusterID:  types.StringValue(clusterID),
-		Enabled:    boolPtrToValue(policies.Enabled),
-		ScopedMode: boolPtrToValue(policies.ScopedMode),
-		Version:    stringPtrToValue(policies.Version),
+		ID:                      types.StringValue(clusterID),
+		ClusterID:               types.StringValue(clusterID),
+		Enabled:                 boolPtrToValue(policies.Enabled),
+		ScopedMode:              boolPtrToValue(policies.ScopedMode),
+		SoftTSCSpreadingEnabled: boolPtrToAttr(policies.SoftTscSpreadingEnabled),
+		Version:                 stringPtrToValue(policies.Version),
 	}
 
 	if isImportOnlyState(prior) {
