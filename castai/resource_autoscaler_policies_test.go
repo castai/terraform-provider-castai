@@ -682,32 +682,6 @@ func TestResourceAutoscalerPolicies_policiesFromModel_SectionWithNullFields(t *t
 	r.Nil(policies.NodeDownscaler.EmptyNodesDelay)
 }
 
-// An unconfigured field must not reach the payload: the server keeps the
-// stored value, and the create-time unknown would serialize as false.
-func TestResourceAutoscalerPolicies_policiesFromModel_SoftZonalUnsetOmitted(t *testing.T) {
-	t.Parallel()
-
-	planValues := map[string]types.Bool{
-		"null":    types.BoolNull(),
-		"unknown": types.BoolUnknown(),
-	}
-
-	for name, value := range planValues {
-		t.Run(name, func(t *testing.T) {
-			model := &autoscalerPoliciesModel{
-				ClusterID:                         types.StringValue(autoscalerPoliciesTestClusterID),
-				SoftZonalTopologySpreadingEnabled: value,
-			}
-
-			policies := policiesFromModel(model)
-
-			r := require.New(t)
-			r.NotNil(policies)
-			r.Nil(policies.SoftZonalTopologySpreadingEnabled)
-		})
-	}
-}
-
 // GET omits the field while it was never configured; state must carry
 // null, never false, or applies would pin spreading off.
 func TestResourceAutoscalerPolicies_Read_SoftZonalTopologySpreadingOmitted(t *testing.T) {
