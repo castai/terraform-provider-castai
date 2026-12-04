@@ -41,11 +41,17 @@ func resourceConfigSyncCredential() *schema.Resource {
 			"The key is returned as `token` and is only available when the resource is created; it is stored in the Terraform state. " +
 			"Destroying the resource deletes the key, the role binding and the service account, which revokes the credential. " +
 			"To rotate the credential, replace the resource (`terraform apply -replace=<address>`). " +
-			"The operator reads the key only when it starts, so after a rotation its Secret must be updated and the operator restarted.",
+			"The operator reads the key only when it starts, so after a rotation its Secret must be updated and the operator restarted. " +
+			"Security: the credential lets the operator manage node configuration (which runs root bootstrap scripts and " +
+			"selects cloud IAM roles) on the cluster, and the predefined role includes some endpoints the operator does not call. " +
+			"The token is held in the Terraform state and, in the example, in a Kubernetes Secret; protect the state backend " +
+			"and restrict who can read both. The token is also present in provider HTTP debug logs (TF_LOG=DEBUG) " +
+			"like every other credential this provider creates, so do not publish those logs.",
 		CreateContext: resourceConfigSyncCredentialCreate,
 		ReadContext:   resourceConfigSyncCredentialRead,
 		UpdateContext: resourceConfigSyncCredentialUpdate,
 		DeleteContext: resourceConfigSyncCredentialDelete,
+		CustomizeDiff: resourceConfigSyncCredentialCustomizeDiff,
 		Timeouts: &schema.ResourceTimeout{
 			Create: schema.DefaultTimeout(3 * time.Minute),
 			Read:   schema.DefaultTimeout(3 * time.Minute),
@@ -87,8 +93,9 @@ func resourceConfigSyncCredential() *schema.Resource {
 				Optional:         true,
 				Computed:         true,
 				ForceNew:         true,
-				Description:      "Expiration time of the API key in RFC3339 format. When not set, no expiration is sent to the API.",
+				Description:      "Expiration time of the API key in RFC3339 format. Defaults to 365 days after creation, because the API requires a key to expire at most 366 days ahead. Rotate the credential before then.",
 				ValidateDiagFunc: validateRFC3339TimeOrEmpty,
+				DiffSuppressFunc: configSyncCredentialSuppressEquivalentExpiry,
 			},
 			FieldConfigSyncCredentialServiceAccountID: {
 				Type:        schema.TypeString,
@@ -142,6 +149,11 @@ func resourceConfigSyncCredentialCreate(ctx context.Context, data *schema.Resour
 			return diag.Errorf("parsing %s: %v", FieldConfigSyncCredentialExpiresAt, err)
 		}
 		expiresAt = &parsed
+	} else {
+		// The API requires a key to expire, at most 366 days ahead. A computed default keeps the one-block
+		// form working without asking the user to supply and then rotate a hand-written date.
+		defaultExpiry := time.Now().UTC().Add(365 * 24 * time.Hour).Truncate(time.Second)
+		expiresAt = &defaultExpiry
 	}
 
 	logKeys := map[string]interface{}{
@@ -240,11 +252,9 @@ func resourceConfigSyncCredentialCreate(ctx context.Context, data *schema.Resour
 	}
 
 	fields := map[string]interface{}{
-		FieldConfigSyncCredentialToken:  *keyResp.JSON201.Token,
-		FieldConfigSyncCredentialActive: lo.FromPtrOr(keyResp.JSON201.Active, active),
-	}
-	if expiresAt := configSyncCredentialExpiresAt(data, keyResp.JSON201.ExpiresAt); expiresAt != "" {
-		fields[FieldConfigSyncCredentialExpiresAt] = expiresAt
+		FieldConfigSyncCredentialToken:     *keyResp.JSON201.Token,
+		FieldConfigSyncCredentialActive:    lo.FromPtrOr(keyResp.JSON201.Active, active),
+		FieldConfigSyncCredentialExpiresAt: configSyncCredentialExpiresAt(data, keyResp.JSON201.ExpiresAt, expiresAt),
 	}
 	if diags := setConfigSyncCredentialFields(data, fields); diags != nil {
 		return diags
@@ -300,9 +310,8 @@ func resourceConfigSyncCredentialRead(ctx context.Context, data *schema.Resource
 			return diag.Errorf("getting role binding: %v", err)
 		}
 		if bindingResp.StatusCode() == http.StatusNotFound {
-			tflog.Warn(ctx, "role binding not found, removing the config sync credential from state", logKeys)
-			data.SetId("")
-			return nil
+			tflog.Warn(ctx, "role binding not found, revoking the surviving key and service account", logKeys)
+			return configSyncCredentialDriftCleanup(ctx, data, meta)
 		}
 		if err := sdk.CheckOKResponse(bindingResp, nil); err != nil {
 			return diag.Errorf("getting role binding: %v", err)
@@ -315,9 +324,8 @@ func resourceConfigSyncCredentialRead(ctx context.Context, data *schema.Resource
 			return diag.Errorf("getting service account key: %v", err)
 		}
 		if keyResp.StatusCode() == http.StatusNotFound {
-			tflog.Warn(ctx, "service account key not found, removing the config sync credential from state", logKeys)
-			data.SetId("")
-			return nil
+			tflog.Warn(ctx, "service account key not found, revoking the surviving binding and service account", logKeys)
+			return configSyncCredentialDriftCleanup(ctx, data, meta)
 		}
 		if err := sdk.CheckOKResponse(keyResp, nil); err != nil {
 			return diag.Errorf("getting service account key: %v", err)
@@ -327,10 +335,12 @@ func resourceConfigSyncCredentialRead(ctx context.Context, data *schema.Resource
 			return diag.Errorf("getting service account key: the response could not be read")
 		}
 
+		// The API's default for an unspecified active flag is true; omitting it cannot turn the key off.
 		fields := map[string]interface{}{
-			FieldConfigSyncCredentialActive: lo.FromPtr(keyResp.JSON200.Key.Active),
+			FieldConfigSyncCredentialActive: lo.FromPtrOr(keyResp.JSON200.Key.Active, true),
 		}
-		if expiresAt := configSyncCredentialExpiresAt(data, keyResp.JSON200.Key.ExpiresAt); expiresAt != "" {
+		expiresAt := configSyncCredentialExpiresAt(data, keyResp.JSON200.Key.ExpiresAt, nil)
+		if expiresAt != "" {
 			fields[FieldConfigSyncCredentialExpiresAt] = expiresAt
 		}
 		if diags := setConfigSyncCredentialFields(data, fields); diags != nil {
@@ -393,8 +403,19 @@ func resourceConfigSyncCredentialDelete(ctx context.Context, data *schema.Resour
 	}
 	tflog.Info(ctx, "deleting config sync credential", logKeys)
 
-	if keyID != "" {
-		resp, err := client.ServiceAccountsAPIDeleteServiceAccountKey(ctx, organizationID, serviceAccountID, keyID)
+	// Revoke every key on the service account, not only the one recorded in state. The shared HTTP client
+	// retries non-idempotent POSTs, so a key may exist that this resource never recorded.
+	keyIDs, err := listConfigSyncCredentialKeyIDs(ctx, client, organizationID, serviceAccountID)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+	if keyID != "" && !lo.Contains(keyIDs, keyID) {
+		// A partially created or drifted state may name a key that no longer exists: still attempt it, since the
+		// idempotent delete treats a 404 as success.
+		keyIDs = append(keyIDs, keyID)
+	}
+	for _, id := range keyIDs {
+		resp, err := client.ServiceAccountsAPIDeleteServiceAccountKey(ctx, organizationID, serviceAccountID, id)
 		if err := checkDeleteNoContentOrNotFound(resp, err); err != nil {
 			return diag.Errorf("deleting service account key: %v", err)
 		}
@@ -438,8 +459,113 @@ func checkDeleteNoContentOrNotFound(resp *http.Response, err error) error {
 // configSyncCredentialExpiresAt returns the value to store for `expires_at`. The argument forces a replacement when
 // it changes, so a server that returns the configured instant in another format (offset, fractional seconds) must
 // not change it: when both denote the same instant, the configured value is kept as written.
-func configSyncCredentialExpiresAt(data *schema.ResourceData, serverValue *time.Time) string {
+// configSyncCredentialDriftCleanup runs when Read finds part of the credential missing. Leaving a cluster-scoped
+// binding and service account alive without a Terraform record would keep an invisible privilege grant alive, so
+// the surviving objects are cleaned up instead of being forgotten. A failed cleanup keeps the state so a later
+// apply can retry rather than losing track of it.
+func configSyncCredentialDriftCleanup(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	if diags := resourceConfigSyncCredentialDelete(ctx, data, meta); diags.HasError() {
+		return diags
+	}
+
+	return nil
+}
+
+// listConfigSyncCredentialKeyIDs returns every key belonging to a service account, across all pages.
+func listConfigSyncCredentialKeyIDs(ctx context.Context, client sdk.ClientWithResponsesInterface, organizationID, serviceAccountID string) ([]string, error) {
+	if serviceAccountID == "" {
+		return nil, nil
+	}
+
+	var ids []string
+	var cursor *string
+	for page := 0; page < rolesListMaxPages; page++ {
+		resp, err := client.ServiceAccountsAPIListServiceAccountKeysWithResponse(ctx, organizationID, serviceAccountID,
+			&sdk.ServiceAccountsAPIListServiceAccountKeysParams{PageCursor: cursor})
+		if err != nil {
+			return nil, fmt.Errorf("listing service account keys: %v", err)
+		}
+		if err := sdk.CheckOKResponse(resp, nil); err != nil {
+			return nil, fmt.Errorf("listing service account keys: %v", err)
+		}
+		if resp.JSON200 == nil {
+			return nil, fmt.Errorf("listing service account keys: the response could not be read")
+		}
+
+		for _, key := range lo.FromPtr(resp.JSON200.Keys) {
+			if lo.FromPtr(key.Id) != "" {
+				ids = append(ids, lo.FromPtr(key.Id))
+			}
+		}
+
+		next := ""
+		if resp.JSON200.NextPage.Cursor != nil {
+			next = *resp.JSON200.NextPage.Cursor
+		}
+		if next == "" {
+			return ids, nil
+		}
+		cursor = &next
+	}
+
+	return nil, fmt.Errorf("listing service account keys: exceeded the maximum number of pages")
+}
+
+// configSyncCredentialSuppressEquivalentExpiry compares expires_at as an instant, not as a string. The API normalises
+// what it stores (offset, fractional seconds), and expires_at is ForceNew: without this suppression a cosmetic
+// difference plans a replacement of a live credential.
+// resourceConfigSyncCredentialCustomizeDiff validates expires_at at plan time when set. The CAST AI API
+// requires a key to expire at a time in the future, at most 366 days ahead; failing at plan time prevents a
+// half-created credential (SA + binding) when the key step would be refused.
+func resourceConfigSyncCredentialCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	// Values resolved at apply time (e.g. from time_rotating) are unknown during planning: skip.
+	if !d.NewValueKnown(FieldConfigSyncCredentialExpiresAt) {
+		return nil
+	}
+
+	raw, ok := d.Get(FieldConfigSyncCredentialExpiresAt).(string)
+	if !ok || raw == "" {
+		return nil
+	}
+
+	expiresAt, err := time.Parse(time.RFC3339, raw)
+	if err != nil {
+		return fmt.Errorf("parsing %s: %v", FieldConfigSyncCredentialExpiresAt, err)
+	}
+
+	now := time.Now()
+	if !expiresAt.After(now) {
+		return fmt.Errorf("%s must be in the future, got %s", FieldConfigSyncCredentialExpiresAt, raw)
+	}
+	if expiresAt.After(now.Add(366 * 24 * time.Hour)) {
+		return fmt.Errorf("%s must be at most 366 days ahead, got %s", FieldConfigSyncCredentialExpiresAt, raw)
+	}
+
+	return nil
+}
+
+func configSyncCredentialSuppressEquivalentExpiry(k, oldValue, newValue string, d *schema.ResourceData) bool {
+	if oldValue == "" || newValue == "" {
+		return oldValue == newValue
+	}
+
+	oldTime, oldErr := time.Parse(time.RFC3339, oldValue)
+	newTime, newErr := time.Parse(time.RFC3339, newValue)
+	if oldErr != nil || newErr != nil {
+		return oldValue == newValue
+	}
+
+	// Whole seconds: the server may drop sub-second precision that the configuration carried.
+	return oldTime.Truncate(time.Second).Equal(newTime.Truncate(time.Second))
+}
+
+func configSyncCredentialExpiresAt(data *schema.ResourceData, serverValue *time.Time, created *time.Time) string {
 	if serverValue == nil {
+		// If the response omits the expiry, keep the value we just sent (which may be the computed default) so
+		// the ForceNew attribute stays as it was created instead of becoming unknown.
+		if created != nil {
+			return created.UTC().Format(time.RFC3339)
+		}
 		return ""
 	}
 
@@ -459,17 +585,29 @@ func findConfigSyncOperatorRole(ctx context.Context, client sdk.ClientWithRespon
 		return "", err
 	}
 
-	switch len(roles) {
+	// Bind only the predefined (built-in) role. listRoles matches by exact name across all role types, so an
+	// org-scoped custom role named "Config Sync Operator" must not be bound by accident.
+	predefined := make([]sdk.CastaiRbacV1beta1Role, 0, len(roles))
+	for _, role := range roles {
+		if lo.FromPtrOr(role.Default, false) {
+			predefined = append(predefined, role)
+		}
+	}
+
+	switch len(predefined) {
 	case 0:
+		if len(roles) > 0 {
+			return "", fmt.Errorf("a role named %q exists in organization %s but it is not a predefined role; refusing to bind an org-scoped custom role", ConfigSyncOperatorRoleName, organizationID)
+		}
 		return "", fmt.Errorf("role %q not found in organization %s; it may not be available in this CAST AI environment", ConfigSyncOperatorRoleName, organizationID)
 	case 1:
-		roleID := lo.FromPtr(roles[0].Id)
+		roleID := lo.FromPtr(predefined[0].Id)
 		if roleID == "" {
 			return "", fmt.Errorf("role %q has no ID in the API response", ConfigSyncOperatorRoleName)
 		}
 		return roleID, nil
 	default:
-		return "", fmt.Errorf("expected a single role named %q in organization %s, got %d", ConfigSyncOperatorRoleName, organizationID, len(roles))
+		return "", fmt.Errorf("expected a single predefined role named %q in organization %s, got %d", ConfigSyncOperatorRoleName, organizationID, len(roles))
 	}
 }
 

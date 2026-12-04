@@ -3,12 +3,12 @@
 page_title: "castai_config_sync_credential Resource - CAST AI"
 subcategory: ""
 description: |-
-  Creates the credential the castai-config-sync operator uses to talk to the CAST AI API: a service account bound to the predefined Config Sync Operator role on a single cluster, and an API key for it. The key is returned as token and is only available when the resource is created; it is stored in the Terraform state. Destroying the resource deletes the key, the role binding and the service account, which revokes the credential. To rotate the credential, replace the resource (terraform apply -replace=<address>). The operator reads the key only when it starts, so after a rotation its Secret must be updated and the operator restarted.
+  Creates the credential the castai-config-sync operator uses to talk to the CAST AI API: a service account bound to the predefined Config Sync Operator role on a single cluster, and an API key for it. The key is returned as token and is only available when the resource is created; it is stored in the Terraform state. Destroying the resource deletes the key, the role binding and the service account, which revokes the credential. To rotate the credential, replace the resource (terraform apply -replace=<address>). The operator reads the key only when it starts, so after a rotation its Secret must be updated and the operator restarted. Security: the credential lets the operator manage node configuration (which runs root bootstrap scripts and selects cloud IAM roles) on the cluster, and the predefined role includes some endpoints the operator does not call. The token is held in the Terraform state and, in the example, in a Kubernetes Secret; protect the state backend and restrict who can read both. The token is also present in provider HTTP debug logs (TF_LOG=DEBUG) like every other credential this provider creates, so do not publish those logs.
 ---
 
 # castai_config_sync_credential (Resource)
 
-Creates the credential the castai-config-sync operator uses to talk to the CAST AI API: a service account bound to the predefined `Config Sync Operator` role on a single cluster, and an API key for it. The key is returned as `token` and is only available when the resource is created; it is stored in the Terraform state. Destroying the resource deletes the key, the role binding and the service account, which revokes the credential. To rotate the credential, replace the resource (`terraform apply -replace=<address>`). The operator reads the key only when it starts, so after a rotation its Secret must be updated and the operator restarted.
+Creates the credential the castai-config-sync operator uses to talk to the CAST AI API: a service account bound to the predefined `Config Sync Operator` role on a single cluster, and an API key for it. The key is returned as `token` and is only available when the resource is created; it is stored in the Terraform state. Destroying the resource deletes the key, the role binding and the service account, which revokes the credential. To rotate the credential, replace the resource (`terraform apply -replace=<address>`). The operator reads the key only when it starts, so after a rotation its Secret must be updated and the operator restarted. Security: the credential lets the operator manage node configuration (which runs root bootstrap scripts and selects cloud IAM roles) on the cluster, and the predefined role includes some endpoints the operator does not call. The token is held in the Terraform state and, in the example, in a Kubernetes Secret; protect the state backend and restrict who can read both. The token is also present in provider HTTP debug logs (TF_LOG=DEBUG) like every other credential this provider creates, so do not publish those logs.
 
 ## Example Usage
 
@@ -59,7 +59,7 @@ resource "kubernetes_secret_v1" "config_sync_api_key" {
 ### Optional
 
 - `active` (Boolean) Whether the API key is active. Setting it to false disables the credential without deleting it. Defaults to true.
-- `expires_at` (String) Expiration time of the API key in RFC3339 format. When not set, no expiration is sent to the API.
+- `expires_at` (String) Expiration time of the API key in RFC3339 format. Defaults to 365 days after creation, because the API requires a key to expire at most 366 days ahead. Rotate the credential before then.
 - `name` (String) Name used for the service account, the role binding and the API key. Defaults to `config-sync-<cluster_id>`.
 - `organization_id` (String) ID of the organization. Defaults to the organization of the provider's API token.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))

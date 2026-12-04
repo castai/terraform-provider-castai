@@ -39,6 +39,13 @@ func csNoContent() *http.Response {
 	return &http.Response{StatusCode: http.StatusNoContent, Body: io.NopCloser(bytes.NewReader(nil))}
 }
 
+func csResourceConfig(attrs map[string]cty.Value) *terraform.ResourceConfig {
+	return terraform.NewResourceConfigShimmed(
+		cty.ObjectVal(attrs),
+		resourceConfigSyncCredential().CoreConfigSchema(),
+	)
+}
+
 // csState builds the resource state for the given attributes; unset attributes are left out, as the
 // resource is expected to handle both fresh and previously applied state.
 func csState(attrs map[string]cty.Value) *terraform.InstanceState {
@@ -154,7 +161,10 @@ func TestConfigSyncCredential_Create(t *testing.T) {
 				r.Equal("config-sync-"+csTestClusterID, body.Key.Name)
 				r.NotNil(body.Key.Active)
 				r.True(*body.Key.Active)
-				r.Nil(body.Key.ExpiresAt, "expires_at must not be sent when it is not configured")
+				r.NotNil(body.Key.ExpiresAt, "an unset expires_at must fall back to a computed default, because the API requires a key to expire")
+				expectedDefault := time.Now().UTC().Add(365 * 24 * time.Hour)
+				r.WithinDuration(expectedDefault, *body.Key.ExpiresAt, time.Minute)
+				r.False(body.Key.ExpiresAt.After(time.Now().UTC().Add(366 * 24 * time.Hour)))
 				return csJSON(http.StatusCreated, `{"id":"key-1","token":"secret-token","active":true}`), nil
 			})
 
@@ -174,6 +184,8 @@ func TestConfigSyncCredential_Create(t *testing.T) {
 		r.Equal("secret-token", data.Get("token"))
 		r.Equal("config-sync-"+csTestClusterID, data.Get("name"))
 		r.Equal(csTestOrgID, data.Get("organization_id"))
+		r.NotEmpty(data.Get("expires_at"))
+		r.WithinDuration(time.Now().UTC().Add(365*24*time.Hour), mustParseExpiry(t, data.Get("expires_at").(string)), time.Minute, "unset expires_at must record the computed default")
 	})
 
 	t.Run("uses the configured name and forwards expires_at", func(t *testing.T) {
@@ -277,6 +289,60 @@ func TestConfigSyncCredential_Create(t *testing.T) {
 		r.True(result.HasError())
 		r.Contains(result[0].Summary, "Config Sync Operator")
 		r.Empty(data.Id())
+	})
+
+	t.Run("a custom role with the same name as the predefined role is refused", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		// An org admin could create an org-scoped role with the same name; only the predefined (default) role
+		// must be bound. Such a custom role is returned with default: false.
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), csTestOrgID, gomock.Any()).
+			Return(csJSON(http.StatusOK, rolesTestPage(`{
+				"id": "custom-role-id", "name": "Config Sync Operator", "default": false, "deprecated": false
+			}`, "")), nil)
+		// No create calls may follow.
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csState(nil))
+
+		result := resource.CreateContext(context.Background(), data, csProvider(mockClient))
+
+		r.True(result.HasError())
+		r.Contains(result[0].Summary, "not a predefined role")
+		r.Empty(data.Id())
+	})
+
+	t.Run("the predefined role is accepted alongside an unrelated custom role", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		mockClient.EXPECT().
+			RbacServiceAPIListRoles(gomock.Any(), csTestOrgID, gomock.Any()).
+			Return(csJSON(http.StatusOK, rolesTestPage(`{
+				"id": "custom-role-id", "name": "Config Sync Operator Custom", "default": false
+			}, { "id": "role-1", "name": "Config Sync Operator", "default": true }`, "")), nil)
+		mockClient.EXPECT().
+			ServiceAccountsAPICreateServiceAccount(gomock.Any(), csTestOrgID, gomock.Any()).
+			Return(csJSON(http.StatusCreated, `{"id":"sa-1"}`), nil)
+		mockClient.EXPECT().
+			RbacServiceAPICreateRoleBindings(gomock.Any(), csTestOrgID, gomock.Any()).
+			DoAndReturn(func(_ context.Context, _ string, body sdk.RbacServiceAPICreateRoleBindingsJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				r.Equal("role-1", body[0].Definition.RoleId)
+				return csJSON(http.StatusOK, `[{"id":"rb-1","definition":{"roleId":"role-1"}}]`), nil
+			})
+		mockClient.EXPECT().
+			ServiceAccountsAPICreateServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusCreated, `{"id":"key-1","token":"secret-token","active":true}`), nil)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csState(nil))
+
+		result := resource.CreateContext(context.Background(), data, csProvider(mockClient))
+
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Equal("role-1", data.Get("role_id"))
 	})
 
 	t.Run("a failing binding keeps the service account recorded so destroy can clean it up", func(t *testing.T) {
@@ -422,14 +488,26 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 		r.Empty(data.Id())
 	})
 
-	t.Run("a deleted role binding removes the resource from state", func(t *testing.T) {
+	t.Run("a deleted role binding revokes the surviving key and service account instead of orphaning them", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
 		bindingGone := mockClient.EXPECT().
 			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
 			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-		gomock.InOrder(serviceAccountOK(mockClient), bindingGone)
+		listKeys := mockClient.EXPECT().
+			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true}]}`), nil)
+		deleteKey := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(csNoContent(), nil)
+		deleteBinding := mockClient.EXPECT().
+			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		deleteSA := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
+			Return(csNoContent(), nil)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingGone, listKeys, deleteKey, deleteBinding, deleteSA)
 
 		resource := resourceConfigSyncCredential()
 		data := resource.Data(csAppliedState())
@@ -440,14 +518,42 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 		r.Empty(data.Id())
 	})
 
-	t.Run("a deleted key removes the resource from state", func(t *testing.T) {
+	t.Run("a deleted key cleans up the remaining binding and service account instead of orphaning them", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
 		keyGone := mockClient.EXPECT().
 			ServiceAccountsAPIGetServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
 			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-		gomock.InOrder(serviceAccountOK(mockClient), bindingOK(mockClient), keyGone)
+
+		// The surviving objects are revoked/removed: leaving them would keep a cluster-scoped Config Sync
+		// Operator binding alive with nothing in Terraform pointing at it.
+		listKeys := mockClient.EXPECT().
+			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-duplicate","active":true}]}`), nil)
+		deleteKey := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-duplicate").
+			Return(csNoContent(), nil)
+		deleteRecordedKey := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(&http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil))}, nil)
+		deleteBinding := mockClient.EXPECT().
+			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusOK, `{}`), nil)
+		deleteSA := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
+			Return(csNoContent(), nil)
+
+		gomock.InOrder(
+			serviceAccountOK(mockClient),
+			bindingOK(mockClient),
+			keyGone,
+			listKeys,
+			deleteKey,
+			deleteRecordedKey,
+			deleteBinding,
+			deleteSA,
+		)
 
 		resource := resourceConfigSyncCredential()
 		data := resource.Data(csAppliedState())
@@ -456,6 +562,63 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 
 		r.False(result.HasError(), "unexpected diagnostics: %v", result)
 		r.Empty(data.Id())
+	})
+
+	t.Run("a deleted role binding cleans up the key and service account instead of orphaning them", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		bindingGone := mockClient.EXPECT().
+			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+
+		listKeys := mockClient.EXPECT().
+			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true}]}`), nil)
+		deleteKey := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(csNoContent(), nil)
+		deleteBinding := mockClient.EXPECT().
+			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		deleteSA := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
+			Return(csNoContent(), nil)
+
+		gomock.InOrder(serviceAccountOK(mockClient), bindingGone, listKeys, deleteKey, deleteBinding, deleteSA)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
+
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Empty(data.Id())
+	})
+
+	t.Run("a cleanup failure during drift surfacing keeps the resource in state and returns the error", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		bindingGone := mockClient.EXPECT().
+			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		listKeys := mockClient.EXPECT().
+			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true}]}`), nil)
+		deleteKey := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(&http.Response{StatusCode: http.StatusInternalServerError, Body: io.NopCloser(bytes.NewReader([]byte("api down")))}, nil)
+
+		gomock.InOrder(serviceAccountOK(mockClient), bindingGone, listKeys, deleteKey)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
+
+		r.True(result.HasError())
+		r.Equal("sa-1", data.Id(), "the failed cleanup must stay visible so a later destroy can retry")
 	})
 
 	t.Run("a 200 with an unreadable key body is an error, not a panic", func(t *testing.T) {
@@ -547,6 +710,13 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 	})
 }
 
+func mustParseExpiry(t *testing.T, s string) time.Time {
+	t.Helper()
+	parsed, err := time.Parse(time.RFC3339, s)
+	require.NoError(t, err)
+	return parsed
+}
+
 func TestConfigSyncCredential_Update(t *testing.T) {
 	t.Parallel()
 
@@ -573,6 +743,12 @@ func TestConfigSyncCredential_Update(t *testing.T) {
 	r.Equal("secret-token", data.Get("token"))
 }
 
+func expectKeyList(mockClient *mock_sdk.MockClientInterface) *gomock.Call {
+	return mockClient.EXPECT().
+		ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+		Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true}]}`), nil)
+}
+
 func TestConfigSyncCredential_Delete(t *testing.T) {
 	t.Parallel()
 
@@ -580,6 +756,7 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
+		keyListCall := expectKeyList(mockClient)
 		keyCall := mockClient.EXPECT().
 			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
 			Return(csNoContent(), nil)
@@ -589,7 +766,7 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 		saCall := mockClient.EXPECT().
 			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
 			Return(csNoContent(), nil)
-		gomock.InOrder(keyCall, bindingCall, saCall)
+		gomock.InOrder(keyListCall, keyCall, bindingCall, saCall)
 
 		resource := resourceConfigSyncCredential()
 		data := resource.Data(csAppliedState())
@@ -604,6 +781,7 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
+		keyListCall := expectKeyList(mockClient)
 		keyCall := mockClient.EXPECT().
 			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
 			Return(&http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil))}, nil)
@@ -613,7 +791,7 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 		saCall := mockClient.EXPECT().
 			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
 			Return(&http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil))}, nil)
-		gomock.InOrder(keyCall, bindingCall, saCall)
+		gomock.InOrder(keyListCall, keyCall, bindingCall, saCall)
 
 		resource := resourceConfigSyncCredential()
 		data := resource.Data(csAppliedState())
@@ -629,6 +807,7 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
 		// Neither the binding nor the service account may be touched while the key is still live.
+		expectKeyList(mockClient)
 		mockClient.EXPECT().
 			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
 			Return(&http.Response{StatusCode: http.StatusInternalServerError, Body: io.NopCloser(bytes.NewReader([]byte("boom")))}, nil)
@@ -643,11 +822,64 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 		r.Equal("sa-1", data.Id())
 	})
 
+	t.Run("a key created by an API retry, which is not the one recorded in state, is also revoked", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		// A retried POST can create a key whose ID was never seen by this provider. Deleting only the recorded
+		// key would leave a live, unrecorded credential behind.
+		mockClient.EXPECT().
+			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true},{"id":"key-duplicate","active":true}]}`), nil)
+
+		keyCall := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(csNoContent(), nil)
+		duplicateCall := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-duplicate").
+			Return(csNoContent(), nil)
+		bindingCall := mockClient.EXPECT().
+			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusOK, `{}`), nil)
+		saCall := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
+			Return(csNoContent(), nil)
+		gomock.InOrder(keyCall, duplicateCall, bindingCall, saCall)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.DeleteContext(context.Background(), data, csProvider(mockClient))
+
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Empty(data.Id())
+	})
+
+	t.Run("listing keys fails the delete instead of revoking only the recorded key", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		mockClient.EXPECT().
+			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusInternalServerError, `{"message":"boom"}`), nil)
+		// No deletes are allowed to happen: if the full key set cannot be listed, revoking only one of them
+		// could leave an unrecorded live credential.
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.DeleteContext(context.Background(), data, csProvider(mockClient))
+
+		r.True(result.HasError())
+		r.Equal("sa-1", data.Id())
+	})
+
 	t.Run("a partially created resource only removes what exists", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
 		// Only the service account was created: no key and no binding calls are expected.
+		expectKeyList(mockClient).Return(csJSON(http.StatusOK, `{"keys":[]}`), nil)
 		mockClient.EXPECT().
 			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
 			Return(csNoContent(), nil)
@@ -662,6 +894,50 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 
 		r.False(result.HasError(), "unexpected diagnostics: %v", result)
 		r.Empty(data.Id())
+	})
+}
+
+func TestConfigSyncCredential_PlanValidation(t *testing.T) {
+	t.Parallel()
+
+	t.Run("a past expires_at fails in the plan, before anything is created", func(t *testing.T) {
+		r := require.New(t)
+
+		_, err := resourceConfigSyncCredential().Diff(context.Background(), nil,
+			csResourceConfig(map[string]cty.Value{
+				"cluster_id":      cty.StringVal(csTestClusterID),
+				"organization_id": cty.StringVal(csTestOrgID),
+				"active":          cty.BoolVal(true),
+				"expires_at":      cty.StringVal("2000-01-01T00:00:00Z"),
+			}), nil)
+		r.ErrorContains(err, "must be in the future")
+	})
+
+	t.Run("an expiry more than 366 days ahead fails in the plan", func(t *testing.T) {
+		r := require.New(t)
+
+		_, err := resourceConfigSyncCredential().Diff(context.Background(), nil,
+			csResourceConfig(map[string]cty.Value{
+				"cluster_id":      cty.StringVal(csTestClusterID),
+				"organization_id": cty.StringVal(csTestOrgID),
+				"active":          cty.BoolVal(true),
+				"expires_at":      cty.StringVal("2999-01-01T00:00:00Z"),
+			}), nil)
+		r.ErrorContains(err, "366 days")
+	})
+
+	t.Run("an unknown expires_at skips the check because the value is resolved only at apply time", func(t *testing.T) {
+		r := require.New(t)
+
+		diff, err := resourceConfigSyncCredential().Diff(context.Background(), nil,
+			csResourceConfig(map[string]cty.Value{
+				"cluster_id":      cty.StringVal(csTestClusterID),
+				"organization_id": cty.StringVal(csTestOrgID),
+				"active":          cty.BoolVal(true),
+				"expires_at":      cty.UnknownVal(cty.String),
+			}), nil)
+		r.NoError(err)
+		r.NotNil(diff)
 	})
 }
 
@@ -686,6 +962,23 @@ func TestConfigSyncCredential_Schema(t *testing.T) {
 		r.True(schema["name"].ForceNew)
 		r.True(schema["expires_at"].ForceNew)
 		r.False(schema["active"].ForceNew)
+	})
+
+	t.Run("expires_at that is the same instant in another format does not force a replacement at plan time", func(t *testing.T) {
+		r := require.New(t)
+
+		schema := resourceConfigSyncCredential().Schema["expires_at"]
+
+		// The server returns the configured instant in another offset, or drops the fractional seconds.
+		r.True(schema.DiffSuppressFunc("expires_at", "2027-01-02T05:04:05+02:00", "2027-01-02T03:04:05Z", nil),
+			"different notation for the same instant must be suppressed")
+		r.True(schema.DiffSuppressFunc("expires_at", "2027-01-02T03:04:05.5Z", "2027-01-02T03:04:05Z", nil),
+			"a server that drops fractional seconds must not cause a perpetual replacement loop")
+
+		r.False(schema.DiffSuppressFunc("expires_at", "2027-01-02T05:04:05+02:00", "2028-01-03T06:04:06Z", nil),
+			"a different instant is a real change")
+		r.False(schema.DiffSuppressFunc("expires_at", "", "2028-01-03T06:04:06Z", nil),
+			"an unset config gaining a value is a real change")
 	})
 
 	t.Run("the cluster ID is required and must be a UUID", func(t *testing.T) {
