@@ -122,7 +122,7 @@ func listRoles(ctx context.Context, client sdk.ClientWithResponsesInterface, org
 		if resp.JSON200.NextPage != nil && resp.JSON200.NextPage.Cursor != nil {
 			next = *resp.JSON200.NextPage.Cursor
 		}
-		if next == "" || added == 0 {
+		if next == "" || (added == 0 && nameFilter == "") {
 			break
 		}
 		cursor = &next

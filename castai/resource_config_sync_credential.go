@@ -148,6 +148,11 @@ func resourceConfigSyncCredentialCreate(ctx context.Context, data *schema.Resour
 		if err != nil {
 			return diag.Errorf("parsing %s: %v", FieldConfigSyncCredentialExpiresAt, err)
 		}
+		// Apply-time values (e.g. timeadd expressions) are unknown at plan time, so validate them again here
+		// before creating anything, not only in CustomizeDiff.
+		if err := validateConfigSyncCredentialExpiry(parsed, time.Now()); err != nil {
+			return diag.FromErr(err)
+		}
 		expiresAt = &parsed
 	} else {
 		// The API requires a key to expire, at most 366 days ahead. A computed default keeps the one-block
@@ -213,7 +218,7 @@ func resourceConfigSyncCredentialCreate(ctx context.Context, data *schema.Resour
 	if err := sdk.CheckOKResponse(bindingResp, err); err != nil {
 		return diag.Errorf("creating role binding: %v", err)
 	}
-	if bindingResp.JSON200 == nil || len(*bindingResp.JSON200) == 0 || (*bindingResp.JSON200)[0].Id == nil {
+	if bindingResp.JSON200 == nil || len(*bindingResp.JSON200) == 0 || (*bindingResp.JSON200)[0].Id == nil || *(*bindingResp.JSON200)[0].Id == "" {
 		return diag.Errorf("creating role binding: id is missing from the response")
 	}
 	roleBindingID := *(*bindingResp.JSON200)[0].Id
@@ -232,8 +237,13 @@ func resourceConfigSyncCredentialCreate(ctx context.Context, data *schema.Resour
 				Name:      name,
 			},
 		})
-	if err := sdk.CheckResponseCreated(keyResp, err); err != nil {
+	if err != nil {
 		return diag.Errorf("creating service account key: %v", err)
+	}
+	// This response body contains the newly minted token. sdk.CheckResponseCreated formats the raw body into its
+	// error, so including that error would leak the credential into Terraform output and CI logs.
+	if keyResp.StatusCode() != http.StatusCreated {
+		return diag.Errorf("creating service account key: unexpected HTTP status %d", keyResp.StatusCode())
 	}
 	if keyResp.JSON201 == nil || keyResp.JSON201.Id == nil || *keyResp.JSON201.Id == "" {
 		return diag.Errorf("creating service account key: id is missing from the response")
@@ -446,7 +456,7 @@ func checkDeleteNoContentOrNotFound(resp *http.Response, err error) error {
 	if resp != nil && resp.Body != nil {
 		defer func() { _ = resp.Body.Close() }()
 	}
-	if err == nil && resp != nil && resp.StatusCode == http.StatusNotFound {
+	if err == nil && resp != nil && (resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusOK) {
 		return nil
 	}
 
@@ -455,7 +465,6 @@ func checkDeleteNoContentOrNotFound(resp *http.Response, err error) error {
 
 // configSyncCredentialExpiresAt returns the value to store for `expires_at`. The argument forces a replacement when
 // it changes, so a server that returns the configured instant in another format (offset, fractional seconds) must
-// not change it: when both denote the same instant, the configured value is kept as written.
 // configSyncCredentialMissingComponentDiag surfaces partial drift. Read is called for refresh as well as for
 // each apply's ReadResource, so it must never revoke or delete infrastructure. Silently forgetting the aggregate
 // would leave a cluster-scoped binding and service account alive with no Terraform record, and silently deleting
@@ -523,28 +532,43 @@ func listConfigSyncCredentialKeyIDs(ctx context.Context, client sdk.ClientWithRe
 // half-created credential (SA + binding) when the key step would be refused.
 func resourceConfigSyncCredentialCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
 	// Values resolved at apply time (e.g. from time_rotating) are unknown during planning: skip.
-	if !d.NewValueKnown(FieldConfigSyncCredentialExpiresAt) {
+	// Validate the CONFIGURED value, not the merged new/state value: a computed expires_at from state can be in
+	// the past simply because it has elapsed, and omitted config must keep using the computed value.
+	var expiry string
+	rawConfig := d.GetRawConfig()
+	if rawConfig.IsNull() || !rawConfig.IsKnown() || !rawConfig.Type().IsObjectType() || !rawConfig.Type().HasAttribute(FieldConfigSyncCredentialExpiresAt) {
+		// The legacy direct Resource.Diff harness doesn't supply raw config. On a fresh create it's safe to use
+		// the merged value as a fallback; on an existing resource we cannot know whether the user configured it,
+		// so skip to avoid treating a past computed expiry as a user-supplied one.
+		if d.Id() == "" {
+			expiry, _ = d.Get(FieldConfigSyncCredentialExpiresAt).(string)
+		}
+	} else {
+		value := rawConfig.GetAttr(FieldConfigSyncCredentialExpiresAt)
+		if value.IsKnown() && !value.IsNull() {
+			expiry = value.AsString()
+		}
+	}
+
+	if expiry == "" {
 		return nil
 	}
 
-	raw, ok := d.Get(FieldConfigSyncCredentialExpiresAt).(string)
-	if !ok || raw == "" {
-		return nil
-	}
-
-	expiresAt, err := time.Parse(time.RFC3339, raw)
+	expiresAt, err := time.Parse(time.RFC3339, expiry)
 	if err != nil {
 		return fmt.Errorf("parsing %s: %v", FieldConfigSyncCredentialExpiresAt, err)
 	}
 
-	now := time.Now()
+	return validateConfigSyncCredentialExpiry(expiresAt, time.Now())
+}
+
+func validateConfigSyncCredentialExpiry(expiresAt, now time.Time) error {
 	if !expiresAt.After(now) {
-		return fmt.Errorf("%s must be in the future, got %s", FieldConfigSyncCredentialExpiresAt, raw)
+		return fmt.Errorf("%s must be in the future, got %s", FieldConfigSyncCredentialExpiresAt, expiresAt.Format(time.RFC3339))
 	}
 	if expiresAt.After(now.Add(366 * 24 * time.Hour)) {
-		return fmt.Errorf("%s must be at most 366 days ahead, got %s", FieldConfigSyncCredentialExpiresAt, raw)
+		return fmt.Errorf("%s must be at most 366 days ahead, got %s", FieldConfigSyncCredentialExpiresAt, expiresAt.Format(time.RFC3339))
 	}
-
 	return nil
 }
 
