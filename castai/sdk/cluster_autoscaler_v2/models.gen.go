@@ -1020,8 +1020,8 @@ type PoliciesV2 struct {
 	//  and only nodes provisioned by the autoscaler will be eligible for downscaling.
 	ScopedMode *bool `json:"scopedMode,omitempty"`
 
-	// TODO(CO-5215): hand-added; regenerate with oapi-codegen v2.4.1 against
-	// the merged kubecast MR !60359 spec before the next spec sync.
+	// Hand-added; regenerate with oapi-codegen v2.4.1 against the merged
+	// soft-tsc-spreading spec before the next spec sync.
 
 	// SoftTscSpreadingEnabled Enables spreading of pods with soft (ScheduleAnyway) zonal topologySpreadConstraints
 	//  across zones.
