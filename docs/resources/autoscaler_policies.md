@@ -17,7 +17,7 @@ resource "castai_autoscaler_policies" "policies" {
   enabled     = true
   scoped_mode = false
 
-  # soft_tsc_spreading_enabled = true  # optional; omitted follows the managed default
+  # soft_zonal_topology_spreading_enabled = true  # optional; omitted follows the managed default
 
   cluster_limits {
     enabled = true
@@ -96,7 +96,7 @@ The following V1 fields have no V2 equivalent. If you depend on them, continue u
 - `enabled` (Boolean) Enable/disable all policies (global master switch).
 - `node_downscaler` (Block List) Node Downscaler defines policies for removing nodes based on the configured conditions. node_downscaler { empty_nodes_enabled = true, empty_nodes_delay = "300s" }. (see [below for nested schema](#nestedblock--node_downscaler))
 - `scoped_mode` (Boolean) Run the node autoscaler in scoped mode.
-- `soft_tsc_spreading_enabled` (Boolean) Enables spreading of pods with soft (ScheduleAnyway) zonal topologySpreadConstraints across zones.
+- `soft_zonal_topology_spreading_enabled` (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
 - `unschedulable_pods` (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see [below for nested schema](#nestedblock--unschedulable_pods))
 
 ### Read-Only

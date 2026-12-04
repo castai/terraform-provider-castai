@@ -1020,9 +1020,9 @@ type PoliciesV2 struct {
 	//  and only nodes provisioned by the autoscaler will be eligible for downscaling.
 	ScopedMode *bool `json:"scopedMode,omitempty"`
 
-	// SoftTscSpreadingEnabled Enables spreading of pods with soft (ScheduleAnyway) zonal topologySpreadConstraints
-	//  across zones.
-	SoftTscSpreadingEnabled *bool `json:"softTscSpreadingEnabled,omitempty"`
+	// SoftZonalTopologySpreadingEnabled Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread
+	//  constraints.
+	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty"`
 
 	// UnschedulablePods Policy defining autoscaler's behavior when unschedulable pods were detected.
 	UnschedulablePods *UnschedulablePodsPolicy `json:"unschedulablePods,omitempty"`
