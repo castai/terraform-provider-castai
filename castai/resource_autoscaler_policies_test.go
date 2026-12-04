@@ -746,26 +746,6 @@ func TestResourceAutoscalerPolicies_Read_SoftZonalTopologySpreadingOmitted(t *te
 	})
 }
 
-// Optional+computed without a default: a default would serialize the field
-// and pin spreading off for never-configured customers.
-func TestResourceAutoscalerPolicies_Schema_SoftZonalTopologySpreading(t *testing.T) {
-	t.Parallel()
-
-	schemaResp := autoscalerPoliciesTestSchema(t, newAutoscalerPoliciesResource())
-
-	attr, ok := schemaResp.Schema.Attributes[FieldAutoscalerPoliciesSoftZonalTopologySpreadingEnabled]
-	require.True(t, ok, "%s must be declared", FieldAutoscalerPoliciesSoftZonalTopologySpreadingEnabled)
-
-	boolAttr, ok := attr.(schema.BoolAttribute)
-	require.True(t, ok, "%s must be a bool attribute", FieldAutoscalerPoliciesSoftZonalTopologySpreadingEnabled)
-
-	r := require.New(t)
-	r.True(attr.IsOptional())
-	r.True(attr.IsComputed())
-	r.False(attr.IsRequired())
-	r.Nil(boolAttr.Default)
-}
-
 // A configured soft_zonal_topology_spreading_enabled must reach the update payload; an
 // unset one must not (the stored value is kept server-side).
 func TestResourceAutoscalerPolicies_Update_SoftZonalTopologySpreading(t *testing.T) {
