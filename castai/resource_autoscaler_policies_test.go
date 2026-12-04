@@ -746,8 +746,8 @@ func TestResourceAutoscalerPolicies_Read_SoftZonalTopologySpreadingOmitted(t *te
 	})
 }
 
-// A configured soft_zonal_topology_spreading_enabled must reach the update payload; an
-// unset one must not (the stored value is kept server-side).
+// Soft zonal topology spreading update behaviors: configured values reach the
+// payload, unconfigured ones stay out, and the persistence guard holds.
 func TestResourceAutoscalerPolicies_Update_SoftZonalTopologySpreading(t *testing.T) {
 	t.Parallel()
 
@@ -854,14 +854,6 @@ func TestResourceAutoscalerPolicies_Update_SoftZonalTopologySpreading(t *testing
 		}
 		req.True(persisted, "expected a diagnostic naming soft_zonal_topology_spreading_enabled, got: %v", diags.Errors())
 	})
-}
-
-// The config drives tri-state omission: UseStateForUnknown carries prior
-// state into the plan, but a config-omitted attribute stays out of the payload.
-func TestResourceAutoscalerPolicies_Update_SoftZonalConfigDriven(t *testing.T) {
-	t.Parallel()
-
-	clusterID := autoscalerPoliciesTestClusterID
 
 	t.Run("config omits the attribute", func(t *testing.T) {
 		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
