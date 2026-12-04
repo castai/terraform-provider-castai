@@ -1020,6 +1020,21 @@ type PoliciesV2 struct {
 	//  and only nodes provisioned by the autoscaler will be eligible for downscaling.
 	ScopedMode *bool `json:"scopedMode,omitempty"`
 
+	// TODO(CO-5215): hand-added field — this package has no in-repo
+	// regeneration target (see Makefile SDK_SPECS), so regenerate manually
+	// with oapi-codegen v2.4.1 against the merged kubecast MR !60359 spec
+	// before the next full spec sync, then remove this note. A regen from the
+	// current live spec drops the field and fails the build.
+
+	// SoftTscSpreadingEnabled Enables spreading of pods with soft (ScheduleAnyway) zonal topologySpreadConstraints
+	//  across zones when the graphless placement algorithms group pods. Has no effect on the
+	//  topology_aware algorithm, which always spreads. Omitted on create means the customer
+	//  has not configured the behavior; it then follows the CAST AI-managed default
+	//  (currently disabled). Omitted on update keeps the currently stored value. Once set,
+	//  the value cannot return to not configured; it can only change between enabled and
+	//  disabled.
+	SoftTscSpreadingEnabled *bool `json:"softTscSpreadingEnabled,omitempty"`
+
 	// UnschedulablePods Policy defining autoscaler's behavior when unschedulable pods were detected.
 	UnschedulablePods *UnschedulablePodsPolicy `json:"unschedulablePods,omitempty"`
 

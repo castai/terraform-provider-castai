@@ -3,6 +3,8 @@ resource "castai_autoscaler_policies" "policies" {
   enabled     = true
   scoped_mode = false
 
+  # soft_tsc_spreading_enabled = true  # optional; omitted follows the managed default
+
   cluster_limits {
     enabled = true
 
