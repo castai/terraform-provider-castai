@@ -289,16 +289,14 @@ func resourceConfigSyncCredentialRead(ctx context.Context, data *schema.Resource
 	}
 	tflog.Info(ctx, "reading config sync credential", logKeys)
 
-	// The credential is only usable while all three objects exist, so a missing one is drift: the resource is
-	// removed from the state and the next apply creates a new credential.
+	// The credential is only usable while all three objects exist, so a missing one is drift. Surfacing a
+	// diagnostic is deliberate: Read runs during refresh as well as apply, and must not delete anything.
 	serviceAccountResp, err := client.ServiceAccountsAPIGetServiceAccountWithResponse(ctx, organizationID, serviceAccountID)
 	if err != nil {
 		return diag.Errorf("getting service account: %v", err)
 	}
 	if serviceAccountResp.StatusCode() == http.StatusNotFound {
-		tflog.Warn(ctx, "service account not found, removing the config sync credential from state", logKeys)
-		data.SetId("")
-		return nil
+		return configSyncCredentialMissingComponentDiag("service account", roleBindingID, serviceAccountID, keyID)
 	}
 	if err := sdk.CheckOKResponse(serviceAccountResp, nil); err != nil {
 		return diag.Errorf("getting service account: %v", err)
@@ -310,8 +308,7 @@ func resourceConfigSyncCredentialRead(ctx context.Context, data *schema.Resource
 			return diag.Errorf("getting role binding: %v", err)
 		}
 		if bindingResp.StatusCode() == http.StatusNotFound {
-			tflog.Warn(ctx, "role binding not found, revoking the surviving key and service account", logKeys)
-			return configSyncCredentialDriftCleanup(ctx, data, meta)
+			return configSyncCredentialMissingComponentDiag("role binding", roleBindingID, serviceAccountID, keyID)
 		}
 		if err := sdk.CheckOKResponse(bindingResp, nil); err != nil {
 			return diag.Errorf("getting role binding: %v", err)
@@ -324,8 +321,7 @@ func resourceConfigSyncCredentialRead(ctx context.Context, data *schema.Resource
 			return diag.Errorf("getting service account key: %v", err)
 		}
 		if keyResp.StatusCode() == http.StatusNotFound {
-			tflog.Warn(ctx, "service account key not found, revoking the surviving binding and service account", logKeys)
-			return configSyncCredentialDriftCleanup(ctx, data, meta)
+			return configSyncCredentialMissingComponentDiag("service account key", roleBindingID, serviceAccountID, keyID)
 		}
 		if err := sdk.CheckOKResponse(keyResp, nil); err != nil {
 			return diag.Errorf("getting service account key: %v", err)
@@ -409,9 +405,10 @@ func resourceConfigSyncCredentialDelete(ctx context.Context, data *schema.Resour
 	if err != nil {
 		return diag.FromErr(err)
 	}
-	if keyID != "" && !lo.Contains(keyIDs, keyID) {
+	if keyIDs != nil && keyID != "" && !lo.Contains(keyIDs, keyID) {
 		// A partially created or drifted state may name a key that no longer exists: still attempt it, since the
-		// idempotent delete treats a 404 as success.
+		// idempotent delete treats a 404 as success. keyIDs == nil means the service account is already gone,
+		// in which case there is no key to revoke.
 		keyIDs = append(keyIDs, keyID)
 	}
 	for _, id := range keyIDs {
@@ -459,16 +456,19 @@ func checkDeleteNoContentOrNotFound(resp *http.Response, err error) error {
 // configSyncCredentialExpiresAt returns the value to store for `expires_at`. The argument forces a replacement when
 // it changes, so a server that returns the configured instant in another format (offset, fractional seconds) must
 // not change it: when both denote the same instant, the configured value is kept as written.
-// configSyncCredentialDriftCleanup runs when Read finds part of the credential missing. Leaving a cluster-scoped
-// binding and service account alive without a Terraform record would keep an invisible privilege grant alive, so
-// the surviving objects are cleaned up instead of being forgotten. A failed cleanup keeps the state so a later
-// apply can retry rather than losing track of it.
-func configSyncCredentialDriftCleanup(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
-	if diags := resourceConfigSyncCredentialDelete(ctx, data, meta); diags.HasError() {
-		return diags
-	}
-
-	return nil
+// configSyncCredentialMissingComponentDiag surfaces partial drift. Read is called for refresh as well as for
+// each apply's ReadResource, so it must never revoke or delete infrastructure. Silently forgetting the aggregate
+// would leave a cluster-scoped binding and service account alive with no Terraform record, and silently deleting
+// the survivors would revoke a credential another user or operator may still rely on. Failing loudly keeps the
+// state and forces the user to choose an explicit remediation.
+func configSyncCredentialMissingComponentDiag(component, roleBindingID, serviceAccountID, keyID string) diag.Diagnostics {
+	return diag.Diagnostics{{
+		Severity: diag.Error,
+		Summary:  fmt.Sprintf("config sync credential is incomplete: %s no longer exists", component),
+		Detail: "Terraform cannot repair this safely during a refresh. Revoke and re-create it deliberately, for example with " +
+			"`terraform apply -replace=castai_config_sync_credential.this`, or remove it from state and clean up the cluster objects manually.\n\n" +
+			fmt.Sprintf("Tracked IDs: service_account=%s, role_binding=%s, key=%s", serviceAccountID, roleBindingID, keyID),
+	}}
 }
 
 // listConfigSyncCredentialKeyIDs returns every key belonging to a service account, across all pages.
@@ -477,13 +477,17 @@ func listConfigSyncCredentialKeyIDs(ctx context.Context, client sdk.ClientWithRe
 		return nil, nil
 	}
 
-	var ids []string
+	ids := make([]string, 0)
 	var cursor *string
 	for page := 0; page < rolesListMaxPages; page++ {
 		resp, err := client.ServiceAccountsAPIListServiceAccountKeysWithResponse(ctx, organizationID, serviceAccountID,
 			&sdk.ServiceAccountsAPIListServiceAccountKeysParams{PageCursor: cursor})
 		if err != nil {
 			return nil, fmt.Errorf("listing service account keys: %v", err)
+		}
+		if resp.StatusCode() == http.StatusNotFound {
+			// A deleted service account has nothing left to revoke; binding/SA deletion below tolerates 404.
+			return nil, nil
 		}
 		if err := sdk.CheckOKResponse(resp, nil); err != nil {
 			return nil, fmt.Errorf("listing service account keys: %v", err)
@@ -580,7 +584,7 @@ func configSyncCredentialExpiresAt(data *schema.ResourceData, serverValue *time.
 
 // findConfigSyncOperatorRole resolves the predefined role by its exact name, so the ID is never hardcoded.
 func findConfigSyncOperatorRole(ctx context.Context, client sdk.ClientWithResponsesInterface, organizationID string) (string, error) {
-	roles, err := listRoles(ctx, client, organizationID, ConfigSyncOperatorRoleName, roleTypeAll)
+	roles, err := listRoles(ctx, client, organizationID, ConfigSyncOperatorRoleName, roleTypeDefault)
 	if err != nil {
 		return "", err
 	}

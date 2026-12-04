@@ -114,7 +114,7 @@ func TestConfigSyncCredential_Create(t *testing.T) {
 			RbacServiceAPIListRoles(gomock.Any(), csTestOrgID, gomock.Any()).
 			DoAndReturn(func(_ context.Context, _ string, params *sdk.RbacServiceAPIListRolesParams, _ ...sdk.RequestEditorFn) (*http.Response, error) {
 				r.NotNil(params.Type)
-				r.Equal("ALL", string(*params.Type))
+				r.Equal("DEFAULT", string(*params.Type))
 				return csRolesResponse(
 					rolesTestRole("viewer-id", "Viewer", false),
 					rolesTestRole("role-1", "Config Sync Operator", false),
@@ -471,7 +471,7 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 		r.Equal("secret-token", data.Get("token"))
 	})
 
-	t.Run("a deleted service account removes the resource from state", func(t *testing.T) {
+	t.Run("a deleted service account surfaces an error without deleting anything else", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
@@ -484,133 +484,19 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 
 		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
 
-		r.False(result.HasError(), "unexpected diagnostics: %v", result)
-		r.Empty(data.Id())
+		r.True(result.HasError())
+		r.Equal("sa-1", data.Id(), "a read/refresh must not drop or mutate state")
 	})
 
-	t.Run("a deleted role binding revokes the surviving key and service account instead of orphaning them", func(t *testing.T) {
+	t.Run("a deleted role binding errors instead of deleting the key and service account during refresh", func(t *testing.T) {
 		r := require.New(t)
 		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
 
+		// Only the two reads are expected: a refresh must never revoke anything.
 		bindingGone := mockClient.EXPECT().
 			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
 			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-		listKeys := mockClient.EXPECT().
-			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
-			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true}]}`), nil)
-		deleteKey := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
-			Return(csNoContent(), nil)
-		deleteBinding := mockClient.EXPECT().
-			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
-			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-		deleteSA := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
-			Return(csNoContent(), nil)
-		gomock.InOrder(serviceAccountOK(mockClient), bindingGone, listKeys, deleteKey, deleteBinding, deleteSA)
-
-		resource := resourceConfigSyncCredential()
-		data := resource.Data(csAppliedState())
-
-		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
-
-		r.False(result.HasError(), "unexpected diagnostics: %v", result)
-		r.Empty(data.Id())
-	})
-
-	t.Run("a deleted key cleans up the remaining binding and service account instead of orphaning them", func(t *testing.T) {
-		r := require.New(t)
-		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
-
-		keyGone := mockClient.EXPECT().
-			ServiceAccountsAPIGetServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
-			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-
-		// The surviving objects are revoked/removed: leaving them would keep a cluster-scoped Config Sync
-		// Operator binding alive with nothing in Terraform pointing at it.
-		listKeys := mockClient.EXPECT().
-			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
-			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-duplicate","active":true}]}`), nil)
-		deleteKey := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-duplicate").
-			Return(csNoContent(), nil)
-		deleteRecordedKey := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
-			Return(&http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil))}, nil)
-		deleteBinding := mockClient.EXPECT().
-			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
-			Return(csJSON(http.StatusOK, `{}`), nil)
-		deleteSA := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
-			Return(csNoContent(), nil)
-
-		gomock.InOrder(
-			serviceAccountOK(mockClient),
-			bindingOK(mockClient),
-			keyGone,
-			listKeys,
-			deleteKey,
-			deleteRecordedKey,
-			deleteBinding,
-			deleteSA,
-		)
-
-		resource := resourceConfigSyncCredential()
-		data := resource.Data(csAppliedState())
-
-		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
-
-		r.False(result.HasError(), "unexpected diagnostics: %v", result)
-		r.Empty(data.Id())
-	})
-
-	t.Run("a deleted role binding cleans up the key and service account instead of orphaning them", func(t *testing.T) {
-		r := require.New(t)
-		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
-
-		bindingGone := mockClient.EXPECT().
-			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
-			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-
-		listKeys := mockClient.EXPECT().
-			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
-			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true}]}`), nil)
-		deleteKey := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
-			Return(csNoContent(), nil)
-		deleteBinding := mockClient.EXPECT().
-			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
-			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-		deleteSA := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
-			Return(csNoContent(), nil)
-
-		gomock.InOrder(serviceAccountOK(mockClient), bindingGone, listKeys, deleteKey, deleteBinding, deleteSA)
-
-		resource := resourceConfigSyncCredential()
-		data := resource.Data(csAppliedState())
-
-		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
-
-		r.False(result.HasError(), "unexpected diagnostics: %v", result)
-		r.Empty(data.Id())
-	})
-
-	t.Run("a cleanup failure during drift surfacing keeps the resource in state and returns the error", func(t *testing.T) {
-		r := require.New(t)
-		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
-
-		bindingGone := mockClient.EXPECT().
-			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
-			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
-		listKeys := mockClient.EXPECT().
-			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
-			Return(csJSON(http.StatusOK, `{"keys":[{"id":"key-1","active":true}]}`), nil)
-		deleteKey := mockClient.EXPECT().
-			ServiceAccountsAPIDeleteServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
-			Return(&http.Response{StatusCode: http.StatusInternalServerError, Body: io.NopCloser(bytes.NewReader([]byte("api down")))}, nil)
-
-		gomock.InOrder(serviceAccountOK(mockClient), bindingGone, listKeys, deleteKey)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingGone)
 
 		resource := resourceConfigSyncCredential()
 		data := resource.Data(csAppliedState())
@@ -618,7 +504,70 @@ func TestConfigSyncCredential_Read(t *testing.T) {
 		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
 
 		r.True(result.HasError())
-		r.Equal("sa-1", data.Id(), "the failed cleanup must stay visible so a later destroy can retry")
+		r.Contains(result[0].Summary, "role binding no longer exists")
+		r.Contains(result[0].Detail, "apply -replace")
+		r.Equal("sa-1", data.Id())
+	})
+
+	t.Run("a deleted key errors instead of revoking the surviving binding and service account during refresh", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		keyGone := mockClient.EXPECT().
+			ServiceAccountsAPIGetServiceAccountKey(gomock.Any(), csTestOrgID, "sa-1", "key-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingOK(mockClient), keyGone)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
+
+		r.True(result.HasError())
+		r.Contains(result[0].Summary, "service account key no longer exists")
+		r.Equal("sa-1", data.Id())
+	})
+
+	t.Run("a deleted role binding errors instead of deleting the key and service account during refresh", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		// Only the two reads are expected: a refresh must never revoke anything.
+		bindingGone := mockClient.EXPECT().
+			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingGone)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
+
+		r.True(result.HasError())
+		r.Contains(result[0].Summary, "role binding no longer exists")
+		r.Contains(result[0].Detail, "apply -replace")
+		r.Equal("sa-1", data.Id())
+	})
+
+	t.Run("a deleted role binding errors instead of deleting the key and service account during refresh", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		// Only the two reads are expected: a refresh must never revoke anything.
+		bindingGone := mockClient.EXPECT().
+			RbacServiceAPIGetRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		gomock.InOrder(serviceAccountOK(mockClient), bindingGone)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.ReadContext(context.Background(), data, csProvider(mockClient))
+
+		r.True(result.HasError())
+		r.Contains(result[0].Summary, "role binding no longer exists")
+		r.Contains(result[0].Detail, "apply -replace")
+		r.Equal("sa-1", data.Id())
 	})
 
 	t.Run("a 200 with an unreadable key body is an error, not a panic", func(t *testing.T) {
@@ -845,6 +794,30 @@ func TestConfigSyncCredential_Delete(t *testing.T) {
 			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
 			Return(csNoContent(), nil)
 		gomock.InOrder(keyCall, duplicateCall, bindingCall, saCall)
+
+		resource := resourceConfigSyncCredential()
+		data := resource.Data(csAppliedState())
+
+		result := resource.DeleteContext(context.Background(), data, csProvider(mockClient))
+
+		r.False(result.HasError(), "unexpected diagnostics: %v", result)
+		r.Empty(data.Id())
+	})
+
+	t.Run("delete tolerates a service account that no longer exists while listing keys", func(t *testing.T) {
+		r := require.New(t)
+		mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+
+		mockClient.EXPECT().
+			ServiceAccountsAPIListServiceAccountKeys(gomock.Any(), csTestOrgID, "sa-1", gomock.Any()).
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		bindingCall := mockClient.EXPECT().
+			RbacServiceAPIDeleteRoleBinding(gomock.Any(), csTestOrgID, "rb-1").
+			Return(csJSON(http.StatusNotFound, `{"message":"not found"}`), nil)
+		saCall := mockClient.EXPECT().
+			ServiceAccountsAPIDeleteServiceAccount(gomock.Any(), csTestOrgID, "sa-1").
+			Return(&http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil))}, nil)
+		gomock.InOrder(bindingCall, saCall)
 
 		resource := resourceConfigSyncCredential()
 		data := resource.Data(csAppliedState())
