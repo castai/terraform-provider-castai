@@ -1595,11 +1595,8 @@ func TestAccEKS_ResourceAutoscalerPolicies_softTSCSpreading(t *testing.T) {
 				Config: testAccAutoscalerPoliciesConfig(rName, clusterName, enabled),
 				Check:  testAccCheckAutoscalerPolicies(enabled),
 			},
-			// Step 2: omit the field and change scoped_mode so a PATCH is
-			// issued; UseStateForUnknown re-sends the stored value, so this
-			// step verifies the stored value survives an unrelated PATCH. The
-			// create-time omission regression is covered by
-			// TestResourceAutoscalerPolicies_Create.
+			// Step 2: omit the field and change scoped_mode to force a PATCH;
+			// UseStateForUnknown re-sends the stored value.
 			{
 				Config: testAccAutoscalerPoliciesConfig(rName, clusterName, unset),
 				Check: tfresource.ComposeTestCheckFunc(
