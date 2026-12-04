@@ -3,8 +3,6 @@ resource "castai_autoscaler_policies" "policies" {
   enabled     = true
   scoped_mode = false
 
-  # soft_zonal_topology_spreading_enabled = true  # optional; omitted keeps the current server value
-
   cluster_limits {
     enabled = true
 
