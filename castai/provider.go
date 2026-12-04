@@ -92,6 +92,7 @@ func Provider(version string) *schema.Provider {
 			"castai_cache_group":                   resourceCacheGroup(),
 			"castai_cache_configuration":           resourceCacheConfiguration(),
 			"castai_cache_rule":                    resourceCacheRule(),
+			"castai_config_sync_credential":        resourceConfigSyncCredential(),
 
 			"castai_workload_scaling_policy":             resourceWorkloadScalingPolicy(),
 			"castai_workload_scaling_policy_order":       resourceWorkloadScalingPolicyOrder(),
