@@ -302,12 +302,38 @@ func TestGKEConfigSecureBoot(t *testing.T) {
 	}
 }
 
-func TestGKEConfigSecureBootEmpty(t *testing.T) {
+// TestGKEConfigSecureBootWithoutMapKey only covers an absent key in the input map. It does not
+// represent an omitted Terraform attribute: the SDK supplies false for that case. See
+// TestNodeConfigurationSecureBootOmittedFromResourceData and TestClearGKEFieldsAbsentFromConfig.
+func TestGKEConfigSecureBootWithoutMapKey(t *testing.T) {
 	cfg := toGKEConfig(map[string]any{})
 	require.Nil(t, cfg.SecureBoot)
 
 	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
 	require.NotContains(t, flat[0], "secure_boot")
+}
+
+// TestNodeConfigurationSecureBootOmittedFromResourceData verifies the SDK's false coercion when
+// secure_boot is omitted. TestResourceDataRaw does not populate GetRawConfig, so the precise
+// distinction between an omitted attribute and explicit false is covered separately below.
+// This is because the current framework version has no way to distinguish "not set" from "default value".
+func TestNodeConfigurationSecureBootOmittedFromResourceData(t *testing.T) {
+	resource := resourceNodeConfiguration()
+	data := schema.TestResourceDataRaw(t, resource.Schema, map[string]any{
+		"gke": []any{map[string]any{
+			"disk_type": "pd-balanced",
+		}},
+	})
+
+	gke := data.Get(FieldNodeConfigurationGKE).([]any)[0].(map[string]any)
+	require.False(t, gke["secure_boot"].(bool), "the SDK reads an omitted bool as false")
+
+	cfg := toGKEConfig(gke)
+	require.NotNil(t, cfg.SecureBoot, "mapping alone cannot distinguish omission from explicit false")
+	require.False(t, *cfg.SecureBoot)
+
+	clearGKEFieldsAbsentFromConfig(cfg, data.GetRawConfig())
+	require.Nil(t, cfg.SecureBoot, "an omitted attribute must not be sent to the API")
 }
 
 // TestClearGKEFieldsAbsentFromConfig verifies that tri-state gke fields are only sent to the API when
