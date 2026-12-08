@@ -55,6 +55,7 @@ func TestAccGKE_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "gke.0.provisioned_iops", "4000"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.provisioned_throughput", "200"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secure_boot", "true"),
+					resource.TestCheckResourceAttr(resourceName, "gke.0.enable_private_nodes", "true"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.0", "ab"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.1", "bc"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.zones.#", "0"),
@@ -121,6 +122,7 @@ func TestAccGKE_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "gke.0.zones.0", "us-central1-c"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.use_ephemeral_storage_local_ssd", "true"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secure_boot", "false"),
+					resource.TestCheckResourceAttr(resourceName, "gke.0.enable_private_nodes", "false"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.0.disk_image", fmt.Sprintf("projects/%s/global/images/ep-e2e-2dary-images-cache", projectID)),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.0.mode", "MODE_UNSPECIFIED"),
@@ -144,6 +146,7 @@ func testAccGKENodeConfigurationConfig(rName, clusterName, projectID string) str
 		provisioned_iops = 4000
 		provisioned_throughput = 200
 		secure_boot = true
+		enable_private_nodes = true
 		on_host_maintenance = "MIGRATE"
 		secondary_boot_disks {
 			disk_image = "projects/%[1]s/global/images/ep-e2e-2dary-images-cache"
@@ -213,6 +216,7 @@ resource "castai_node_configuration" "test" {
     zones = ["us-central1-c"]
     use_ephemeral_storage_local_ssd = true
     secure_boot = false
+    enable_private_nodes = false
 	secondary_boot_disks {
 		disk_image = "projects/%[2]s/global/images/ep-e2e-2dary-images-cache"
 		mode = "MODE_UNSPECIFIED"
@@ -336,6 +340,51 @@ func TestNodeConfigurationSecureBootOmittedFromResourceData(t *testing.T) {
 	require.Nil(t, cfg.SecureBoot, "an omitted attribute must not be sent to the API")
 }
 
+func TestGKEConfigEnablePrivateNodes(t *testing.T) {
+	for _, enabled := range []bool{true, false} {
+		cfg := toGKEConfig(map[string]any{"enable_private_nodes": enabled})
+		require.NotNil(t, cfg.EnablePrivateNodes)
+		require.Equal(t, enabled, *cfg.EnablePrivateNodes)
+
+		flat := flattenGKEConfig(cfg)
+		require.Equal(t, enabled, flat[0]["enable_private_nodes"])
+	}
+}
+
+// TestGKEConfigEnablePrivateNodesWithoutMapKey only covers an absent key in the input map. It does not
+// represent an omitted Terraform attribute: the SDK supplies false for that case. See
+// TestNodeConfigurationEnablePrivateNodesOmittedFromResourceData and TestClearGKEFieldsAbsentFromConfig.
+func TestGKEConfigEnablePrivateNodesWithoutMapKey(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{})
+	require.Nil(t, cfg.EnablePrivateNodes)
+
+	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
+	require.NotContains(t, flat[0], "enable_private_nodes")
+}
+
+// TestNodeConfigurationEnablePrivateNodesOmittedFromResourceData verifies the SDK's false coercion when
+// enable_private_nodes is omitted. TestResourceDataRaw does not populate GetRawConfig, so the precise
+// distinction between an omitted attribute and explicit false is covered separately below.
+// This is because the current framework version has no way to distinguish "not set" from "default value".
+func TestNodeConfigurationEnablePrivateNodesOmittedFromResourceData(t *testing.T) {
+	resource := resourceNodeConfiguration()
+	data := schema.TestResourceDataRaw(t, resource.Schema, map[string]any{
+		"gke": []any{map[string]any{
+			"disk_type": "pd-balanced",
+		}},
+	})
+
+	gke := data.Get(FieldNodeConfigurationGKE).([]any)[0].(map[string]any)
+	require.False(t, gke["enable_private_nodes"].(bool), "the SDK reads an omitted bool as false")
+
+	cfg := toGKEConfig(gke)
+	require.NotNil(t, cfg.EnablePrivateNodes, "mapping alone cannot distinguish omission from explicit false")
+	require.False(t, *cfg.EnablePrivateNodes)
+
+	clearGKEFieldsAbsentFromConfig(cfg, data.GetRawConfig())
+	require.Nil(t, cfg.EnablePrivateNodes, "an omitted attribute must not be sent to the API")
+}
+
 // TestClearGKEFieldsAbsentFromConfig verifies that tri-state gke fields are only sent to the API when
 // they are set in the Terraform configuration. ResourceData reads an unset bool as false, so the
 // resource data passed to toGKEConfig carries false whenever such an attribute is unset.
@@ -352,6 +401,7 @@ func TestClearGKEFieldsAbsentFromConfig(t *testing.T) {
 	nullRawConfig := cty.NullVal(cty.DynamicPseudoType)
 
 	secureBoot := func(cfg *sdk.NodeconfigV1GKEConfig) *bool { return cfg.SecureBoot }
+	enablePrivateNodes := func(cfg *sdk.NodeconfigV1GKEConfig) *bool { return cfg.EnablePrivateNodes }
 
 	tests := []struct {
 		name         string
@@ -393,6 +443,41 @@ func TestClearGKEFieldsAbsentFromConfig(t *testing.T) {
 			resourceData: map[string]any{"secure_boot": false},
 			rawConfig:    gkeRawConfig(map[string]cty.Value{"secure_boot": cty.False}),
 			field:        secureBoot,
+			want:         lo.ToPtr(false),
+		},
+		{
+			name:         "enable_private_nodes unset in config is not sent",
+			resourceData: map[string]any{"enable_private_nodes": false},
+			rawConfig:    gkeRawConfig(map[string]cty.Value{"enable_private_nodes": cty.NullVal(cty.Bool)}),
+			field:        enablePrivateNodes,
+			want:         nil,
+		},
+		{
+			name:         "enable_private_nodes unset and no gke block in config is not sent",
+			resourceData: map[string]any{"enable_private_nodes": false},
+			rawConfig:    noGKEBlockRawConfig,
+			field:        enablePrivateNodes,
+			want:         nil,
+		},
+		{
+			name:         "enable_private_nodes unset and null raw config is not sent",
+			resourceData: map[string]any{"enable_private_nodes": false},
+			rawConfig:    nullRawConfig,
+			field:        enablePrivateNodes,
+			want:         nil,
+		},
+		{
+			name:         "enable_private_nodes set to true in config is sent as true",
+			resourceData: map[string]any{"enable_private_nodes": true},
+			rawConfig:    gkeRawConfig(map[string]cty.Value{"enable_private_nodes": cty.True}),
+			field:        enablePrivateNodes,
+			want:         lo.ToPtr(true),
+		},
+		{
+			name:         "enable_private_nodes explicitly set to false in config is sent as false",
+			resourceData: map[string]any{"enable_private_nodes": false},
+			rawConfig:    gkeRawConfig(map[string]cty.Value{"enable_private_nodes": cty.False}),
+			field:        enablePrivateNodes,
 			want:         lo.ToPtr(false),
 		},
 	}
