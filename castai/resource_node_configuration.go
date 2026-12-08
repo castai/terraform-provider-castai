@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -606,6 +607,11 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 							Description:      "Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.",
 							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(gkeProvisionedThroughputMin, gkeProvisionedThroughputMax)),
 						},
+						"secure_boot": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. Defaults to mirroring cast-pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))",
+						},
 						"zones": {
 							Type:     schema.TypeList,
 							Optional: true,
@@ -875,6 +881,7 @@ func resourceNodeConfigurationCreate(ctx context.Context, d *schema.ResourceData
 	}
 	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok && len(v.([]interface{})) > 0 {
 		req.Gke = toGKEConfig(v.([]interface{})[0].(map[string]interface{}))
+		clearGKEFieldsAbsentFromConfig(req.Gke, d.GetRawConfig())
 	}
 
 	resp, err := client.NodeConfigurationAPICreateConfigurationWithResponse(ctx, clusterID, req)
@@ -1047,6 +1054,7 @@ func resourceNodeConfigurationUpdate(ctx context.Context, d *schema.ResourceData
 	}
 	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok && len(v.([]interface{})) > 0 {
 		req.Gke = toGKEConfig(v.([]interface{})[0].(map[string]interface{}))
+		clearGKEFieldsAbsentFromConfig(req.Gke, d.GetRawConfig())
 	}
 
 	resp, err := client.NodeConfigurationAPIUpdateConfigurationWithResponse(ctx, clusterID, d.Id(), req)
@@ -1759,6 +1767,16 @@ func fromAKSImageFamily(family sdk.NodeconfigV1AKSConfigImageFamily) string {
 	}
 }
 
+// clearGKEFieldsAbsentFromConfig drops tri-state GKE fields that the user did not set.
+// Framework v2 does not support "nullable" fields natively, only the plugin framework does.
+// => any primitive fields like TypeBool use the default value when unset.
+// Which is not always desired behavior as the API might distinguish "not set" from "default value set".
+func clearGKEFieldsAbsentFromConfig(cfg *sdk.NodeconfigV1GKEConfig, rawConfig cty.Value) {
+	if !rawConfigHasField(rawConfig, FieldNodeConfigurationGKE, "secure_boot") {
+		cfg.SecureBoot = nil
+	}
+}
+
 func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 	if obj == nil {
 		return nil
@@ -1782,6 +1800,9 @@ func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 	}
 	if v, ok := obj["provisioned_throughput"].(int); ok && v != 0 {
 		out.ProvisionedThroughput = toPtr(int64(v))
+	}
+	if v, ok := obj["secure_boot"].(bool); ok {
+		out.SecureBoot = toPtr(v)
 	}
 	if v, ok := obj["zones"].([]interface{}); ok {
 		out.Zones = toPtr(toStringList(v))
@@ -1922,6 +1943,9 @@ func flattenGKEConfig(config *sdk.NodeconfigV1GKEConfig) []map[string]interface{
 	}
 	if v := config.ProvisionedThroughput; v != nil {
 		m["provisioned_throughput"] = *v
+	}
+	if v := config.SecureBoot; v != nil {
+		m["secure_boot"] = *v
 	}
 	if v := config.Zones; v != nil {
 		m["zones"] = *v

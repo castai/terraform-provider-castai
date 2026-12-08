@@ -6,13 +6,15 @@ import (
 	"os"
 	"testing"
 
-	"github.com/castai/terraform-provider-castai/castai/sdk"
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
+
+	"github.com/castai/terraform-provider-castai/castai/sdk"
 )
 
 const (
@@ -52,6 +54,7 @@ func TestAccGKE_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "gke.0.disk_type", "hyperdisk-balanced"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.provisioned_iops", "4000"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.provisioned_throughput", "200"),
+					resource.TestCheckResourceAttr(resourceName, "gke.0.secure_boot", "true"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.0", "ab"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.1", "bc"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.zones.#", "0"),
@@ -117,6 +120,7 @@ func TestAccGKE_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "gke.0.network_tags.1", "dd"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.zones.0", "us-central1-c"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.use_ephemeral_storage_local_ssd", "true"),
+					resource.TestCheckResourceAttr(resourceName, "gke.0.secure_boot", "false"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.0.disk_image", fmt.Sprintf("projects/%s/global/images/ep-e2e-2dary-images-cache", projectID)),
 					resource.TestCheckResourceAttr(resourceName, "gke.0.secondary_boot_disks.0.mode", "MODE_UNSPECIFIED"),
@@ -139,6 +143,7 @@ func testAccGKENodeConfigurationConfig(rName, clusterName, projectID string) str
 		disk_type = "hyperdisk-balanced"
 		provisioned_iops = 4000
 		provisioned_throughput = 200
+		secure_boot = true
 		on_host_maintenance = "MIGRATE"
 		secondary_boot_disks {
 			disk_image = "projects/%[1]s/global/images/ep-e2e-2dary-images-cache"
@@ -207,6 +212,7 @@ resource "castai_node_configuration" "test" {
     disk_type = "pd-ssd"
     zones = ["us-central1-c"]
     use_ephemeral_storage_local_ssd = true
+    secure_boot = false
 	secondary_boot_disks {
 		disk_image = "projects/%[2]s/global/images/ep-e2e-2dary-images-cache"
 		mode = "MODE_UNSPECIFIED"
@@ -261,7 +267,7 @@ locals {
 }
 
 func TestGKEConfigProvisionedIopsThroughput(t *testing.T) {
-	cfg := toGKEConfig(map[string]interface{}{
+	cfg := toGKEConfig(map[string]any{
 		"provisioned_iops":       4000,
 		"provisioned_throughput": 200,
 	})
@@ -276,13 +282,127 @@ func TestGKEConfigProvisionedIopsThroughput(t *testing.T) {
 }
 
 func TestGKEConfigProvisionedIopsThroughputEmpty(t *testing.T) {
-	cfg := toGKEConfig(map[string]interface{}{})
+	cfg := toGKEConfig(map[string]any{})
 	require.Nil(t, cfg.ProvisionedIops)
 	require.Nil(t, cfg.ProvisionedThroughput)
 
 	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
 	require.NotContains(t, flat[0], "provisioned_iops")
 	require.NotContains(t, flat[0], "provisioned_throughput")
+}
+
+func TestGKEConfigSecureBoot(t *testing.T) {
+	for _, enabled := range []bool{true, false} {
+		cfg := toGKEConfig(map[string]any{"secure_boot": enabled})
+		require.NotNil(t, cfg.SecureBoot)
+		require.Equal(t, enabled, *cfg.SecureBoot)
+
+		flat := flattenGKEConfig(cfg)
+		require.Equal(t, enabled, flat[0]["secure_boot"])
+	}
+}
+
+// TestGKEConfigSecureBootWithoutMapKey only covers an absent key in the input map. It does not
+// represent an omitted Terraform attribute: the SDK supplies false for that case. See
+// TestNodeConfigurationSecureBootOmittedFromResourceData and TestClearGKEFieldsAbsentFromConfig.
+func TestGKEConfigSecureBootWithoutMapKey(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{})
+	require.Nil(t, cfg.SecureBoot)
+
+	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
+	require.NotContains(t, flat[0], "secure_boot")
+}
+
+// TestNodeConfigurationSecureBootOmittedFromResourceData verifies the SDK's false coercion when
+// secure_boot is omitted. TestResourceDataRaw does not populate GetRawConfig, so the precise
+// distinction between an omitted attribute and explicit false is covered separately below.
+// This is because the current framework version has no way to distinguish "not set" from "default value".
+func TestNodeConfigurationSecureBootOmittedFromResourceData(t *testing.T) {
+	resource := resourceNodeConfiguration()
+	data := schema.TestResourceDataRaw(t, resource.Schema, map[string]any{
+		"gke": []any{map[string]any{
+			"disk_type": "pd-balanced",
+		}},
+	})
+
+	gke := data.Get(FieldNodeConfigurationGKE).([]any)[0].(map[string]any)
+	require.False(t, gke["secure_boot"].(bool), "the SDK reads an omitted bool as false")
+
+	cfg := toGKEConfig(gke)
+	require.NotNil(t, cfg.SecureBoot, "mapping alone cannot distinguish omission from explicit false")
+	require.False(t, *cfg.SecureBoot)
+
+	clearGKEFieldsAbsentFromConfig(cfg, data.GetRawConfig())
+	require.Nil(t, cfg.SecureBoot, "an omitted attribute must not be sent to the API")
+}
+
+// TestClearGKEFieldsAbsentFromConfig verifies that tri-state gke fields are only sent to the API when
+// they are set in the Terraform configuration. ResourceData reads an unset bool as false, so the
+// resource data passed to toGKEConfig carries false whenever such an attribute is unset.
+//
+// To cover another field, add test cases for it, reading the value under test with a field getter.
+func TestClearGKEFieldsAbsentFromConfig(t *testing.T) {
+	// Raw Terraform config (as returned by ResourceData.GetRawConfig) with a single gke block.
+	gkeRawConfig := func(gkeAttrs map[string]cty.Value) cty.Value {
+		return cty.ObjectVal(map[string]cty.Value{
+			"gke": cty.ListVal([]cty.Value{cty.ObjectVal(gkeAttrs)}),
+		})
+	}
+	noGKEBlockRawConfig := cty.ObjectVal(map[string]cty.Value{"gke": cty.ListValEmpty(cty.EmptyObject)})
+	nullRawConfig := cty.NullVal(cty.DynamicPseudoType)
+
+	secureBoot := func(cfg *sdk.NodeconfigV1GKEConfig) *bool { return cfg.SecureBoot }
+
+	tests := []struct {
+		name         string
+		resourceData map[string]any // gke.0 as read from ResourceData
+		rawConfig    cty.Value
+		field        func(cfg *sdk.NodeconfigV1GKEConfig) *bool // field under test
+		want         *bool
+	}{
+		{
+			name:         "secure_boot unset in config is not sent",
+			resourceData: map[string]any{"secure_boot": false},
+			rawConfig:    gkeRawConfig(map[string]cty.Value{"secure_boot": cty.NullVal(cty.Bool)}),
+			field:        secureBoot,
+			want:         nil,
+		},
+		{
+			name:         "secure_boot unset and no gke block in config is not sent",
+			resourceData: map[string]any{"secure_boot": false},
+			rawConfig:    noGKEBlockRawConfig,
+			field:        secureBoot,
+			want:         nil,
+		},
+		{
+			name:         "secure_boot unset and null raw config is not sent",
+			resourceData: map[string]any{"secure_boot": false},
+			rawConfig:    nullRawConfig,
+			field:        secureBoot,
+			want:         nil,
+		},
+		{
+			name:         "secure_boot set to true in config is sent as true",
+			resourceData: map[string]any{"secure_boot": true},
+			rawConfig:    gkeRawConfig(map[string]cty.Value{"secure_boot": cty.True}),
+			field:        secureBoot,
+			want:         lo.ToPtr(true),
+		},
+		{
+			name:         "secure_boot explicitly set to false in config is sent as false",
+			resourceData: map[string]any{"secure_boot": false},
+			rawConfig:    gkeRawConfig(map[string]cty.Value{"secure_boot": cty.False}),
+			field:        secureBoot,
+			want:         lo.ToPtr(false),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := toGKEConfig(tt.resourceData)
+			clearGKEFieldsAbsentFromConfig(cfg, tt.rawConfig)
+			require.Equal(t, tt.want, tt.field(cfg))
+		})
+	}
 }
 
 func TestValidateGKEProvisionedDiskType(t *testing.T) {
@@ -329,14 +449,14 @@ func TestValidateGKEProvisionedDiskCoupling(t *testing.T) {
 func TestGKEConfigSecondaryBootDisksMapping(t *testing.T) {
 	tests := []struct {
 		name     string
-		give     []interface{}
+		give     []any
 		wantSend *[]sdk.NodeconfigV1SecondaryBootDisk
-		want     []map[string]interface{}
+		want     []map[string]any
 	}{
 		{
 			name: "omitted mode is sent as MODE_UNSPECIFIED and reads back drift free",
-			give: []interface{}{
-				map[string]interface{}{"disk_image": "projects/p/global/images/img", "mode": ""},
+			give: []any{
+				map[string]any{"disk_image": "projects/p/global/images/img", "mode": ""},
 			},
 			wantSend: &[]sdk.NodeconfigV1SecondaryBootDisk{
 				{
@@ -344,14 +464,14 @@ func TestGKEConfigSecondaryBootDisksMapping(t *testing.T) {
 					Mode:      toPtr(sdk.NodeconfigV1SecondaryBootDiskModeMODEUNSPECIFIED),
 				},
 			},
-			want: []map[string]interface{}{
+			want: []map[string]any{
 				{"disk_image": "projects/p/global/images/img", "mode": "MODE_UNSPECIFIED"},
 			},
 		},
 		{
 			name: "explicit MODE_UNSPECIFIED stays drift free",
-			give: []interface{}{
-				map[string]interface{}{"disk_image": "global/images/img", "mode": "MODE_UNSPECIFIED"},
+			give: []any{
+				map[string]any{"disk_image": "global/images/img", "mode": "MODE_UNSPECIFIED"},
 			},
 			wantSend: &[]sdk.NodeconfigV1SecondaryBootDisk{
 				{
@@ -359,14 +479,14 @@ func TestGKEConfigSecondaryBootDisksMapping(t *testing.T) {
 					Mode:      toPtr(sdk.NodeconfigV1SecondaryBootDiskModeMODEUNSPECIFIED),
 				},
 			},
-			want: []map[string]interface{}{
+			want: []map[string]any{
 				{"disk_image": "global/images/img", "mode": "MODE_UNSPECIFIED"},
 			},
 		},
 		{
 			name: "CONTAINER_IMAGE_CACHE round trips",
-			give: []interface{}{
-				map[string]interface{}{"disk_image": "global/images/img", "mode": "CONTAINER_IMAGE_CACHE"},
+			give: []any{
+				map[string]any{"disk_image": "global/images/img", "mode": "CONTAINER_IMAGE_CACHE"},
 			},
 			wantSend: &[]sdk.NodeconfigV1SecondaryBootDisk{
 				{
@@ -374,7 +494,7 @@ func TestGKEConfigSecondaryBootDisksMapping(t *testing.T) {
 					Mode:      toPtr(sdk.NodeconfigV1SecondaryBootDiskModeCONTAINERIMAGECACHE),
 				},
 			},
-			want: []map[string]interface{}{
+			want: []map[string]any{
 				{"disk_image": "global/images/img", "mode": "CONTAINER_IMAGE_CACHE"},
 			},
 		},
@@ -382,7 +502,7 @@ func TestGKEConfigSecondaryBootDisksMapping(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			cfg := toGKEConfig(map[string]interface{}{"secondary_boot_disks": tt.give})
+			cfg := toGKEConfig(map[string]any{"secondary_boot_disks": tt.give})
 			require.Equal(t, tt.wantSend, cfg.SecondaryBootDisks)
 
 			flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{SecondaryBootDisks: cfg.SecondaryBootDisks})
@@ -392,7 +512,7 @@ func TestGKEConfigSecondaryBootDisksMapping(t *testing.T) {
 }
 
 func TestGKEConfigSecondaryBootDisksEmpty(t *testing.T) {
-	cfg := toGKEConfig(map[string]interface{}{"secondary_boot_disks": []interface{}{}})
+	cfg := toGKEConfig(map[string]any{"secondary_boot_disks": []any{}})
 	require.Nil(t, cfg.SecondaryBootDisks)
 
 	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{SecondaryBootDisks: &[]sdk.NodeconfigV1SecondaryBootDisk{}})
@@ -450,21 +570,21 @@ func TestGKEConfigSecondaryBootDisksDiskImageValidation(t *testing.T) {
 func TestCustomizeNodeConfigurationDiffGKEBlock(t *testing.T) {
 	tests := []struct {
 		name    string
-		giveGKE interface{}
+		giveGKE any
 		wantMax string
 	}{
-		{name: "empty gke block defaults max pods", giveGKE: []interface{}{map[string]interface{}{}}, wantMax: "110"},
-		{name: "nil gke element defaults max pods", giveGKE: []interface{}{nil}, wantMax: "110"},
-		{name: "unset max pods with other fields defaults", giveGKE: []interface{}{map[string]interface{}{"disk_type": "pd-balanced"}}, wantMax: "110"},
-		{name: "explicit max pods preserved", giveGKE: []interface{}{map[string]interface{}{"max_pods_per_node": 31}}, wantMax: "31"},
+		{name: "empty gke block defaults max pods", giveGKE: []any{map[string]any{}}, wantMax: "110"},
+		{name: "nil gke element defaults max pods", giveGKE: []any{nil}, wantMax: "110"},
+		{name: "unset max pods with other fields defaults", giveGKE: []any{map[string]any{"disk_type": "pd-balanced"}}, wantMax: "110"},
+		{name: "explicit max pods preserved", giveGKE: []any{map[string]any{"max_pods_per_node": 31}}, wantMax: "31"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := require.New(t)
-			cfg := terraform.NewResourceConfigRaw(map[string]interface{}{
+			cfg := terraform.NewResourceConfigRaw(map[string]any{
 				"cluster_id": "cluster-id",
 				"name":       "test",
-				"subnets":    []interface{}{"subnet-1"},
+				"subnets":    []any{"subnet-1"},
 				"gke":        tt.giveGKE,
 			})
 			diff, err := resourceNodeConfiguration().SimpleDiff(context.Background(), &terraform.InstanceState{}, cfg, nil)
