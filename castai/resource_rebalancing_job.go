@@ -46,7 +46,7 @@ func resourceRebalancingJob() *schema.Resource {
 				Type:             schema.TypeString,
 				Required:         true,
 				ValidateDiagFunc: validation.ToDiagFunc(validation.IsUUID),
-				Description:      "Rebalancing schedule of this job. Can be changed in place.",
+				Description:      "Rebalancing schedule of this job.",
 			},
 			"enabled": {
 				Type:        schema.TypeBool,

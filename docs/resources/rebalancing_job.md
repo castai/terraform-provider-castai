@@ -26,7 +26,7 @@ resource "castai_rebalancing_job" "spots" {
 ### Required
 
 - `cluster_id` (String) CAST AI cluster id.
-- `rebalancing_schedule_id` (String) Rebalancing schedule of this job. Can be changed in place.
+- `rebalancing_schedule_id` (String) Rebalancing schedule of this job.
 
 ### Optional
 
