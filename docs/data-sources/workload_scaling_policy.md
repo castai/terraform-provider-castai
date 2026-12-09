@@ -90,8 +90,7 @@ data "castai_workload_scaling_policy" "all" {
 	- Recommendation apply type is "immediate".
 	- Cluster has workload-autoscaler component version v0.35.3 or higher. (see [below for nested schema](#nestedatt--rollout_behavior))
 - `scope` (List of Object) Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
-	Workloads with HPA-driven replica scaling or JVM optimization enabled fall back to unscoped recommendations.
-    Applies to DaemonSet workloads only.
+    Applies to DaemonSet workloads only. JVM workloads are not supported.
 	Minimum required workload-autoscaler version: v1.11.0. (see [below for nested schema](#nestedatt--scope))
 - `startup` (List of Object) (see [below for nested schema](#nestedatt--startup))
 
