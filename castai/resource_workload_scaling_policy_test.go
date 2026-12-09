@@ -1802,8 +1802,8 @@ func Test_infiniteMemoryScalingBlockRemovalProducesNoDiff(t *testing.T) {
 	state := &sdkterraform.InstanceState{
 		ID: "policy-id",
 		Attributes: map[string]string{
-			FieldAnomalyDetection + ".#":                          "1",
-			blockPath + ".#":                                      "1",
+			FieldAnomalyDetection + ".#": "1",
+			blockPath + ".#":             "1",
 			blockPath + ".0." + FieldInfiniteMemoryScalingEnabled: "true",
 		},
 	}

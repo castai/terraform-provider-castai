@@ -779,10 +779,10 @@ func TestResourceAutoscalerPolicies_Update_SoftZonalTopologySpreading(t *testing
 
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
-				mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+				mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 				capturedBody := expectUpdateCapture(t, mockClient, tt.updateResp)
 				mockClient.EXPECT().
-					PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+					PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 					Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 						HTTPResponse: okHTTPResponse(),
 						JSON200:      tt.readBackResp,
@@ -824,7 +824,7 @@ func TestResourceAutoscalerPolicies_Update_SoftZonalTopologySpreading(t *testing
 	})
 
 	t.Run("config omits the attribute", func(t *testing.T) {
-		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 		stored := testAutoscalerPoliciesV2()
 		stored.SoftZonalTopologySpreadingEnabled = lo.ToPtr(true)
 		capturedBody := expectUpdateCapture(t, mockClient, stored)
@@ -861,7 +861,7 @@ func TestResourceAutoscalerPolicies_Update_SoftZonalTopologySpreading(t *testing
 	})
 
 	t.Run("config sets the attribute", func(t *testing.T) {
-		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 		stored := testAutoscalerPoliciesV2()
 		stored.SoftZonalTopologySpreadingEnabled = lo.ToPtr(true)
 		capturedBody := expectUpdateCapture(t, mockClient, stored)
@@ -1462,6 +1462,13 @@ type autoscalerPoliciesAccSettings struct {
 	UnschedulablePodsEnabled   bool
 	PartialTemplateMatching    bool
 	PodPinnerEnabled           bool
+	SprSection                 bool
+	SprDisallowNodeCreation    bool
+	SprMaxNodesPerCycle        int
+	SprBackoff                 bool
+	SprBackoffInitialDelay     string
+	SprBackoffMaxDelay         string
+	SprBackoffFactor           float64
 }
 
 // TestAccEKS_ResourceAutoscalerPolicies_basic covers the V2 autoscaler policies
@@ -1485,6 +1492,10 @@ func TestAccEKS_ResourceAutoscalerPolicies_basic(t *testing.T) {
 		UnschedulablePodsEnabled: true,
 		PartialTemplateMatching:  true,
 		PodPinnerEnabled:         false,
+		SprSection:               true,
+		SprDisallowNodeCreation:  true,
+		SprMaxNodesPerCycle:      5,
+		SprBackoff:               false,
 	}
 	updated := autoscalerPoliciesAccSettings{
 		Enabled:                  false,
@@ -1497,6 +1508,13 @@ func TestAccEKS_ResourceAutoscalerPolicies_basic(t *testing.T) {
 		UnschedulablePodsEnabled: false,
 		PartialTemplateMatching:  false,
 		PodPinnerEnabled:         true,
+		SprSection:               true,
+		SprDisallowNodeCreation:  false,
+		SprMaxNodesPerCycle:      0,
+		SprBackoff:               true,
+		SprBackoffInitialDelay:   "120s",
+		SprBackoffMaxDelay:       "1800s",
+		SprBackoffFactor:         3,
 	}
 
 	tfresource.Test(t, tfresource.TestCase{
@@ -1532,10 +1550,14 @@ func TestAccEKS_ResourceAutoscalerPolicies_basic(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
-			// Step 4: Re-apply the initial policies to verify updating back.
+			// Step 4: Re-apply the initial policies, removing backoff from the
+			// config, and assert the server retains the stored backoff.
 			{
 				Config: testAccAutoscalerPoliciesConfig(rName, clusterName, initial),
-				Check:  testAccCheckAutoscalerPolicies(initial),
+				Check: tfresource.ComposeTestCheckFunc(
+					testAccCheckAutoscalerPolicies(initial),
+					testAccCheckAutoscalerPoliciesBackoffRetained("120s", "1800s", 3),
+				),
 			},
 		},
 	})
@@ -1569,6 +1591,9 @@ func TestAccEKS_ResourceAutoscalerPolicies_omittedDefaults(t *testing.T) {
 					// An entirely omitted nested block stays absent from state; the
 					// server response is filtered to the plan shape on Read.
 					tfresource.TestCheckResourceAttr("castai_autoscaler_policies.test", "unschedulable_pods.0.pod_pinner.#", "0"),
+					tfresource.TestCheckResourceAttr("castai_autoscaler_policies.test", "stuck_pod_resize_reconciliation.0.disallow_node_creation", "false"),
+					tfresource.TestCheckResourceAttr("castai_autoscaler_policies.test", "stuck_pod_resize_reconciliation.0.max_nodes_per_cycle", "0"),
+					tfresource.TestCheckResourceAttr("castai_autoscaler_policies.test", "stuck_pod_resize_reconciliation.0.backoff.#", "0"),
 				),
 			},
 			// Re-apply: the schema Defaults must match what the server returned,
@@ -1709,9 +1734,32 @@ resource "castai_autoscaler_policies" "test" {
       enabled = %t
     }
   }
+%s
 }
 `, s.Enabled, s.ScopedMode, softZonalLine, s.ClusterLimitsEnabled, s.MaxCores, s.MinCores,
-		s.EmptyNodesEnabled, s.EmptyNodesDelay, s.UnschedulablePodsEnabled, s.PartialTemplateMatching, s.PodPinnerEnabled))
+		s.EmptyNodesEnabled, s.EmptyNodesDelay, s.UnschedulablePodsEnabled, s.PartialTemplateMatching, s.PodPinnerEnabled,
+		testAccAutoscalerPoliciesSprConfig(s)))
+}
+
+func testAccAutoscalerPoliciesSprConfig(s autoscalerPoliciesAccSettings) string {
+	if !s.SprSection {
+		return ""
+	}
+	backoff := ""
+	if s.SprBackoff {
+		backoff = fmt.Sprintf(`
+
+    backoff {
+      initial_delay = %q
+      max_delay     = %q
+      factor        = %s
+    }`, s.SprBackoffInitialDelay, s.SprBackoffMaxDelay, strconv.FormatFloat(s.SprBackoffFactor, 'f', -1, 64))
+	}
+	return fmt.Sprintf(`
+  stuck_pod_resize_reconciliation {
+    disallow_node_creation = %t
+    max_nodes_per_cycle     = %d%s
+  }`, s.SprDisallowNodeCreation, s.SprMaxNodesPerCycle, backoff)
 }
 
 // testAccAutoscalerPoliciesOmittedDefaultsConfig exercises the regression path
@@ -1741,6 +1789,8 @@ resource "castai_autoscaler_policies" "test" {
   unschedulable_pods {
     enabled = true
   }
+
+  stuck_pod_resize_reconciliation {}
 }
 `)
 }
@@ -1766,5 +1816,558 @@ func testAccCheckAutoscalerPolicies(s autoscalerPoliciesAccSettings) tfresource.
 	if s.SoftZonalTopologySpreading != nil {
 		checks = append(checks, tfresource.TestCheckResourceAttr(resourceName, "soft_zonal_topology_spreading_enabled", strconv.FormatBool(*s.SoftZonalTopologySpreading)))
 	}
+	if s.SprSection {
+		checks = append(checks,
+			tfresource.TestCheckResourceAttr(resourceName, "stuck_pod_resize_reconciliation.0.disallow_node_creation", strconv.FormatBool(s.SprDisallowNodeCreation)),
+			tfresource.TestCheckResourceAttr(resourceName, "stuck_pod_resize_reconciliation.0.max_nodes_per_cycle", strconv.Itoa(s.SprMaxNodesPerCycle)),
+		)
+		if s.SprBackoff {
+			checks = append(checks,
+				tfresource.TestCheckResourceAttr(resourceName, "stuck_pod_resize_reconciliation.0.backoff.0.initial_delay", s.SprBackoffInitialDelay),
+				tfresource.TestCheckResourceAttr(resourceName, "stuck_pod_resize_reconciliation.0.backoff.0.max_delay", s.SprBackoffMaxDelay),
+				tfresource.TestCheckResourceAttr(resourceName, "stuck_pod_resize_reconciliation.0.backoff.0.factor", strconv.FormatFloat(s.SprBackoffFactor, 'f', -1, 64)),
+			)
+		} else {
+			checks = append(checks, tfresource.TestCheckResourceAttr(resourceName, "stuck_pod_resize_reconciliation.0.backoff.#", "0"))
+		}
+	}
 	return tfresource.ComposeTestCheckFunc(checks...)
+}
+
+func testAccCheckAutoscalerPoliciesBackoffRetained(initialDelay, maxDelay string, factor float64) tfresource.TestCheckFunc {
+	return func(s *testingterraform.State) error {
+		rs, ok := s.RootModule().Resources["castai_eks_cluster.test"]
+		if !ok {
+			return fmt.Errorf("castai_eks_cluster.test not found in state")
+		}
+		apiURL, _ := lo.Coalesce(os.Getenv("CASTAI_API_URL"), "https://api.cast.ai")
+		client, err := cluster_autoscaler_v2.CreateClient(apiURL, os.Getenv("CASTAI_API_TOKEN"), "terraform-provider-castai-acc")
+		if err != nil {
+			return fmt.Errorf("creating policies client: %w", err)
+		}
+		resp, err := client.PoliciesV2APIGetClusterPoliciesWithResponse(context.Background(), rs.Primary.ID)
+		if err != nil {
+			return fmt.Errorf("reading policies: %w", err)
+		}
+		if resp.StatusCode() != http.StatusOK {
+			return fmt.Errorf("reading policies: unexpected status code %d", resp.StatusCode())
+		}
+		spr := resp.JSON200.StuckPodResizeReconciliation
+		if spr == nil || spr.Backoff == nil {
+			return fmt.Errorf("expected the removed backoff block to be retained server-side")
+		}
+		if spr.Backoff.InitialDelay == nil || *spr.Backoff.InitialDelay != initialDelay {
+			return fmt.Errorf("retained backoff initial_delay = %v, want %s", spr.Backoff.InitialDelay, initialDelay)
+		}
+		if spr.Backoff.MaxDelay == nil || *spr.Backoff.MaxDelay != maxDelay {
+			return fmt.Errorf("retained backoff max_delay = %v, want %s", spr.Backoff.MaxDelay, maxDelay)
+		}
+		if spr.Backoff.Factor == nil || *spr.Backoff.Factor != factor {
+			return fmt.Errorf("retained backoff factor = %v, want %v", spr.Backoff.Factor, factor)
+		}
+		return nil
+	}
+}
+
+func testStuckPodResizeReconciliation(disallow bool, maxNodes int64, backoff []stuckPodResizeBackoffModel) []stuckPodResizeReconciliationModel {
+	return []stuckPodResizeReconciliationModel{{
+		DisallowNodeCreation: types.BoolValue(disallow),
+		MaxNodesPerCycle:     types.Int64Value(maxNodes),
+		Backoff:              backoff,
+	}}
+}
+
+func testStuckPodResizeBackoff(initialDelay, maxDelay string, factor float64) []stuckPodResizeBackoffModel {
+	return []stuckPodResizeBackoffModel{{
+		InitialDelay: types.StringValue(initialDelay),
+		MaxDelay:     types.StringValue(maxDelay),
+		Factor:       types.Float64Value(factor),
+	}}
+}
+
+func TestResourceAutoscalerPolicies_policiesFromModel_StuckPodResizeReconciliation(t *testing.T) {
+	t.Parallel()
+
+	t.Run("populated section carries wire values", func(t *testing.T) {
+		t.Parallel()
+
+		model := &autoscalerPoliciesModel{
+			ClusterID:                    types.StringValue(autoscalerPoliciesTestClusterID),
+			StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("120s", "900s", 1.5)),
+		}
+
+		policies := policiesFromModel(model)
+
+		r := require.New(t)
+		r.NotNil(policies.StuckPodResizeReconciliation)
+		r.NotNil(policies.StuckPodResizeReconciliation.DisallowNodeCreation)
+		r.True(*policies.StuckPodResizeReconciliation.DisallowNodeCreation)
+		r.NotNil(policies.StuckPodResizeReconciliation.MaxNodesPerCycle)
+		r.EqualValues(5, *policies.StuckPodResizeReconciliation.MaxNodesPerCycle)
+		r.NotNil(policies.StuckPodResizeReconciliation.Backoff)
+		r.Equal("120s", *policies.StuckPodResizeReconciliation.Backoff.InitialDelay)
+		r.Equal("900s", *policies.StuckPodResizeReconciliation.Backoff.MaxDelay)
+		r.NotNil(policies.StuckPodResizeReconciliation.Backoff.Factor)
+		r.Equal(1.5, *policies.StuckPodResizeReconciliation.Backoff.Factor)
+	})
+
+	t.Run("empty section without backoff", func(t *testing.T) {
+		t.Parallel()
+
+		model := &autoscalerPoliciesModel{
+			ClusterID:                    types.StringValue(autoscalerPoliciesTestClusterID),
+			StuckPodResizeReconciliation: testStuckPodResizeReconciliation(false, 0, nil),
+		}
+
+		policies := policiesFromModel(model)
+
+		r := require.New(t)
+		r.NotNil(policies.StuckPodResizeReconciliation)
+		r.NotNil(policies.StuckPodResizeReconciliation.DisallowNodeCreation)
+		r.False(*policies.StuckPodResizeReconciliation.DisallowNodeCreation)
+		r.NotNil(policies.StuckPodResizeReconciliation.MaxNodesPerCycle)
+		r.EqualValues(0, *policies.StuckPodResizeReconciliation.MaxNodesPerCycle)
+		r.Nil(policies.StuckPodResizeReconciliation.Backoff)
+	})
+
+	t.Run("backoff declared with schema defaults", func(t *testing.T) {
+		t.Parallel()
+
+		model := &autoscalerPoliciesModel{
+			ClusterID:                    types.StringValue(autoscalerPoliciesTestClusterID),
+			StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 3, testStuckPodResizeBackoff("600s", "3600s", 2)),
+		}
+
+		policies := policiesFromModel(model)
+
+		r := require.New(t)
+		r.NotNil(policies.StuckPodResizeReconciliation.Backoff)
+		r.Equal("600s", *policies.StuckPodResizeReconciliation.Backoff.InitialDelay)
+		r.Equal("3600s", *policies.StuckPodResizeReconciliation.Backoff.MaxDelay)
+		r.Equal(2.0, *policies.StuckPodResizeReconciliation.Backoff.Factor)
+	})
+
+	t.Run("null inner fields are not sent", func(t *testing.T) {
+		t.Parallel()
+
+		model := &autoscalerPoliciesModel{
+			ClusterID: types.StringValue(autoscalerPoliciesTestClusterID),
+			StuckPodResizeReconciliation: []stuckPodResizeReconciliationModel{{
+				DisallowNodeCreation: types.BoolNull(),
+				MaxNodesPerCycle:     types.Int64Null(),
+				Backoff:              []stuckPodResizeBackoffModel{{InitialDelay: types.StringValue("90s")}},
+			}},
+		}
+
+		policies := policiesFromModel(model)
+
+		r := require.New(t)
+		r.NotNil(policies.StuckPodResizeReconciliation)
+		r.Nil(policies.StuckPodResizeReconciliation.DisallowNodeCreation)
+		r.Nil(policies.StuckPodResizeReconciliation.MaxNodesPerCycle)
+		r.NotNil(policies.StuckPodResizeReconciliation.Backoff)
+		r.Equal("90s", *policies.StuckPodResizeReconciliation.Backoff.InitialDelay)
+		r.Nil(policies.StuckPodResizeReconciliation.Backoff.MaxDelay)
+		r.Nil(policies.StuckPodResizeReconciliation.Backoff.Factor)
+	})
+
+	t.Run("absent section", func(t *testing.T) {
+		t.Parallel()
+
+		model := &autoscalerPoliciesModel{
+			ClusterID: types.StringValue(autoscalerPoliciesTestClusterID),
+		}
+
+		policies := policiesFromModel(model)
+
+		require.Nil(t, policies.StuckPodResizeReconciliation)
+	})
+}
+
+func TestResourceAutoscalerPolicies_refreshedState_StuckPodResizeReconciliation(t *testing.T) {
+	t.Parallel()
+
+	t.Run("declared section adopts response values", func(t *testing.T) {
+		t.Parallel()
+
+		prior := autoscalerPoliciesModel{
+			StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("600s", "3600s", 2)),
+		}
+		response := &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(false),
+				MaxNodesPerCycle:     lo.ToPtr(int32(7)),
+				Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+					InitialDelay: lo.ToPtr("120s"),
+					MaxDelay:     lo.ToPtr("1800s"),
+					Factor:       lo.ToPtr(3.0),
+				},
+			},
+		}
+
+		got := refreshedState(autoscalerPoliciesTestClusterID, response, prior)
+
+		r := require.New(t)
+		r.Len(got.StuckPodResizeReconciliation, 1)
+		r.False(got.StuckPodResizeReconciliation[0].DisallowNodeCreation.ValueBool())
+		r.Equal(int64(7), got.StuckPodResizeReconciliation[0].MaxNodesPerCycle.ValueInt64())
+		r.Len(got.StuckPodResizeReconciliation[0].Backoff, 1)
+		r.Equal("120s", got.StuckPodResizeReconciliation[0].Backoff[0].InitialDelay.ValueString())
+		r.Equal("1800s", got.StuckPodResizeReconciliation[0].Backoff[0].MaxDelay.ValueString())
+		r.Equal(3.0, got.StuckPodResizeReconciliation[0].Backoff[0].Factor.ValueFloat64())
+	})
+
+	t.Run("nil response fields map to schema defaults", func(t *testing.T) {
+		t.Parallel()
+
+		prior := autoscalerPoliciesModel{
+			StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("600s", "3600s", 2)),
+		}
+		response := &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(true),
+				Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+					InitialDelay: lo.ToPtr("300s"),
+				},
+			},
+		}
+
+		got := refreshedState(autoscalerPoliciesTestClusterID, response, prior)
+
+		r := require.New(t)
+		r.Len(got.StuckPodResizeReconciliation, 1)
+		r.Equal(int64(0), got.StuckPodResizeReconciliation[0].MaxNodesPerCycle.ValueInt64())
+		r.Len(got.StuckPodResizeReconciliation[0].Backoff, 1)
+		r.Equal("300s", got.StuckPodResizeReconciliation[0].Backoff[0].InitialDelay.ValueString())
+		r.Equal("3600s", got.StuckPodResizeReconciliation[0].Backoff[0].MaxDelay.ValueString())
+		r.Equal(2.0, got.StuckPodResizeReconciliation[0].Backoff[0].Factor.ValueFloat64())
+	})
+
+	t.Run("undeclared section is dropped from the materialized response", func(t *testing.T) {
+		t.Parallel()
+
+		prior := autoscalerPoliciesModel{Enabled: types.BoolValue(true)}
+		response := &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(true),
+			},
+		}
+
+		got := refreshedState(autoscalerPoliciesTestClusterID, response, prior)
+
+		require.Empty(t, got.StuckPodResizeReconciliation)
+	})
+
+	t.Run("sparse response carries prior state verbatim", func(t *testing.T) {
+		t.Parallel()
+
+		prior := autoscalerPoliciesModel{
+			StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("600s", "3600s", 2)),
+		}
+		response := &cluster_autoscaler_v2.PoliciesV2{Version: lo.ToPtr("v5")}
+
+		got := refreshedState(autoscalerPoliciesTestClusterID, response, prior)
+
+		require.Equal(t, prior.StuckPodResizeReconciliation, got.StuckPodResizeReconciliation)
+	})
+
+	t.Run("backoff recursion follows the declared shape", func(t *testing.T) {
+		t.Parallel()
+
+		prior := autoscalerPoliciesModel{
+			StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, nil),
+		}
+		response := &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(true),
+				Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+					InitialDelay: lo.ToPtr("90s"),
+				},
+			},
+		}
+
+		got := refreshedState(autoscalerPoliciesTestClusterID, response, prior)
+
+		require.Empty(t, got.StuckPodResizeReconciliation[0].Backoff)
+	})
+
+	t.Run("import state adopts the full response with coercion", func(t *testing.T) {
+		t.Parallel()
+
+		prior := autoscalerPoliciesModel{ID: types.StringValue(autoscalerPoliciesTestClusterID)}
+		response := &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(true),
+				Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+					InitialDelay: lo.ToPtr("90s"),
+				},
+			},
+		}
+
+		got := refreshedState(autoscalerPoliciesTestClusterID, response, prior)
+
+		r := require.New(t)
+		r.Len(got.StuckPodResizeReconciliation, 1)
+		r.True(got.StuckPodResizeReconciliation[0].DisallowNodeCreation.ValueBool())
+		r.Equal(int64(0), got.StuckPodResizeReconciliation[0].MaxNodesPerCycle.ValueInt64())
+		r.Len(got.StuckPodResizeReconciliation[0].Backoff, 1)
+		r.Equal("90s", got.StuckPodResizeReconciliation[0].Backoff[0].InitialDelay.ValueString())
+		r.Equal("3600s", got.StuckPodResizeReconciliation[0].Backoff[0].MaxDelay.ValueString())
+		r.Equal(2.0, got.StuckPodResizeReconciliation[0].Backoff[0].Factor.ValueFloat64())
+	})
+}
+
+func TestResourceAutoscalerPolicies_upsert_PersistenceGuard_StuckPodResizeReconciliation(t *testing.T) {
+	t.Parallel()
+
+	clusterID := autoscalerPoliciesTestClusterID
+
+	plan := autoscalerPoliciesModel{
+		ClusterID:                    types.StringValue(clusterID),
+		Version:                      types.StringValue("v5"),
+		StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("600s", "3600s", 2)),
+	}
+
+	sent := &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+		DisallowNodeCreation: lo.ToPtr(true),
+		MaxNodesPerCycle:     lo.ToPtr(int32(5)),
+		Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+			InitialDelay: lo.ToPtr("600s"),
+			MaxDelay:     lo.ToPtr("3600s"),
+			Factor:       lo.ToPtr(2.0),
+		},
+	}
+
+	stored := func(spr *cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy) *cluster_autoscaler_v2.PoliciesV2 {
+		return &cluster_autoscaler_v2.PoliciesV2{Version: lo.ToPtr("v6"), StuckPodResizeReconciliation: spr}
+	}
+
+	t.Run("update response echoes the sent values", func(t *testing.T) {
+		t.Parallel()
+
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		expectUpdateCapture(t, mockClient, stored(sent))
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+
+		policies, diags := r.upsert(context.Background(), clusterID, &plan)
+
+		require.New(t).False(diags.HasError())
+		require.NotNil(t, policies)
+	})
+
+	t.Run("update response omits, read-back confirms", func(t *testing.T) {
+		t.Parallel()
+
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		expectUpdateCapture(t, mockClient, stored(nil))
+		mockClient.EXPECT().
+			PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
+			Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
+				HTTPResponse: okHTTPResponse(),
+				JSON200:      stored(sent),
+			}, nil)
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+
+		policies, diags := r.upsert(context.Background(), clusterID, &plan)
+
+		require.New(t).False(diags.HasError())
+		require.NotNil(t, policies)
+		require.Empty(t, stuckPodResizeReconciliationMismatch(sent, policies.StuckPodResizeReconciliation))
+	})
+
+	t.Run("update response and read-back both omit", func(t *testing.T) {
+		t.Parallel()
+
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		expectUpdateCapture(t, mockClient, stored(nil))
+		mockClient.EXPECT().
+			PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
+			Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
+				HTTPResponse: okHTTPResponse(),
+				JSON200:      stored(nil),
+			}, nil)
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+
+		_, diags := r.upsert(context.Background(), clusterID, &plan)
+
+		require.True(t, diags.HasError())
+		require.Contains(t, diags.Errors()[0].Detail(), "stuck_pod_resize_reconciliation")
+	})
+
+	t.Run("update response and read-back disagree on value", func(t *testing.T) {
+		t.Parallel()
+
+		echoed := &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+			DisallowNodeCreation: lo.ToPtr(false),
+		}
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		expectUpdateCapture(t, mockClient, stored(echoed))
+		mockClient.EXPECT().
+			PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
+			Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
+				HTTPResponse: okHTTPResponse(),
+				JSON200:      stored(echoed),
+			}, nil)
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+
+		_, diags := r.upsert(context.Background(), clusterID, &plan)
+
+		require.True(t, diags.HasError())
+		require.Contains(t, diags.Errors()[0].Detail(), "disallow_node_creation")
+	})
+
+	t.Run("omitted and explicit zero are equivalent for maxNodesPerCycle", func(t *testing.T) {
+		t.Parallel()
+
+		zeroPlan := plan
+		zeroPlan.StuckPodResizeReconciliation = testStuckPodResizeReconciliation(true, 0, testStuckPodResizeBackoff("600s", "3600s", 2))
+
+		echoed := &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+			DisallowNodeCreation: lo.ToPtr(true),
+			Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("600s"),
+				MaxDelay:     lo.ToPtr("3600s"),
+				Factor:       lo.ToPtr(2.0),
+			},
+		}
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		expectUpdateCapture(t, mockClient, stored(echoed))
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+
+		policies, diags := r.upsert(context.Background(), clusterID, &zeroPlan)
+
+		require.New(t).False(diags.HasError())
+		require.NotNil(t, policies)
+	})
+}
+
+func TestResourceAutoscalerPolicies_Schema_StuckPodResizeReconciliation(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+
+	maxNodes := autoscalerPoliciesNestedAttr(t, FieldAutoscalerPoliciesStuckPodResizeReconciliation, FieldStuckPodResizeMaxNodesPerCycle).(schema.Int64Attribute)
+	for value, wantErr := range map[int64]bool{-1: true, 0: false, 2147483647: false, 2147483648: true} {
+		resp := &validator.Int64Response{}
+		for _, v := range maxNodes.Validators {
+			v.ValidateInt64(ctx, validator.Int64Request{ConfigValue: types.Int64Value(value)}, resp)
+		}
+		require.Equal(t, wantErr, resp.Diagnostics.HasError(), "max_nodes_per_cycle = %d", value)
+	}
+	require.NotNil(t, maxNodes.Default)
+
+	for _, field := range []string{FieldStuckPodResizeBackoffInitialDelay, FieldStuckPodResizeBackoffMaxDelay} {
+		delay := autoscalerPoliciesNestedAttr(t, FieldAutoscalerPoliciesStuckPodResizeReconciliation, FieldStuckPodResizeBackoff, field).(schema.StringAttribute)
+		for value, wantErr := range map[string]bool{"600s": false, "0s": false, "5m": true, "90.5s": true, "-5s": true} {
+			resp := &validator.StringResponse{}
+			for _, v := range delay.Validators {
+				v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue(value)}, resp)
+			}
+			require.Equal(t, wantErr, resp.Diagnostics.HasError(), "%s = %q", field, value)
+		}
+		require.NotNil(t, delay.Default)
+	}
+
+	factor := autoscalerPoliciesNestedAttr(t, FieldAutoscalerPoliciesStuckPodResizeReconciliation, FieldStuckPodResizeBackoff, FieldStuckPodResizeBackoffFactor).(schema.Float64Attribute)
+	require.Empty(t, factor.Validators)
+	require.NotNil(t, factor.Default)
+
+	disallow := autoscalerPoliciesNestedAttr(t, FieldAutoscalerPoliciesStuckPodResizeReconciliation, FieldStuckPodResizeDisallowNodeCreation).(schema.BoolAttribute)
+	require.NotNil(t, disallow.Default)
+}
+
+func TestResourceAutoscalerPolicies_WireKeys_StuckPodResizeReconciliation(t *testing.T) {
+	t.Parallel()
+
+	policies := &cluster_autoscaler_v2.PoliciesV2{
+		StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+			DisallowNodeCreation: lo.ToPtr(true),
+			MaxNodesPerCycle:     lo.ToPtr(int32(5)),
+			Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("600s"),
+				MaxDelay:     lo.ToPtr("3600s"),
+				Factor:       lo.ToPtr(2.0),
+			},
+		},
+	}
+
+	b, err := json.Marshal(policies)
+	require.NoError(t, err)
+
+	var raw map[string]any
+	require.NoError(t, json.Unmarshal(b, &raw))
+	require.Contains(t, raw, "stuckPodResizeReconciliation")
+
+	spr := raw["stuckPodResizeReconciliation"].(map[string]any)
+	for _, key := range []string{"disallowNodeCreation", "maxNodesPerCycle", "backoff"} {
+		require.Contains(t, spr, key)
+	}
+
+	backoff := spr["backoff"].(map[string]any)
+	for _, key := range []string{"initialDelay", "maxDelay", "factor"} {
+		require.Contains(t, backoff, key)
+	}
+
+	absent := &cluster_autoscaler_v2.PoliciesV2{}
+	b, err = json.Marshal(absent)
+	require.NoError(t, err)
+	require.NotContains(t, string(b), "stuckPodResizeReconciliation")
+}
+
+func TestResourceAutoscalerPolicies_ModifyPlan_SettlesVersionWhenConverged_StuckPodResizeReconciliation(t *testing.T) {
+	t.Parallel()
+
+	clusterID := autoscalerPoliciesTestClusterID
+
+	r := newAutoscalerPoliciesResourceWithMock(nil)
+	schemaResp := autoscalerPoliciesTestSchema(t, r)
+
+	state := autoscalerPoliciesModel{
+		ID:                           types.StringValue(clusterID),
+		ClusterID:                    types.StringValue(clusterID),
+		Enabled:                      types.BoolValue(true),
+		StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("600s", "3600s", 2)),
+		Version:                      types.StringValue("v5"),
+	}
+
+	plan := state
+	plan.Version = types.StringUnknown()
+
+	req := resource.ModifyPlanRequest{
+		Plan:  tfsdk.Plan{Raw: autoscalerPoliciesPlanValue(t, schemaResp, plan), Schema: schemaResp.Schema},
+		State: tfsdk.State{Raw: autoscalerPoliciesPlanValue(t, schemaResp, state), Schema: schemaResp.Schema},
+	}
+	resp := resource.ModifyPlanResponse{Plan: req.Plan}
+
+	r.ModifyPlan(context.Background(), req, &resp)
+
+	require.False(t, resp.Diagnostics.HasError(), "modify plan diagnostics: %v", resp.Diagnostics)
+
+	var modified autoscalerPoliciesModel
+	diags := resp.Plan.Get(context.Background(), &modified)
+	require.False(t, diags.HasError(), "plan decode diagnostics: %v", diags)
+	require.Equal(t, types.StringValue("v5"), modified.Version)
+
+	changed := state
+	changed.Version = types.StringUnknown()
+	changed.StuckPodResizeReconciliation = testStuckPodResizeReconciliation(true, 7, testStuckPodResizeBackoff("600s", "3600s", 2))
+
+	req = resource.ModifyPlanRequest{
+		Plan:  tfsdk.Plan{Raw: autoscalerPoliciesPlanValue(t, schemaResp, changed), Schema: schemaResp.Schema},
+		State: tfsdk.State{Raw: autoscalerPoliciesPlanValue(t, schemaResp, state), Schema: schemaResp.Schema},
+	}
+	resp = resource.ModifyPlanResponse{Plan: req.Plan}
+
+	r.ModifyPlan(context.Background(), req, &resp)
+
+	require.False(t, resp.Diagnostics.HasError(), "modify plan diagnostics: %v", resp.Diagnostics)
+
+	diags = resp.Plan.Get(context.Background(), &modified)
+	require.False(t, diags.HasError(), "plan decode diagnostics: %v", diags)
+	require.True(t, modified.Version.IsUnknown())
 }

@@ -149,7 +149,7 @@ Optional:
 
 Optional:
 
-- `backoff` (Block List) Retry timing for unsuccessful SPR reconciliation attempts. (see [below for nested schema](#nestedblock--stuck_pod_resize_reconciliation--backoff))
+- `backoff` (Block List) Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained. (see [below for nested schema](#nestedblock--stuck_pod_resize_reconciliation--backoff))
 - `disallow_node_creation` (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
 - `max_nodes_per_cycle` (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
 
