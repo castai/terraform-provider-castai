@@ -689,7 +689,7 @@ func stateFromResponse(clusterID string, policies *cluster_autoscaler_v2.Policie
 		ClusterID:                         types.StringValue(clusterID),
 		Enabled:                           boolPtrToValue(policies.Enabled),
 		ScopedMode:                        boolPtrToValue(policies.ScopedMode),
-		SoftZonalTopologySpreadingEnabled: boolPtrToAttr(policies.SoftZonalTopologySpreadingEnabled),
+		SoftZonalTopologySpreadingEnabled: boolPtrToValue(policies.SoftZonalTopologySpreadingEnabled),
 		Version:                           stringPtrToValue(policies.Version),
 		ClusterLimits:                     plan.ClusterLimits,
 		NodeDownscaler:                    plan.NodeDownscaler,
@@ -724,7 +724,7 @@ func refreshedState(clusterID string, policies *cluster_autoscaler_v2.PoliciesV2
 		ClusterID:                         types.StringValue(clusterID),
 		Enabled:                           boolPtrToValue(policies.Enabled),
 		ScopedMode:                        boolPtrToValue(policies.ScopedMode),
-		SoftZonalTopologySpreadingEnabled: boolPtrToAttr(policies.SoftZonalTopologySpreadingEnabled),
+		SoftZonalTopologySpreadingEnabled: boolPtrToValue(policies.SoftZonalTopologySpreadingEnabled),
 		Version:                           stringPtrToValue(policies.Version),
 	}
 

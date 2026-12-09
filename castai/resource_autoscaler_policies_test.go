@@ -682,8 +682,8 @@ func TestResourceAutoscalerPolicies_policiesFromModel_SectionWithNullFields(t *t
 	r.Nil(policies.NodeDownscaler.EmptyNodesDelay)
 }
 
-// GET omitting the field leaves null state on both the refresh and
-// post-apply paths; never false, or applies would pin spreading off.
+// Omitted API values default to false on refresh and post-apply paths so
+// the Optional+Computed attribute does not recur as an unknown plan value.
 func TestResourceAutoscalerPolicies_Read_SoftZonalTopologySpreadingOmitted(t *testing.T) {
 	t.Parallel()
 
@@ -716,9 +716,10 @@ func TestResourceAutoscalerPolicies_Read_SoftZonalTopologySpreadingOmitted(t *te
 
 			r := require.New(t)
 			if tt.inResponse == nil {
-				// Defensive shape for pre-deploy backends.
-				r.True(refreshed.SoftZonalTopologySpreadingEnabled.IsNull())
-				r.True(stateAfterWrite.SoftZonalTopologySpreadingEnabled.IsNull())
+				r.False(refreshed.SoftZonalTopologySpreadingEnabled.IsNull())
+				r.False(refreshed.SoftZonalTopologySpreadingEnabled.ValueBool())
+				r.False(stateAfterWrite.SoftZonalTopologySpreadingEnabled.IsNull())
+				r.False(stateAfterWrite.SoftZonalTopologySpreadingEnabled.ValueBool())
 				return
 			}
 			r.False(refreshed.SoftZonalTopologySpreadingEnabled.IsNull())
