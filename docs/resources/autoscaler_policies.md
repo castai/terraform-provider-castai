@@ -41,7 +41,7 @@ resource "castai_autoscaler_policies" "policies" {
 
   stuck_pod_resize_reconciliation {
     disallow_node_creation = true
-    max_nodes_per_cycle     = 5
+    max_nodes_per_cycle    = 5
 
     backoff {
       initial_delay = "600s"
