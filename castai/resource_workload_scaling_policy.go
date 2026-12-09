@@ -495,8 +495,7 @@ It can be either:
 				Optional: true,
 				MaxItems: 1,
 				Description: `Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
-	Workloads with HPA-driven replica scaling or JVM optimization enabled fall back to unscoped recommendations.
-    Applies to DaemonSet workloads only.
+    Applies to DaemonSet workloads only. JVM workloads are not supported.
 	Minimum required workload-autoscaler version: v1.11.0.`,
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
