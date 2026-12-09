@@ -7,6 +7,7 @@ export SWAGGER_LOCATION ?= https://$(API_HOST)/v1/spec/openapi.json
 #  To add a new SDK, add a line here in the format: package_name:ApiTagName:spec_location
 SDK_SPECS := \
 	cluster_autoscaler:HibernationSchedulesAPI:https://$(API_HOST)/spec/cluster-autoscaler/openapi.yaml \
+	cluster_autoscaler_v2:AutoscalingHealthIndicatorsAPI,AutoscalingWatchdogAPI,ClusterAdvisorAPI,HibernationJobsAPI,HibernationSchedulesAPI,NodeTemplatesAPI,PoliciesV2API,RebalancingConfigAPI:https://$(API_HOST)/spec/cluster-autoscaler/openapi.yaml \
 	organization_management:EnterpriseAPI,SettingsAPI,SSOEmailDomainAPI:https://$(API_HOST)/spec/organization-management/openapi.yaml \
 	patching_engine:PodMutationsAPI:https://$(API_HOST)/spec/patching-engine/openapi.yaml
 
@@ -76,7 +77,7 @@ generate-sdk-new:
 		mkdir -p $$pkg/mock && \
 		oapi-codegen -config codegen/types.cfg.yaml -package $$pkg -o $$pkg/api.gen.go -include-tags $$tag $$loc && \
 		oapi-codegen -o $$pkg/client.gen.go -templates codegen/templates -generate client -include-tags $$tag -package $$pkg $$loc && \
-		mockgen -source $$pkg/client.gen.go -destination $$pkg/mock/client.go . ClientInterface; \
+		mockgen -source $$pkg/client.gen.go -destination $$pkg/mock/client.go . ClientInterface ClientWithResponsesInterface; \
 	done
 
 # The following command also rewrites existing documentation

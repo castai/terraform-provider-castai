@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/golang/mock/gomock"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -21,16 +22,15 @@ import (
 	tfresource "github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	testingterraform "github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/samber/lo"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
 	"github.com/castai/terraform-provider-castai/castai/sdk/cluster_autoscaler_v2"
-	mock_cluster_autoscaler_v2 "github.com/castai/terraform-provider-castai/castai/sdk/cluster_autoscaler_v2/mock"
+	mock "github.com/castai/terraform-provider-castai/castai/sdk/cluster_autoscaler_v2/mock"
 )
 
 const autoscalerPoliciesTestClusterID = "b6bfc074-a267-400f-b8f1-db0850c369b1"
 
-func newAutoscalerPoliciesResourceWithMock(mockClient *mock_cluster_autoscaler_v2.MockClientWithResponsesInterface) *autoscalerPoliciesResource {
+func newAutoscalerPoliciesResourceWithMock(mockClient *mock.MockClientWithResponsesInterface) *autoscalerPoliciesResource {
 	return &autoscalerPoliciesResource{
 		client: &ProviderConfig{
 			clusterAutoscalerV2Client: mockClient,
@@ -58,13 +58,13 @@ func notFoundHTTPResponse() *http.Response {
 
 // expectUpdateCapture stubs the policies update call to return stored and
 // returns the captured request body.
-func expectUpdateCapture(t *testing.T, mockClient *mock_cluster_autoscaler_v2.MockClientWithResponsesInterface, stored *cluster_autoscaler_v2.PoliciesV2) *cluster_autoscaler_v2.PoliciesV2 {
+func expectUpdateCapture(t *testing.T, mockClient *mock.MockClientWithResponsesInterface, stored *cluster_autoscaler_v2.PoliciesV2) *cluster_autoscaler_v2.PoliciesV2 {
 	t.Helper()
 
 	captured := &cluster_autoscaler_v2.PoliciesV2{}
 	mockClient.EXPECT().
-		PoliciesV2APIUpdateClusterPoliciesWithResponse(mock.Anything, mock.Anything, mock.Anything).
-		RunAndReturn(func(_ context.Context, _ string, body cluster_autoscaler_v2.PoliciesV2, _ ...cluster_autoscaler_v2.RequestEditorFn) (*cluster_autoscaler_v2.PoliciesV2APIUpdateClusterPoliciesResponse, error) {
+		PoliciesV2APIUpdateClusterPoliciesWithResponse(gomock.Any(), gomock.Any(), gomock.Any()).
+		DoAndReturn(func(_ context.Context, _ string, body cluster_autoscaler_v2.PoliciesV2) (*cluster_autoscaler_v2.PoliciesV2APIUpdateClusterPoliciesResponse, error) {
 			*captured = body
 			return &cluster_autoscaler_v2.PoliciesV2APIUpdateClusterPoliciesResponse{
 				HTTPResponse: okHTTPResponse(),
@@ -172,10 +172,10 @@ func TestResourceAutoscalerPolicies_Create(t *testing.T) {
 	clusterID := autoscalerPoliciesTestClusterID
 	apiPolicies := testAutoscalerPoliciesV2()
 
-	mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+	mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 	capturedBody := expectUpdateCapture(t, mockClient, apiPolicies)
 	mockClient.EXPECT().
-		PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+		PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 		Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 			HTTPResponse: okHTTPResponse(),
 			JSON200:      apiPolicies,
@@ -238,9 +238,9 @@ func TestResourceAutoscalerPolicies_Create_NoExistingPolicies(t *testing.T) {
 
 	clusterID := autoscalerPoliciesTestClusterID
 
-	mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+	mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 	mockClient.EXPECT().
-		PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+		PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 		Times(1).
 		Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 			HTTPResponse: notFoundHTTPResponse(),
@@ -267,7 +267,7 @@ func TestResourceAutoscalerPolicies_Update(t *testing.T) {
 
 	clusterID := autoscalerPoliciesTestClusterID
 
-	mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+	mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 	capturedBody := expectUpdateCapture(t, mockClient, testAutoscalerPoliciesV2())
 
 	r := newAutoscalerPoliciesResourceWithMock(mockClient)
@@ -294,7 +294,7 @@ func TestResourceAutoscalerPolicies_Update_UsesStateVersion(t *testing.T) {
 
 	clusterID := autoscalerPoliciesTestClusterID
 
-	mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+	mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 	capturedBody := expectUpdateCapture(t, mockClient, testAutoscalerPoliciesV2())
 
 	r := newAutoscalerPoliciesResourceWithMock(mockClient)
@@ -343,9 +343,9 @@ func TestResourceAutoscalerPolicies_Read(t *testing.T) {
 
 	clusterID := autoscalerPoliciesTestClusterID
 
-	mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+	mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 	mockClient.EXPECT().
-		PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+		PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 		Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 			HTTPResponse: okHTTPResponse(),
 			JSON200:      testAutoscalerPoliciesV2(),
@@ -395,9 +395,9 @@ func TestResourceAutoscalerPolicies_Read_NotFound(t *testing.T) {
 
 	clusterID := autoscalerPoliciesTestClusterID
 
-	mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+	mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 	mockClient.EXPECT().
-		PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+		PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 		Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 			HTTPResponse: notFoundHTTPResponse(),
 		}, nil)
@@ -1160,9 +1160,9 @@ func TestResourceAutoscalerPolicies_PreservesBlocksMissingFromResponse(t *testin
 	t.Run("update", func(t *testing.T) {
 		t.Parallel()
 
-		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 		mockClient.EXPECT().
-			PoliciesV2APIUpdateClusterPoliciesWithResponse(mock.Anything, clusterID, mock.Anything).
+			PoliciesV2APIUpdateClusterPoliciesWithResponse(gomock.Any(), clusterID, gomock.Any()).
 			Return(&cluster_autoscaler_v2.PoliciesV2APIUpdateClusterPoliciesResponse{
 				HTTPResponse: okHTTPResponse(),
 				JSON200:      responseWithoutSection,
@@ -1192,16 +1192,16 @@ func TestResourceAutoscalerPolicies_PreservesBlocksMissingFromResponse(t *testin
 	t.Run("create", func(t *testing.T) {
 		t.Parallel()
 
-		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 		mockClient.EXPECT().
-			PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+			PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 			Times(1).
 			Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 				HTTPResponse: okHTTPResponse(),
 				JSON200:      responseWithoutSection,
 			}, nil)
 		mockClient.EXPECT().
-			PoliciesV2APIUpdateClusterPoliciesWithResponse(mock.Anything, clusterID, mock.Anything).
+			PoliciesV2APIUpdateClusterPoliciesWithResponse(gomock.Any(), clusterID, gomock.Any()).
 			Return(&cluster_autoscaler_v2.PoliciesV2APIUpdateClusterPoliciesResponse{
 				HTTPResponse: okHTTPResponse(),
 				JSON200:      responseWithoutSection,
@@ -1229,9 +1229,9 @@ func TestResourceAutoscalerPolicies_PreservesBlocksMissingFromResponse(t *testin
 	t.Run("read", func(t *testing.T) {
 		t.Parallel()
 
-		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 		mockClient.EXPECT().
-			PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+			PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 			Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 				HTTPResponse: okHTTPResponse(),
 				JSON200:      responseWithoutSection,
@@ -1405,9 +1405,9 @@ func TestResourceAutoscalerPolicies_Read_AfterImport(t *testing.T) {
 
 	clusterID := autoscalerPoliciesTestClusterID
 
-	mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+	mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
 	mockClient.EXPECT().
-		PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+		PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
 		Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
 			HTTPResponse: okHTTPResponse(),
 			JSON200:      testAutoscalerPoliciesV2(),
