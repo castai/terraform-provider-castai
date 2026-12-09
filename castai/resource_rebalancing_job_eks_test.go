@@ -14,6 +14,7 @@ import (
 func TestAccEKS_ResourceRebalancingJob(t *testing.T) {
 	rName := fmt.Sprintf("%v-rebalancing-job-%v", ResourcePrefix, acctest.RandString(8))
 	clusterName, _ := lo.Coalesce(os.Getenv("CLUSTER_NAME"), "core-tf-acc-21-08-2025")
+	var createdJobID string
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() { testAccPreCheck(t) },
 
@@ -38,7 +39,32 @@ func TestAccEKS_ResourceRebalancingJob(t *testing.T) {
 				Config: makeUpdatedRebalancingJobConfig(rName, clusterName),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("castai_rebalancing_job.test", "enabled", "false"),
+					func(s *terraform.State) error {
+						createdJobID = s.RootModule().Resources["castai_rebalancing_job.test"].Primary.ID
+						return nil
+					},
 				),
+			},
+			{
+				Config: makeReassignedRebalancingJobConfig(rName, clusterName),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair(
+						"castai_rebalancing_job.test",
+						"rebalancing_schedule_id",
+						"castai_rebalancing_schedule.alternate",
+						"id",
+					),
+					func(s *terraform.State) error {
+						if s.RootModule().Resources["castai_rebalancing_job.test"].Primary.ID != createdJobID {
+							return fmt.Errorf("rebalancing job was replaced during schedule update")
+						}
+						return nil
+					},
+				),
+			},
+			{
+				Config:   makeReassignedRebalancingJobConfig(rName, clusterName),
+				PlanOnly: true,
 			},
 		},
 		ExternalProviders: map[string]resource.ExternalProvider{
@@ -83,6 +109,49 @@ func makeInitialRebalancingJobConfig(rName, clusterName string) string {
 
 func makeUpdatedRebalancingJobConfig(rName, clusterName string) string {
 	return ConfigCompose(testAccEKSClusterConfig(rName, clusterName), makeRebalancingJobConfig(rName, "enabled=false"))
+}
+
+func makeReassignedRebalancingJobConfig(rName, clusterName string) string {
+	template := `
+resource "castai_rebalancing_schedule" "test" {
+	name = %[1]q
+	schedule {
+		cron = "5 4 * * *"
+	}
+	trigger_conditions {
+		savings_percentage = 15.25
+	}
+	launch_configuration {
+		execution_conditions {
+			enabled = false
+			achieved_savings_percentage = 0
+		}
+	}
+}
+
+resource "castai_rebalancing_schedule" "alternate" {
+	name = %[2]q
+	schedule {
+		cron = "5 4 * * *"
+	}
+	trigger_conditions {
+		savings_percentage = 15.25
+	}
+	launch_configuration {
+		execution_conditions {
+			enabled = false
+			achieved_savings_percentage = 0
+		}
+	}
+}
+
+resource "castai_rebalancing_job" "test" {
+	cluster_id = castai_eks_cluster.test.id
+	rebalancing_schedule_id = castai_rebalancing_schedule.alternate.id
+	enabled = false
+}
+`
+	return ConfigCompose(testAccEKSClusterConfig(rName, clusterName), fmt.Sprintf(template, rName, rName+" alternate"))
 }
 
 func TestAccEKS_ResourceRebalancingJobWithDataSource(t *testing.T) {
