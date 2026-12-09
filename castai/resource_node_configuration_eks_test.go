@@ -4,12 +4,18 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/stretchr/testify/require"
+
+	"github.com/castai/terraform-provider-castai/castai/sdk"
 )
 
 func TestAccEKS_ResourceNodeConfiguration(t *testing.T) {
@@ -57,6 +63,11 @@ func TestAccEKS_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "gke.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "eks.0.node_group_arn", "arn:aws:iam::000000000000:role/aws_node_group"),
 					resource.TestCheckResourceAttr(resourceName, "eks.0.threads_per_cpu", "1"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.cast.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.cast.0.device_role", "DEVICE_ROLE_EPHEMERAL"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.cast.0.pooling_mode", "POOLING_MODE_RAID0"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.customer.#", "0"),
 				),
 			},
 			{
@@ -89,6 +100,12 @@ func TestAccEKS_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "eks.0.target_group.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "eks.0.target_group.0.arn", "arn:aws:test2"),
 					resource.TestCheckResourceAttr(resourceName, "eks.0.target_group.0.port", "80"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.cast.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.customer.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.customer.0.ephemeral_storage_percent", "75"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.customer.0.reserved_gib", "20"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.customer.0.description", "customer-managed NVMe"),
 				),
 			},
 		},
@@ -148,6 +165,12 @@ resource "castai_node_configuration" "test" {
 	    arn = "arn:aws:test"
     }
 		threads_per_cpu = 1
+		local_storage {
+		  cast {
+		    device_role  = "DEVICE_ROLE_EPHEMERAL"
+		    pooling_mode = "POOLING_MODE_RAID0"
+		  }
+		}
   }
 }
 
@@ -181,8 +204,204 @@ resource "castai_node_configuration" "test" {
 	   arn = "arn:aws:test2"
        port = 80
     }
+    local_storage {
+      customer {
+        ephemeral_storage_percent = 75
+        reserved_gib              = 20
+        description               = "customer-managed NVMe"
+      }
+    }
   }
 }`, rName))
+}
+
+func TestEKSLocalStorageMapping(t *testing.T) {
+	tests := []struct {
+		name     string
+		give     map[string]interface{}
+		wantSend *sdk.NodeconfigV1EC2LocalStorage
+		want     map[string]interface{}
+	}{
+		{
+			name: "CAST ephemeral storage with RAID0",
+			give: map[string]interface{}{
+				"cast": []interface{}{map[string]interface{}{
+					"device_role":  eksLocalStorageDeviceRoleEphemeral,
+					"pooling_mode": eksLocalStoragePoolingModeRAID0,
+				}},
+			},
+			wantSend: &sdk.NodeconfigV1EC2LocalStorage{
+				Cast: &sdk.NodeconfigV1CastEC2LocalStorageSetup{
+					DeviceRole:  toPtr(sdk.NodeconfigV1CastEC2LocalStorageSetupDeviceRoleDEVICEROLEEPHEMERAL),
+					PoolingMode: toPtr(sdk.NodeconfigV1CastEC2LocalStorageSetupPoolingModePOOLINGMODERAID0),
+				},
+			},
+			want: map[string]interface{}{
+				"cast": []map[string]interface{}{{
+					"device_role":  eksLocalStorageDeviceRoleEphemeral,
+					"pooling_mode": eksLocalStoragePoolingModeRAID0,
+				}},
+			},
+		},
+		{
+			name: "CAST local disks with a mount path",
+			give: map[string]interface{}{
+				"cast": []interface{}{map[string]interface{}{
+					"device_role": eksLocalStorageDeviceRoleLocalDisk,
+					"mount_path":  "/mnt/local-disks",
+				}},
+			},
+			wantSend: &sdk.NodeconfigV1EC2LocalStorage{
+				Cast: &sdk.NodeconfigV1CastEC2LocalStorageSetup{
+					DeviceRole: toPtr(sdk.NodeconfigV1CastEC2LocalStorageSetupDeviceRoleDEVICEROLELOCALDISK),
+					MountPath:  toPtr("/mnt/local-disks"),
+				},
+			},
+			want: map[string]interface{}{
+				"cast": []map[string]interface{}{{
+					"device_role": eksLocalStorageDeviceRoleLocalDisk,
+					"mount_path":  "/mnt/local-disks",
+				}},
+			},
+		},
+		{
+			name: "customer-managed storage with all fields",
+			give: map[string]interface{}{
+				"customer": []interface{}{map[string]interface{}{
+					"ephemeral_storage_percent": 75,
+					"reserved_gib":              20,
+					"description":               "customer-managed NVMe",
+				}},
+			},
+			wantSend: &sdk.NodeconfigV1EC2LocalStorage{
+				Customer: &sdk.NodeconfigV1CustomerEC2LocalStorageSetup{
+					EphemeralStoragePercent: toPtr(int32(75)),
+					ReservedGib:             toPtr("20"),
+					Description:             toPtr("customer-managed NVMe"),
+				},
+			},
+			want: map[string]interface{}{
+				"customer": []map[string]interface{}{{
+					"ephemeral_storage_percent": 75,
+					"reserved_gib":              20,
+					"description":               "customer-managed NVMe",
+				}},
+			},
+		},
+		{
+			name: "customer-managed storage preserves zero values",
+			give: map[string]interface{}{
+				"customer": []interface{}{map[string]interface{}{
+					"ephemeral_storage_percent": 0,
+					"reserved_gib":              0,
+				}},
+			},
+			wantSend: &sdk.NodeconfigV1EC2LocalStorage{
+				Customer: &sdk.NodeconfigV1CustomerEC2LocalStorageSetup{
+					EphemeralStoragePercent: toPtr(int32(0)),
+					ReservedGib:             toPtr("0"),
+				},
+			},
+			want: map[string]interface{}{
+				"customer": []map[string]interface{}{{
+					"ephemeral_storage_percent": 0,
+					"reserved_gib":              0,
+				}},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := toEKSConfig(map[string]interface{}{
+				FieldNodeConfigurationEKSLocalStorage: []interface{}{tt.give},
+			})
+			require.Equal(t, tt.wantSend, cfg.LocalStorage)
+
+			flat := flattenEKSConfig(&sdk.NodeconfigV1EKSConfig{LocalStorage: cfg.LocalStorage})
+			require.Equal(t, []map[string]interface{}{tt.want}, flat[0][FieldNodeConfigurationEKSLocalStorage])
+		})
+	}
+}
+
+func TestEKSLocalStorageEmpty(t *testing.T) {
+	cfg := toEKSConfig(map[string]interface{}{FieldNodeConfigurationEKSLocalStorage: []interface{}{}})
+	require.Nil(t, cfg.LocalStorage)
+	require.Nil(t, toEKSLocalStorage(map[string]interface{}{}))
+
+	flat := flattenEKSConfig(&sdk.NodeconfigV1EKSConfig{})
+	require.NotContains(t, flat[0], FieldNodeConfigurationEKSLocalStorage)
+	require.Nil(t, flattenEKSLocalStorage(&sdk.NodeconfigV1EC2LocalStorage{}))
+}
+
+func TestEKSLocalStorageFieldValidation(t *testing.T) {
+	localStorage := resourceNodeConfiguration().Schema[FieldNodeConfigurationEKS].
+		Elem.(*schema.Resource).Schema[FieldNodeConfigurationEKSLocalStorage].Elem.(*schema.Resource)
+	cast := localStorage.Schema["cast"].Elem.(*schema.Resource)
+	customer := localStorage.Schema["customer"].Elem.(*schema.Resource)
+
+	setupFields := []string{
+		FieldNodeConfigurationEKS + ".0." + FieldNodeConfigurationEKSLocalStorage + ".0.cast",
+		FieldNodeConfigurationEKS + ".0." + FieldNodeConfigurationEKSLocalStorage + ".0.customer",
+	}
+	require.ElementsMatch(t, setupFields, localStorage.Schema["cast"].ExactlyOneOf)
+	require.ElementsMatch(t, setupFields, localStorage.Schema["customer"].ExactlyOneOf)
+
+	for _, tt := range []struct {
+		name      string
+		field     *schema.Schema
+		value     interface{}
+		wantError bool
+	}{
+		{name: "ephemeral device role", field: cast.Schema["device_role"], value: eksLocalStorageDeviceRoleEphemeral},
+		{name: "local disk device role", field: cast.Schema["device_role"], value: eksLocalStorageDeviceRoleLocalDisk},
+		{name: "unspecified device role", field: cast.Schema["device_role"], value: "DEVICE_ROLE_UNSPECIFIED", wantError: true},
+		{name: "RAID0 pooling", field: cast.Schema["pooling_mode"], value: eksLocalStoragePoolingModeRAID0},
+		{name: "unspecified pooling", field: cast.Schema["pooling_mode"], value: "POOLING_MODE_UNSPECIFIED", wantError: true},
+		{name: "absolute mount path", field: cast.Schema["mount_path"], value: "/mnt/local-disks"},
+		{name: "relative mount path", field: cast.Schema["mount_path"], value: "mnt/local-disks", wantError: true},
+		{name: "too long mount path", field: cast.Schema["mount_path"], value: "/" + strings.Repeat("a", 256), wantError: true},
+		{name: "minimum percentage", field: customer.Schema["ephemeral_storage_percent"], value: 0},
+		{name: "maximum percentage", field: customer.Schema["ephemeral_storage_percent"], value: 100},
+		{name: "negative percentage", field: customer.Schema["ephemeral_storage_percent"], value: -1, wantError: true},
+		{name: "percentage above maximum", field: customer.Schema["ephemeral_storage_percent"], value: 101, wantError: true},
+		{name: "zero reserved capacity", field: customer.Schema["reserved_gib"], value: 0},
+		{name: "negative reserved capacity", field: customer.Schema["reserved_gib"], value: -1, wantError: true},
+		{name: "maximum length description", field: customer.Schema["description"], value: strings.Repeat("a", 1000)},
+		{name: "too long description", field: customer.Schema["description"], value: strings.Repeat("a", 1001), wantError: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			diags := tt.field.ValidateDiagFunc(tt.value, cty.Path{})
+			require.Equal(t, tt.wantError, diags.HasError())
+		})
+	}
+}
+
+func TestEKSLocalStorageCrossFieldValidation(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		deviceRole  string
+		poolingMode string
+		mountPath   string
+		wantError   string
+	}{
+		{name: "ephemeral RAID0", deviceRole: eksLocalStorageDeviceRoleEphemeral, poolingMode: eksLocalStoragePoolingModeRAID0},
+		{name: "ephemeral requires pooling", deviceRole: eksLocalStorageDeviceRoleEphemeral, wantError: "pooling_mode is required"},
+		{name: "ephemeral rejects mount path", deviceRole: eksLocalStorageDeviceRoleEphemeral, poolingMode: eksLocalStoragePoolingModeRAID0, mountPath: "/mnt/local-disks", wantError: "mount_path is allowed only"},
+		{name: "local disk with mount path", deviceRole: eksLocalStorageDeviceRoleLocalDisk, mountPath: "/mnt/local-disks"},
+		{name: "local disk with default mount path", deviceRole: eksLocalStorageDeviceRoleLocalDisk},
+		{name: "local disk rejects pooling", deviceRole: eksLocalStorageDeviceRoleLocalDisk, poolingMode: eksLocalStoragePoolingModeRAID0, wantError: "pooling_mode is allowed only"},
+		{name: "unknown role", deviceRole: "DEVICE_ROLE_UNSPECIFIED", wantError: "device_role must be one of"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateEKSLocalStorageCast(tt.deviceRole, tt.poolingMode, tt.mountPath)
+			if tt.wantError == "" {
+				require.NoError(t, err)
+			} else {
+				require.ErrorContains(t, err, tt.wantError)
+			}
+		})
+	}
 }
 
 func testAccEKSClusterConfig(rName string, clusterName string) string {

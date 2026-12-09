@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -35,6 +36,7 @@ const (
 	FieldNodeConfigurationKubeletConfig                = "kubelet_config"
 	FieldNodeConfigurationAKS                          = "aks"
 	FieldNodeConfigurationEKS                          = "eks"
+	FieldNodeConfigurationEKSLocalStorage              = "local_storage"
 	FieldNodeConfigurationKOPS                         = "kops"
 	FieldNodeConfigurationGKE                          = "gke"
 	FieldNodeConfigurationEKSTargetGroup               = "target_group"
@@ -53,9 +55,12 @@ const (
 )
 
 const (
-	eksImageFamilyAL2          = "al2"
-	eksImageFamilyAL2023       = "al2023"
-	eksImageFamilyBottlerocket = "bottlerocket"
+	eksImageFamilyAL2                  = "al2"
+	eksImageFamilyAL2023               = "al2023"
+	eksImageFamilyBottlerocket         = "bottlerocket"
+	eksLocalStorageDeviceRoleEphemeral = "DEVICE_ROLE_EPHEMERAL"
+	eksLocalStorageDeviceRoleLocalDisk = "DEVICE_ROLE_LOCAL_DISK"
+	eksLocalStoragePoolingModeRAID0    = "POOLING_MODE_RAID0"
 )
 
 const (
@@ -327,6 +332,78 @@ func resourceNodeConfiguration() *schema.Resource {
 							Optional:         true,
 							Description:      "Number of ENA queues per network interface.",
 							ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
+						},
+						FieldNodeConfigurationEKSLocalStorage: {
+							Type:        schema.TypeList,
+							Optional:    true,
+							MaxItems:    1,
+							Description: "Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured.",
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									"cast": {
+										Type:         schema.TypeList,
+										Optional:     true,
+										MaxItems:     1,
+										ExactlyOneOf: []string{FieldNodeConfigurationEKS + ".0." + FieldNodeConfigurationEKSLocalStorage + ".0.cast", FieldNodeConfigurationEKS + ".0." + FieldNodeConfigurationEKSLocalStorage + ".0.customer"},
+										Description:  "Local disk setup performed by CAST AI. The customer must not modify these disks in the init script.",
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"device_role": {
+													Type:             schema.TypeString,
+													Required:         true,
+													Description:      "How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.",
+													ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{eksLocalStorageDeviceRoleEphemeral, eksLocalStorageDeviceRoleLocalDisk}, false)),
+												},
+												"pooling_mode": {
+													Type:             schema.TypeString,
+													Optional:         true,
+													Description:      "How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.",
+													ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{eksLocalStoragePoolingModeRAID0}, false)),
+												},
+												"mount_path": {
+													Type:        schema.TypeString,
+													Optional:    true,
+													Description: "Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.",
+													ValidateDiagFunc: validation.ToDiagFunc(validation.All(
+														validation.StringLenBetween(1, 256),
+														validation.StringMatch(regexp.MustCompile(`^/`), "must be an absolute path"),
+													)),
+												},
+											},
+										},
+									},
+									"customer": {
+										Type:         schema.TypeList,
+										Optional:     true,
+										MaxItems:     1,
+										ExactlyOneOf: []string{FieldNodeConfigurationEKS + ".0." + FieldNodeConfigurationEKSLocalStorage + ".0.cast", FieldNodeConfigurationEKS + ".0." + FieldNodeConfigurationEKSLocalStorage + ".0.customer"},
+										Description:  "Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler.",
+										Elem: &schema.Resource{
+											Schema: map[string]*schema.Schema{
+												"ephemeral_storage_percent": {
+													Type:             schema.TypeInt,
+													Optional:         true,
+													Default:          0,
+													Description:      "Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.",
+													ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(0, 100)),
+												},
+												"reserved_gib": {
+													Type:             schema.TypeInt,
+													Optional:         true,
+													Description:      "Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.",
+													ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(0)),
+												},
+												"description": {
+													Type:             schema.TypeString,
+													Optional:         true,
+													Description:      "Human-readable description of the customer's local storage setup.",
+													ValidateDiagFunc: validation.ToDiagFunc(validation.StringLenBetween(0, 1000)),
+												},
+											},
+										},
+									},
+								},
+							},
 						},
 					},
 				},
@@ -683,8 +760,60 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 				},
 			},
 		},
-		CustomizeDiff: customizeGKEMaxPodsField,
+		CustomizeDiff: customizeNodeConfigurationDiff,
 	}
+}
+
+func customizeNodeConfigurationDiff(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
+	if err := customizeGKEMaxPodsField(ctx, d, meta); err != nil {
+		return err
+	}
+	return customizeEKSLocalStorageField(ctx, d, meta)
+}
+
+func customizeEKSLocalStorageField(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	v, ok := d.GetOk(FieldNodeConfigurationEKS)
+	if !ok {
+		return nil
+	}
+	eksList := v.([]interface{})
+	if len(eksList) == 0 || eksList[0] == nil {
+		return nil
+	}
+	eks := eksList[0].(map[string]interface{})
+	localStorageList, ok := eks[FieldNodeConfigurationEKSLocalStorage].([]interface{})
+	if !ok || len(localStorageList) == 0 || localStorageList[0] == nil {
+		return nil
+	}
+	localStorage := localStorageList[0].(map[string]interface{})
+	castList, ok := localStorage["cast"].([]interface{})
+	if !ok || len(castList) == 0 || castList[0] == nil {
+		return nil
+	}
+	cast := castList[0].(map[string]interface{})
+	deviceRole, _ := cast["device_role"].(string)
+	poolingMode, _ := cast["pooling_mode"].(string)
+	mountPath, _ := cast["mount_path"].(string)
+	return validateEKSLocalStorageCast(deviceRole, poolingMode, mountPath)
+}
+
+func validateEKSLocalStorageCast(deviceRole, poolingMode, mountPath string) error {
+	switch deviceRole {
+	case eksLocalStorageDeviceRoleEphemeral:
+		if poolingMode == "" {
+			return fmt.Errorf("eks.local_storage.cast.pooling_mode is required when device_role is %s", eksLocalStorageDeviceRoleEphemeral)
+		}
+		if mountPath != "" {
+			return fmt.Errorf("eks.local_storage.cast.mount_path is allowed only when device_role is %s", eksLocalStorageDeviceRoleLocalDisk)
+		}
+	case eksLocalStorageDeviceRoleLocalDisk:
+		if poolingMode != "" {
+			return fmt.Errorf("eks.local_storage.cast.pooling_mode is allowed only when device_role is %s", eksLocalStorageDeviceRoleEphemeral)
+		}
+	default:
+		return fmt.Errorf("eks.local_storage.cast.device_role must be one of: %s, %s", eksLocalStorageDeviceRoleEphemeral, eksLocalStorageDeviceRoleLocalDisk)
+	}
+	return nil
 }
 
 func customizeGKEMaxPodsField(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
@@ -1063,7 +1192,49 @@ func toEKSConfig(obj map[string]interface{}) *sdk.NodeconfigV1EKSConfig {
 		out.EnaQueueCountPerInterface = toPtr(int32(v))
 	}
 
+	if v, ok := obj[FieldNodeConfigurationEKSLocalStorage].([]interface{}); ok && len(v) > 0 && v[0] != nil {
+		out.LocalStorage = toEKSLocalStorage(v[0].(map[string]interface{}))
+	}
+
 	return out
+}
+
+func toEKSLocalStorage(obj map[string]interface{}) *sdk.NodeconfigV1EC2LocalStorage {
+	if obj == nil {
+		return nil
+	}
+
+	if v, ok := obj["cast"].([]interface{}); ok && len(v) > 0 && v[0] != nil {
+		cast := v[0].(map[string]interface{})
+		out := &sdk.NodeconfigV1CastEC2LocalStorageSetup{}
+		if deviceRole, ok := cast["device_role"].(string); ok && deviceRole != "" {
+			out.DeviceRole = toPtr(sdk.NodeconfigV1CastEC2LocalStorageSetupDeviceRole(deviceRole))
+		}
+		if poolingMode, ok := cast["pooling_mode"].(string); ok && poolingMode != "" {
+			out.PoolingMode = toPtr(sdk.NodeconfigV1CastEC2LocalStorageSetupPoolingMode(poolingMode))
+		}
+		if mountPath, ok := cast["mount_path"].(string); ok && mountPath != "" {
+			out.MountPath = toPtr(mountPath)
+		}
+		return &sdk.NodeconfigV1EC2LocalStorage{Cast: out}
+	}
+
+	if v, ok := obj["customer"].([]interface{}); ok && len(v) > 0 && v[0] != nil {
+		customer := v[0].(map[string]interface{})
+		out := &sdk.NodeconfigV1CustomerEC2LocalStorageSetup{}
+		if percent, ok := customer["ephemeral_storage_percent"].(int); ok {
+			out.EphemeralStoragePercent = toPtr(int32(percent))
+		}
+		if reserved, ok := customer["reserved_gib"].(int); ok {
+			out.ReservedGib = toPtr(strconv.FormatInt(int64(reserved), 10))
+		}
+		if description, ok := customer["description"].(string); ok && description != "" {
+			out.Description = toPtr(description)
+		}
+		return &sdk.NodeconfigV1EC2LocalStorage{Customer: out}
+	}
+
+	return nil
 }
 
 func toEKSImageFamily(v string) *sdk.NodeconfigV1EKSConfigImageFamily {
@@ -1163,7 +1334,49 @@ func flattenEKSConfig(config *sdk.NodeconfigV1EKSConfig) []map[string]interface{
 		m["ena_queue_count_per_interface"] = *config.EnaQueueCountPerInterface
 	}
 
+	if v := config.LocalStorage; v != nil {
+		m[FieldNodeConfigurationEKSLocalStorage] = flattenEKSLocalStorage(v)
+	}
+
 	return []map[string]interface{}{m}
+}
+
+func flattenEKSLocalStorage(config *sdk.NodeconfigV1EC2LocalStorage) []map[string]interface{} {
+	if config == nil {
+		return nil
+	}
+
+	if config.Cast != nil {
+		cast := map[string]interface{}{}
+		if config.Cast.DeviceRole != nil {
+			cast["device_role"] = string(*config.Cast.DeviceRole)
+		}
+		if config.Cast.PoolingMode != nil {
+			cast["pooling_mode"] = string(*config.Cast.PoolingMode)
+		}
+		if config.Cast.MountPath != nil {
+			cast["mount_path"] = *config.Cast.MountPath
+		}
+		return []map[string]interface{}{{"cast": []map[string]interface{}{cast}}}
+	}
+
+	if config.Customer != nil {
+		customer := map[string]interface{}{}
+		if config.Customer.EphemeralStoragePercent != nil {
+			customer["ephemeral_storage_percent"] = int(*config.Customer.EphemeralStoragePercent)
+		}
+		if config.Customer.ReservedGib != nil {
+			if reserved, err := strconv.ParseInt(*config.Customer.ReservedGib, 10, 64); err == nil {
+				customer["reserved_gib"] = int(reserved)
+			}
+		}
+		if config.Customer.Description != nil {
+			customer["description"] = *config.Customer.Description
+		}
+		return []map[string]interface{}{{"customer": []map[string]interface{}{customer}}}
+	}
+
+	return nil
 }
 
 func fromEKSImageFamily(family sdk.NodeconfigV1EKSConfigImageFamily) string {

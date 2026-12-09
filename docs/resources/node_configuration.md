@@ -175,6 +175,7 @@ Optional:
 - `imds_v1` (Boolean) When the value is true both IMDSv1 and IMDSv2 are enabled. Setting the value to false disables permanently IMDSv1 and might affect legacy workloads running on the node created with this configuration. The default is true if the flag isn't provided
 - `ips_per_prefix` (Number) Number of IPs per prefix to be used for calculating max pods. For IPv4 it should be 16. More info: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-prefix-eni.html#ec2-prefix-basics
 - `key_pair_id` (String) AWS key pair ID to be used for CAST provisioned nodes. Has priority over ssh_public_key
+- `local_storage` (Block List, Max: 1) Configuration for local (instance-store) disks on CAST provisioned EKS nodes. Exactly one of cast or customer must be configured. (see [below for nested schema](#nestedblock--eks--local_storage))
 - `max_pods_per_node_formula` (String) Formula to calculate the maximum number of pods that can be run on a node. The following list of variables will be bound to a number before evaluating and can be used in the formula: NUM_MAX_NET_INTERFACES, NUM_IP_PER_INTERFACE, NUM_IP_PER_PREFIX, NUM_CPU, NUM_RAM_GB .
 - `node_group_arn` (String) Cluster's node group ARN used for CAST provisioned node pools. Required for hibernate/resume functionality
 - `target_group` (Block List) AWS target groups configuration for CAST provisioned nodes (see [below for nested schema](#nestedblock--eks--target_group))
@@ -183,6 +184,38 @@ Optional:
 - `volume_kms_key_arn` (String) AWS KMS key ARN for encrypting EBS volume attached to the node
 - `volume_throughput` (Number) AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes
 - `volume_type` (String) AWS EBS volume type to be used for CAST provisioned nodes. One of: gp3, gp2, io1, io2
+
+<a id="nestedblock--eks--local_storage"></a>
+### Nested Schema for `eks.local_storage`
+
+Optional:
+
+- `cast` (Block List, Max: 1) Local disk setup performed by CAST AI. The customer must not modify these disks in the init script. (see [below for nested schema](#nestedblock--eks--local_storage--cast))
+- `customer` (Block List, Max: 1) Local disk setup performed by the customer. CAST AI does not modify the disks; these fields describe the capacity available to the autoscaler. (see [below for nested schema](#nestedblock--eks--local_storage--customer))
+
+<a id="nestedblock--eks--local_storage--cast"></a>
+### Nested Schema for `eks.local_storage.cast`
+
+Required:
+
+- `device_role` (String) How local disks are used. DEVICE_ROLE_EPHEMERAL pools disks for node ephemeral storage; DEVICE_ROLE_LOCAL_DISK mounts each disk individually and is supported only on Amazon Linux 2023.
+
+Optional:
+
+- `mount_path` (String) Absolute parent directory for per-disk mounts (<mount_path>/1..N). Allowed only for DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+- `pooling_mode` (String) How local disks are pooled for ephemeral storage. POOLING_MODE_RAID0 is required for DEVICE_ROLE_EPHEMERAL and must be omitted for other roles.
+
+
+<a id="nestedblock--eks--local_storage--customer"></a>
+### Nested Schema for `eks.local_storage.customer`
+
+Optional:
+
+- `description` (String) Human-readable description of the customer's local storage setup.
+- `ephemeral_storage_percent` (Number) Percentage (0-100) of instance local storage usable as node ephemeral storage. Zero means local disks do not back ephemeral storage.
+- `reserved_gib` (Number) Local storage in GiB reserved by the customer setup and unavailable as ephemeral storage. Subtracted after ephemeral_storage_percent is applied.
+
+
 
 <a id="nestedblock--eks--target_group"></a>
 ### Nested Schema for `eks.target_group`

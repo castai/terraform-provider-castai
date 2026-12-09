@@ -574,6 +574,19 @@ const (
 	NodeconfigV1AKSConfigOsDiskTypeOSDISKTYPEUNSPECIFIED NodeconfigV1AKSConfigOsDiskType = "OS_DISK_TYPE_UNSPECIFIED"
 )
 
+// Defines values for NodeconfigV1CastEC2LocalStorageSetupDeviceRole.
+const (
+	NodeconfigV1CastEC2LocalStorageSetupDeviceRoleDEVICEROLEEPHEMERAL   NodeconfigV1CastEC2LocalStorageSetupDeviceRole = "DEVICE_ROLE_EPHEMERAL"
+	NodeconfigV1CastEC2LocalStorageSetupDeviceRoleDEVICEROLELOCALDISK   NodeconfigV1CastEC2LocalStorageSetupDeviceRole = "DEVICE_ROLE_LOCAL_DISK"
+	NodeconfigV1CastEC2LocalStorageSetupDeviceRoleDEVICEROLEUNSPECIFIED NodeconfigV1CastEC2LocalStorageSetupDeviceRole = "DEVICE_ROLE_UNSPECIFIED"
+)
+
+// Defines values for NodeconfigV1CastEC2LocalStorageSetupPoolingMode.
+const (
+	NodeconfigV1CastEC2LocalStorageSetupPoolingModePOOLINGMODERAID0       NodeconfigV1CastEC2LocalStorageSetupPoolingMode = "POOLING_MODE_RAID0"
+	NodeconfigV1CastEC2LocalStorageSetupPoolingModePOOLINGMODEUNSPECIFIED NodeconfigV1CastEC2LocalStorageSetupPoolingMode = "POOLING_MODE_UNSPECIFIED"
+)
+
 // Defines values for NodeconfigV1ContainerRuntime.
 const (
 	NodeconfigV1ContainerRuntimeCONTAINERD  NodeconfigV1ContainerRuntime = "CONTAINERD"
@@ -7453,11 +7466,80 @@ type NodeconfigV1AmiSelector struct {
 	AmiId *string `json:"amiId,omitempty"`
 }
 
+// NodeconfigV1CastEC2LocalStorageSetup Local disks set up by CAST AI. The customer should not apply any tweak to them in their init script.
+// Some setups are supported only on specific operating systems: they are rejected when the configuration is saved
+// with an explicit image family that doesn't support them, and otherwise when a node is added.
+type NodeconfigV1CastEC2LocalStorageSetup struct {
+	// DeviceRole DeviceRole defines what the local disks are used for.
+	//
+	//  - DEVICE_ROLE_UNSPECIFIED: Invalid.
+	//  - DEVICE_ROLE_EPHEMERAL: Local disks are pooled and become the node's ephemeral storage: kubelet and containerd (and pod logs on
+	// Amazon Linux 2023) move onto the pool. Supported on Amazon Linux 2, Amazon Linux 2023 and Bottlerocket.
+	//  - DEVICE_ROLE_LOCAL_DISK: Each local disk is formatted and mounted individually at <mount_path>/1..N and is not used for the node's
+	// ephemeral storage, which stays on the root volume. Supported only on Amazon Linux 2023.
+	DeviceRole *NodeconfigV1CastEC2LocalStorageSetupDeviceRole `json:"deviceRole,omitempty"`
+
+	// MountPath Parent directory of the per-disk mounts (<mount_path>/1..N). Allowed only when device_role is
+	// DEVICE_ROLE_LOCAL_DISK. Defaults to /mnt/k8s-disks/.
+	MountPath *string `json:"mountPath"`
+
+	// PoolingMode PoolingMode defines how local disks are combined when used as ephemeral storage.
+	//
+	//  - POOLING_MODE_UNSPECIFIED: Invalid.
+	//  - POOLING_MODE_RAID0: Local disks are combined into a single RAID0 volume.
+	PoolingMode *NodeconfigV1CastEC2LocalStorageSetupPoolingMode `json:"poolingMode,omitempty"`
+}
+
+// NodeconfigV1CastEC2LocalStorageSetupDeviceRole DeviceRole defines what the local disks are used for.
+//
+//   - DEVICE_ROLE_UNSPECIFIED: Invalid.
+//   - DEVICE_ROLE_EPHEMERAL: Local disks are pooled and become the node's ephemeral storage: kubelet and containerd (and pod logs on
+//
+// Amazon Linux 2023) move onto the pool. Supported on Amazon Linux 2, Amazon Linux 2023 and Bottlerocket.
+//   - DEVICE_ROLE_LOCAL_DISK: Each local disk is formatted and mounted individually at <mount_path>/1..N and is not used for the node's
+//
+// ephemeral storage, which stays on the root volume. Supported only on Amazon Linux 2023.
+type NodeconfigV1CastEC2LocalStorageSetupDeviceRole string
+
+// NodeconfigV1CastEC2LocalStorageSetupPoolingMode PoolingMode defines how local disks are combined when used as ephemeral storage.
+//
+//   - POOLING_MODE_UNSPECIFIED: Invalid.
+//   - POOLING_MODE_RAID0: Local disks are combined into a single RAID0 volume.
+type NodeconfigV1CastEC2LocalStorageSetupPoolingMode string
+
 // NodeconfigV1ContainerRuntime List of supported container runtimes kubelet should use.
 type NodeconfigV1ContainerRuntime string
 
+// NodeconfigV1CustomerEC2LocalStorageSetup Local disks set up by the customer. CAST AI skips all of its local disk setup for the node.
+// The fields describe what the customer's setup provides, so the autoscaler can model node capacity.
+type NodeconfigV1CustomerEC2LocalStorageSetup struct {
+	// Description Human readable description of the customer's local storage setup.
+	Description *string `json:"description"`
+
+	// EphemeralStoragePercent Percentage (0-100) of the instance's local storage that is usable as the node's ephemeral storage.
+	// 0 means the local disks don't back ephemeral storage (for example swap or raw devices). Defaults to 0.
+	// Usable ephemeral storage = max(0, instance-store GiB x ephemeral_storage_percent / 100 - reserved_gib).
+	EphemeralStoragePercent *int32 `json:"ephemeralStoragePercent"`
+
+	// ReservedGib Local storage in GiB that the customer's setup reserves and that is not usable as ephemeral storage
+	// (for example a swap device). Subtracted after the percentage is applied.
+	ReservedGib *string `json:"reservedGib"`
+}
+
 // NodeconfigV1DeleteConfigurationResponse defines model for nodeconfig.v1.DeleteConfigurationResponse.
 type NodeconfigV1DeleteConfigurationResponse = map[string]interface{}
+
+// NodeconfigV1EC2LocalStorage EC2 local (instance-store) storage configuration. Declares who sets up the local disks: CAST AI or the customer.
+type NodeconfigV1EC2LocalStorage struct {
+	// Cast Local disks set up by CAST AI. The customer should not apply any tweak to them in their init script.
+	// Some setups are supported only on specific operating systems: they are rejected when the configuration is saved
+	// with an explicit image family that doesn't support them, and otherwise when a node is added.
+	Cast *NodeconfigV1CastEC2LocalStorageSetup `json:"cast,omitempty"`
+
+	// Customer Local disks set up by the customer. CAST AI skips all of its local disk setup for the node.
+	// The fields describe what the customer's setup provides, so the autoscaler can model node capacity.
+	Customer *NodeconfigV1CustomerEC2LocalStorageSetup `json:"customer,omitempty"`
+}
 
 // NodeconfigV1EC2VolumesConfig defines model for nodeconfig.v1.EC2VolumesConfig.
 type NodeconfigV1EC2VolumesConfig struct {
@@ -7505,8 +7587,11 @@ type NodeconfigV1EKSConfig struct {
 	IpsPerPrefix       *int32 `json:"ipsPerPrefix"`
 
 	// KeyPairId AWS key pair ID to be used for provisioned nodes. Has priority over sshPublicKey.
-	KeyPairId             *string `json:"keyPairId"`
-	MaxPodsPerNodeFormula *string `json:"maxPodsPerNodeFormula"`
+	KeyPairId *string `json:"keyPairId"`
+
+	// LocalStorage EC2 local (instance-store) storage configuration. Declares who sets up the local disks: CAST AI or the customer.
+	LocalStorage          *NodeconfigV1EC2LocalStorage `json:"localStorage,omitempty"`
+	MaxPodsPerNodeFormula *string                      `json:"maxPodsPerNodeFormula"`
 
 	// NestedVirtualisation NestedVirtualisationMode controls EC2 nested virtualisation on provisioned nodes.
 	//
