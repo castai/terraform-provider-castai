@@ -6593,6 +6593,21 @@ type ExternalclusterV1AnywhereClusterParams struct {
 	KubeSystemNamespaceId string `json:"kubeSystemNamespaceId"`
 }
 
+// ExternalclusterV1AzureNodeConfig AzureNodeConfig holds Azure-specific configuration for node provisioning.
+type ExternalclusterV1AzureNodeConfig struct {
+	CapacityReservationGroup *ExternalclusterV1AzureNodeConfigCapacityReservationGroup `json:"capacityReservationGroup,omitempty"`
+}
+
+// ExternalclusterV1AzureNodeConfigCapacityReservationGroup defines model for externalcluster.v1.AzureNodeConfig.CapacityReservationGroup.
+type ExternalclusterV1AzureNodeConfigCapacityReservationGroup struct {
+	GroupId *string `json:"groupId,omitempty"`
+
+	// PlatformFaultDomainCount Upper bound for the fault domain count of the provisioned VMSS. Must not exceed the
+	// platform fault domain count of the reservation the VMSS consumes. Only applicable to
+	// non-zonal nodes; zonal VMSS keep the default fault domain count of 1.
+	PlatformFaultDomainCount *int32 `json:"platformFaultDomainCount"`
+}
+
 // ExternalclusterV1CACertConfig CACertConfig holds CA certificates to add to the node's trust store.
 type ExternalclusterV1CACertConfig struct {
 	// CaCerts Base64-encoded CA certificates.
@@ -7281,6 +7296,9 @@ type ExternalclusterV1NodeBatchConfig struct {
 	// Aws AWSNodeConfig holds AWS-specific configuration for node provisioning.
 	Aws *ExternalclusterV1AWSNodeConfig `json:"aws,omitempty"`
 
+	// Azure AzureNodeConfig holds Azure-specific configuration for node provisioning.
+	Azure *ExternalclusterV1AzureNodeConfig `json:"azure,omitempty"`
+
 	// ConfigurationId ID reference of Node configuration (template) to be used for node creation.
 	ConfigurationId *string `json:"configurationId"`
 
@@ -7345,6 +7363,9 @@ type ExternalclusterV1NodeBatchSpec struct {
 type ExternalclusterV1NodeConfig struct {
 	// Aws AWSNodeConfig holds AWS-specific configuration for node provisioning.
 	Aws *ExternalclusterV1AWSNodeConfig `json:"aws,omitempty"`
+
+	// Azure AzureNodeConfig holds Azure-specific configuration for node provisioning.
+	Azure *ExternalclusterV1AzureNodeConfig `json:"azure,omitempty"`
 
 	// ConfigurationId ID reference of Node configuration (template) to be used for node creation. Supersedes Configuration Name.
 	ConfigurationId *string `json:"configurationId"`
@@ -9166,6 +9187,9 @@ type PoliciesV1Evictor struct {
 
 	// CleanupKarpenterNodes If enabled, Evictor will delete Karpenter NodeClaims after draining Karpenter-managed nodes,
 	// triggering Karpenter's termination controller for fast instance cleanup.
+	// Deprecated: use EvictorAPI forceDisableKarpenterMode instead (inverse meaning).
+	// Reads derive this field from it; writes apply to it. Last write wins.
+	// Deprecated:
 	CleanupKarpenterNodes *bool `json:"cleanupKarpenterNodes"`
 
 	// CycleInterval Configure the interval duration between Evictor operations. This property can be used to lower or raise the
