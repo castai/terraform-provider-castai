@@ -154,6 +154,7 @@ resource "castai_workload_scaling_policy" "services" {
 	- Cluster has workload-autoscaler component version v0.35.3 or higher. (see [below for nested schema](#nestedblock--rollout_behavior))
 - `scope` (Block List, Max: 1) Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
 	Workloads with HPA-driven replica scaling or JVM optimization enabled fall back to unscoped recommendations.
+    Applies to DaemonSet workloads only.
 	Minimum required workload-autoscaler version: v1.11.0. (see [below for nested schema](#nestedblock--scope))
 - `startup` (Block List, Max: 1) (see [below for nested schema](#nestedblock--startup))
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
