@@ -508,7 +508,7 @@ func (r *autoscalerPoliciesResource) upsert(ctx context.Context, clusterID strin
 			if !found || stored.SoftZonalTopologySpreadingEnabled == nil || *stored.SoftZonalTopologySpreadingEnabled != sent {
 				diags.AddError(
 					"Failed to update autoscaler policies",
-					"the API did not persist soft_zonal_topology_spreading_enabled (the update response and the read-back both omit or disagree on it); the cluster API may predate the field or have it disabled behind a feature flag",
+					"the API did not persist soft_zonal_topology_spreading_enabled (the update response and the read-back both omit or disagree on it); the cluster API may predate the field",
 				)
 				return nil, diags
 			}
