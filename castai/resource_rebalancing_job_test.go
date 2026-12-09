@@ -129,10 +129,7 @@ Tainted = false
 		strings.Split(data.State().String(), "\n"))
 }
 
-// A rebalancing job cannot be moved between schedules in place (the update API
-// only supports enabling/disabling the job), so changing rebalancing_schedule_id
-// must plan a replacement, while an enabled-only change stays in-place.
-func TestRebalancingJobScheduleChangeRequiresNew(t *testing.T) {
+func TestRebalancingJobScheduleChangeStaysInPlace(t *testing.T) {
 	r := require.New(t)
 
 	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
@@ -156,13 +153,11 @@ func TestRebalancingJobScheduleChangeRequiresNew(t *testing.T) {
 		})
 	}
 
-	t.Run("schedule change requires replacement", func(t *testing.T) {
+	t.Run("schedule change stays in-place", func(t *testing.T) {
 		diff, err := resourceRebalancingJob().SimpleDiff(context.Background(), priorState, config(scheduleB, true), nil)
 		r.NoError(err)
-		attr := diff.Attributes["rebalancing_schedule_id"]
-		r.NotNil(attr, "a schedule change must produce a diff")
-		r.True(attr.RequiresNew, "a schedule change must force replacement")
-		r.True(diff.RequiresNew(), "the resource diff must require replacement")
+		r.NotNil(diff.Attributes["rebalancing_schedule_id"], "a schedule change must produce a diff")
+		r.False(diff.RequiresNew(), "a schedule change must not force replacement")
 	})
 
 	t.Run("enabled-only change stays in-place", func(t *testing.T) {
@@ -170,4 +165,48 @@ func TestRebalancingJobScheduleChangeRequiresNew(t *testing.T) {
 		r.NoError(err)
 		r.False(diff.RequiresNew(), "an enabled-only change must not force replacement")
 	})
+}
+
+func TestRebalancingJobUpdateSendsScheduleId(t *testing.T) {
+	r := require.New(t)
+	mockctrl := gomock.NewController(t)
+	mockClient := mock_sdk.NewMockClientInterface(mockctrl)
+	provider := &ProviderConfig{
+		api: &sdk.ClientWithResponses{ClientInterface: mockClient},
+	}
+
+	jobID := "abc4192d-a400-48ed-9b22-5fcc9e045258"
+	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
+	scheduleID := "7d1c59e1-5e3a-4d15-9d29-1f0a3d9f1b0e"
+	newBody := func() io.ReadCloser {
+		return io.NopCloser(bytes.NewReader([]byte(`{
+		"id": "abc4192d-a400-48ed-9b22-5fcc9e045258",
+		"clusterId": "b6bfc074-a267-400f-b8f1-db0850c369b1",
+		"rebalancingScheduleId": "7d1c59e1-5e3a-4d15-9d29-1f0a3d9f1b0e",
+		"enabled": true
+	}`)))
+	}
+
+	mockClient.EXPECT().
+		ScheduledRebalancingAPIUpdateRebalancingJob(gomock.Any(), clusterID, jobID, sdk.ScheduledrebalancingV1RebalancingJob{
+			Enabled:               lo.ToPtr(true),
+			RebalancingScheduleId: scheduleID,
+		}).
+		Return(&http.Response{StatusCode: 200, Body: newBody(), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+	mockClient.EXPECT().
+		ScheduledRebalancingAPIGetRebalancingJob(gomock.Any(), clusterID, jobID).
+		Return(&http.Response{StatusCode: 200, Body: newBody(), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+
+	resource := resourceRebalancingJob()
+	state := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+		FieldClusterId:            cty.StringVal(clusterID),
+		"rebalancing_schedule_id": cty.StringVal(scheduleID),
+		"enabled":                 cty.BoolVal(true),
+		"id":                      cty.StringVal(jobID),
+	}), 0)
+	state.ID = jobID
+
+	result := resource.UpdateContext(context.Background(), resource.Data(state), provider)
+	r.False(result.HasError(), "update failed: %#v", result)
+	r.Equal(scheduleID, resource.Data(state).Get("rebalancing_schedule_id"))
 }

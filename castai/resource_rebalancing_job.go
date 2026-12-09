@@ -45,9 +45,8 @@ func resourceRebalancingJob() *schema.Resource {
 			"rebalancing_schedule_id": {
 				Type:             schema.TypeString,
 				Required:         true,
-				ForceNew:         true,
 				ValidateDiagFunc: validation.ToDiagFunc(validation.IsUUID),
-				Description:      "Rebalancing schedule of this job. Changing this forces a new resource to be created.",
+				Description:      "Rebalancing schedule of this job. Can be changed in place.",
 			},
 			"enabled": {
 				Type:        schema.TypeBool,
@@ -133,7 +132,8 @@ func resourceRebalancingJobUpdate(ctx context.Context, d *schema.ResourceData, m
 	}
 
 	req := sdk.ScheduledRebalancingAPIUpdateRebalancingJobJSONRequestBody{
-		Enabled: job.Enabled,
+		Enabled:               job.Enabled,
+		RebalancingScheduleId: job.RebalancingScheduleId,
 	}
 
 	resp, err := client.ScheduledRebalancingAPIUpdateRebalancingJobWithResponse(ctx, *job.ClusterId, *job.Id, req)
