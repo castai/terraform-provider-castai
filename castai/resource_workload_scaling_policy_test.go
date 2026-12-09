@@ -2161,10 +2161,11 @@ func Test_resourceWorkloadScalingPolicyCreate(t *testing.T) {
 	policyId := "98173807-6568-4e2b-9fe1-bcece3301649"
 
 	tests := map[string]struct {
-		state         map[string]cty.Value
-		schemaVersion int
-		setup         func(r *require.Assertions, mockClient *mock_sdk.MockClientInterface)
-		expDiag       diag.Diagnostics
+		state          map[string]cty.Value
+		schemaVersion  int
+		setup          func(r *require.Assertions, mockClient *mock_sdk.MockClientInterface)
+		expDiag        diag.Diagnostics
+		expScopePreset string
 	}{
 		"should create scaling policy": {
 			schemaVersion: 0,
@@ -2210,6 +2211,7 @@ func Test_resourceWorkloadScalingPolicyCreate(t *testing.T) {
 					}),
 				}),
 			},
+			expScopePreset: string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
 			setup: func(r *require.Assertions, mockClient *mock_sdk.MockClientInterface) {
 				applyType := sdk.WorkloadoptimizationV1ApplyType("IMMEDIATE")
 				policy := &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{
@@ -2218,6 +2220,11 @@ func Test_resourceWorkloadScalingPolicyCreate(t *testing.T) {
 					Id:             policyId,
 					Name:           name,
 					ApplyType:      applyType,
+					RecommendationPolicies: sdk.WorkloadoptimizationV1RecommendationPolicies{
+						Scope: &sdk.WorkloadoptimizationV1ScopeSettings{
+							Preset: lo.ToPtr(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+						},
+					},
 				}
 
 				mockClient.EXPECT().
@@ -2324,7 +2331,108 @@ func Test_resourceWorkloadScalingPolicyCreate(t *testing.T) {
 				r.Nil(result)
 				r.False(result.HasError())
 				r.Equal(policyId, data.Id())
+
+				if tt.expScopePreset != "" {
+					scope, ok := data.Get(FieldScope).([]any)
+					r.True(ok)
+					r.Len(scope, 1)
+					r.Equal(tt.expScopePreset, scope[0].(map[string]any)[FieldScopePreset])
+				}
 			}
+		})
+	}
+}
+
+func Test_updateScalingPolicy_scope(t *testing.T) {
+	clusterId := "4e4cd9eb-82eb-407e-a926-e5fef81cab50"
+	name := "test-sp"
+	policyId := "98173807-6568-4e2b-9fe1-bcece3301649"
+
+	config := func(withScope bool) map[string]any {
+		cfg := map[string]any{
+			"name":              name,
+			"cluster_id":        clusterId,
+			"apply_type":        "IMMEDIATE",
+			"management_option": "MANAGED",
+			"cpu":               []any{map[string]any{"function": "MAX"}},
+			"memory":            []any{map[string]any{"function": "MAX"}},
+		}
+		if withScope {
+			cfg[FieldScope] = []any{map[string]any{
+				FieldScopePreset: string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			}}
+		}
+
+		return cfg
+	}
+
+	tests := map[string]struct {
+		priorScope bool
+		nextScope  bool
+		expScope   *sdk.WorkloadoptimizationV1ScopeSettings
+	}{
+		"should send scope when the block is added": {
+			priorScope: false,
+			nextScope:  true,
+			expScope: &sdk.WorkloadoptimizationV1ScopeSettings{
+				Preset: lo.ToPtr(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			},
+		},
+		"should omit scope when the block is removed": {
+			priorScope: true,
+			nextScope:  false,
+			expScope:   nil,
+		},
+	}
+
+	for testName, tt := range tests {
+		t.Run(testName, func(t *testing.T) {
+			r := require.New(t)
+			mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+			provider := &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}}
+
+			scalingPolicyResource := resourceWorkloadScalingPolicy()
+			priorData := schema.TestResourceDataRaw(t, scalingPolicyResource.Schema, config(tt.priorScope))
+			priorData.SetId(policyId)
+
+			diff, err := scalingPolicyResource.Diff(
+				t.Context(),
+				priorData.State(),
+				sdkterraform.NewResourceConfigRaw(config(tt.nextScope)),
+				nil,
+			)
+			r.NoError(err)
+
+			data, err := schema.InternalMap(scalingPolicyResource.Schema).Data(priorData.State(), diff)
+			r.NoError(err)
+			data.SetId(policyId)
+
+			policy := &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{
+				ClusterId: clusterId,
+				Id:        policyId,
+				Name:      name,
+			}
+
+			mockClient.EXPECT().
+				WorkloadOptimizationAPIUpdateWorkloadScalingPolicy(gomock.Any(), clusterId, policyId, gomock.Any()).
+				DoAndReturn(func(_ context.Context, cID string, pID string, req sdk.WorkloadOptimizationAPIUpdateWorkloadScalingPolicyJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+					r.Equal(clusterId, cID)
+					r.Equal(policyId, pID)
+					r.Equal(tt.expScope, req.RecommendationPolicies.Scope)
+
+					return toResponse(r, policy, http.StatusOK)
+				})
+			mockClient.EXPECT().
+				WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterId, policyId).
+				DoAndReturn(func(_ context.Context, cID string, pID string, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+					r.Equal(clusterId, cID)
+					r.Equal(policyId, pID)
+
+					return toResponse(r, policy, http.StatusOK)
+				})
+
+			_, err = updateScalingPolicy(t.Context(), data, provider)
+			r.NoError(err)
 		})
 	}
 }
