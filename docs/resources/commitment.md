@@ -298,7 +298,7 @@ resource "castai_commitment" "bulk_gcp_cuds" {
 - `end_time` (String) End time of the commitment (RFC3339).
 - `gcp_capacity_reservation_details` (Attributes) GCP capacity reservation details. Required when type is ON_DEMAND_CAPACITY_RESERVATION on GCP. (see [below for nested schema](#nestedatt--gcp_capacity_reservation_details))
 - `gcp_flex_cud_details` (Attributes) GCP Flex CUD details. Required when type is FLEX_CUD. (see [below for nested schema](#nestedatt--gcp_flex_cud_details))
-- `gcp_resource_cud_details` (Attributes) GCP Resource CUD details. Required when type is RESOURCE_CUD. (see [below for nested schema](#nestedatt--gcp_resource_cud_details))
+- `gcp_resource_cud_details` (Attributes) GCP Resource CUD details. Required when type is RESOURCE_CUD. At least one of cpu or memory_mb must be positive. (see [below for nested schema](#nestedatt--gcp_resource_cud_details))
 - `organization_id` (String) CAST AI organization ID. If not provided, the organization from the provider configuration is used.
 - `prioritization` (Boolean) If enabled, resources used by lower-priority clusters are ignored.
 - `region` (String) Region where the commitment is applicable. Not required for region-agnostic commitment types such as Compute Savings Plans.

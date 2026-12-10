@@ -367,7 +367,7 @@ func (r *genericCommitmentResource) Schema(_ context.Context, _ resource.SchemaR
 			},
 			"gcp_resource_cud_details": schema.SingleNestedAttribute{
 				Optional:    true,
-				Description: "GCP Resource CUD details. Required when type is RESOURCE_CUD.",
+				Description: "GCP Resource CUD details. Required when type is RESOURCE_CUD. At least one of cpu or memory_mb must be positive.",
 				Attributes: map[string]schema.Attribute{
 					"cud_id": schema.StringAttribute{
 						Required:      true,
@@ -1553,11 +1553,14 @@ func (v float64GreaterThanValidator) ValidateFloat64(_ context.Context, req vali
 	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
 		return
 	}
-	if req.ConfigValue.ValueFloat64() <= v.min {
+	val := req.ConfigValue.ValueFloat64()
+	// NaN and infinities compare false against any bound, and +Inf cannot be
+	// encoded as a JSON number, so they are rejected explicitly.
+	if math.IsNaN(val) || math.IsInf(val, 0) || val <= v.min {
 		resp.Diagnostics.AddAttributeError(
 			req.Path,
 			"Invalid value",
-			fmt.Sprintf("must be greater than %g, got %g", v.min, req.ConfigValue.ValueFloat64()),
+			fmt.Sprintf("must be greater than %g, got %g", v.min, val),
 		)
 	}
 }

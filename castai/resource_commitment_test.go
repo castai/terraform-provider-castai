@@ -3,6 +3,7 @@ package castai
 import (
 	"context"
 	"fmt"
+	"math"
 	"net/http"
 	"os"
 	"testing"
@@ -1241,6 +1242,22 @@ func TestFloat64GreaterThanValidator(t *testing.T) {
 	t.Run("zero is rejected", func(t *testing.T) {
 		resp := &validator.Float64Response{}
 		v.ValidateFloat64(ctx, validator.Float64Request{ConfigValue: types.Float64Value(0)}, resp)
+		require.True(t, resp.Diagnostics.HasError())
+	})
+
+	// NaN cannot be constructed through the framework at all —
+	// types.Float64Value(NaN) panics inside math/big — so only the
+	// infinities are testable; +Inf is reachable from an oversized HCL
+	// number literal (e.g. 1e400) and cannot be encoded as JSON.
+	t.Run("positive infinity is rejected", func(t *testing.T) {
+		resp := &validator.Float64Response{}
+		v.ValidateFloat64(ctx, validator.Float64Request{ConfigValue: types.Float64Value(math.Inf(1))}, resp)
+		require.True(t, resp.Diagnostics.HasError())
+	})
+
+	t.Run("negative infinity is rejected", func(t *testing.T) {
+		resp := &validator.Float64Response{}
+		v.ValidateFloat64(ctx, validator.Float64Request{ConfigValue: types.Float64Value(math.Inf(-1))}, resp)
 		require.True(t, resp.Diagnostics.HasError())
 	})
 }
