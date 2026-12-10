@@ -1,0 +1,9 @@
+subscription_id = ""
+cluster_name    = ""
+cluster_region  = ""
+
+karpenter_version = "1.14.3"
+
+castai_api_token = "" # sensitive
+castai_api_url   = "https://api.cast.ai"
+castai_grpc_url  = "grpc.cast.ai:443"

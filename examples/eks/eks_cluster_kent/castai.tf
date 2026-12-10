@@ -48,12 +48,14 @@ resource "aws_iam_role" "castai_kentroller" {
 #   direct-inventory feature (AZ / instance-type / spot-price discovery and
 #   pricing).
 # - eks:DescribeCluster: cluster metadata discovery.
+#
+# Extra statements can be appended via var.kentroller_additional_policy_statements.
 resource "aws_iam_role_policy" "castai_kentroller" {
   name = "castai-kentroller"
   role = aws_iam_role.castai_kentroller.name
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Effect = "Allow"
         Action = [
@@ -71,7 +73,13 @@ resource "aws_iam_role_policy" "castai_kentroller" {
         Action   = ["eks:DescribeCluster"]
         Resource = module.eks.cluster_arn
       },
-    ]
+      ], [
+      for s in var.kentroller_additional_policy_statements : {
+        Effect   = s.effect
+        Action   = s.actions
+        Resource = s.resources
+      }
+    ])
   })
 }
 
