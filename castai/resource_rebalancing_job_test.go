@@ -3,6 +3,7 @@ package castai
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"github.com/castai/terraform-provider-castai/castai/sdk"
 	mock_sdk "github.com/castai/terraform-provider-castai/castai/sdk/mock"
 	"github.com/golang/mock/gomock"
@@ -178,13 +179,14 @@ func TestRebalancingJobUpdateSendsScheduleId(t *testing.T) {
 	jobID := "abc4192d-a400-48ed-9b22-5fcc9e045258"
 	clusterID := "b6bfc074-a267-400f-b8f1-db0850c369b1"
 	scheduleID := "7d1c59e1-5e3a-4d15-9d29-1f0a3d9f1b0e"
-	newBody := func() io.ReadCloser {
-		return io.NopCloser(bytes.NewReader([]byte(`{
+	apiScheduleID := "7d1c59e1-1111-4111-8111-1f0a3d9f1b0e"
+	newBody := func(scheduleID string) io.ReadCloser {
+		return io.NopCloser(bytes.NewReader([]byte(fmt.Sprintf(`{
 		"id": "abc4192d-a400-48ed-9b22-5fcc9e045258",
 		"clusterId": "b6bfc074-a267-400f-b8f1-db0850c369b1",
-		"rebalancingScheduleId": "7d1c59e1-5e3a-4d15-9d29-1f0a3d9f1b0e",
+		"rebalancingScheduleId": %q,
 		"enabled": true
-	}`)))
+	}`, scheduleID))))
 	}
 
 	mockClient.EXPECT().
@@ -192,10 +194,10 @@ func TestRebalancingJobUpdateSendsScheduleId(t *testing.T) {
 			Enabled:               lo.ToPtr(true),
 			RebalancingScheduleId: scheduleID,
 		}).
-		Return(&http.Response{StatusCode: 200, Body: newBody(), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+		Return(&http.Response{StatusCode: 200, Body: newBody(scheduleID), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
 	mockClient.EXPECT().
 		ScheduledRebalancingAPIGetRebalancingJob(gomock.Any(), clusterID, jobID).
-		Return(&http.Response{StatusCode: 200, Body: newBody(), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
+		Return(&http.Response{StatusCode: 200, Body: newBody(apiScheduleID), Header: map[string][]string{"Content-Type": {"json"}}}, nil)
 
 	resource := resourceRebalancingJob()
 	state := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
@@ -206,7 +208,8 @@ func TestRebalancingJobUpdateSendsScheduleId(t *testing.T) {
 	}), 0)
 	state.ID = jobID
 
-	result := resource.UpdateContext(context.Background(), resource.Data(state), provider)
+	data := resource.Data(state)
+	result := resource.UpdateContext(context.Background(), data, provider)
 	r.False(result.HasError(), "update failed: %#v", result)
-	r.Equal(scheduleID, resource.Data(state).Get("rebalancing_schedule_id"))
+	r.Equal(apiScheduleID, data.Get("rebalancing_schedule_id"))
 }
