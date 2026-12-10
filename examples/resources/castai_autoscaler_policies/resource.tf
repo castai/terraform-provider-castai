@@ -24,4 +24,15 @@ resource "castai_autoscaler_policies" "policies" {
       enabled = true
     }
   }
+
+  stuck_pod_resize_reconciliation {
+    disallow_node_creation = true
+    max_nodes_per_cycle    = 5
+
+    backoff {
+      initial_delay = "600s"
+      max_delay     = "3600s"
+      factor        = 2
+    }
+  }
 }

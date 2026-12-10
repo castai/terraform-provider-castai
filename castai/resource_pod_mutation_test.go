@@ -1123,8 +1123,8 @@ func TestFlattenObjectFilterV2(t *testing.T) {
 				Operator: &op,
 				Matchers: &[]patching_engine.ObjectFilterV2TolerationMatcher{
 					{
-						Key: &patching_engine.ObjectFilterV2Matcher{Type: lo.ToPtr(patching_engine.ObjectFilterV2MatcherTypeEXACT), Value: lo.ToPtr("dedicated")},
-						Value: &patching_engine.ObjectFilterV2Matcher{Type: lo.ToPtr(patching_engine.ObjectFilterV2MatcherTypeEXACT), Value: lo.ToPtr("spot")},
+						Key:      &patching_engine.ObjectFilterV2Matcher{Type: lo.ToPtr(patching_engine.ObjectFilterV2MatcherTypeEXACT), Value: lo.ToPtr("dedicated")},
+						Value:    &patching_engine.ObjectFilterV2Matcher{Type: lo.ToPtr(patching_engine.ObjectFilterV2MatcherTypeEXACT), Value: lo.ToPtr("spot")},
 						Operator: &patching_engine.ObjectFilterV2Matcher{Type: lo.ToPtr(patching_engine.ObjectFilterV2MatcherTypeEXACT), Value: lo.ToPtr("Equal")},
 					},
 				},
@@ -1325,8 +1325,8 @@ func TestStateToObjectFilterV2(t *testing.T) {
 			FieldPodMutationFilterWorkload: []interface{}{},
 			FieldPodMutationFilterPod: []interface{}{
 				map[string]interface{}{
-					FieldPodMutationFilterLabelsFilter:    []interface{}{},
-					FieldPodMutationFilterExcludeLabels:   []interface{}{},
+					FieldPodMutationFilterLabelsFilter:  []interface{}{},
+					FieldPodMutationFilterExcludeLabels: []interface{}{},
 					FieldPodMutationFilterTolerationsFilter: []interface{}{
 						map[string]interface{}{
 							FieldPodMutationTolerationsFilterOperator: "AND",

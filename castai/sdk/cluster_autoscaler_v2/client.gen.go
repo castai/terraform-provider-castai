@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/ioutil"
 	"net/http"
 	"net/url"
 	"strings"
@@ -2004,98 +2005,108 @@ func WithBaseURL(baseURL string) ClientOption {
 
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
-	// HibernationJobsAPICreateHibernationJobWithBodyWithResponse request with any body
-	HibernationJobsAPICreateHibernationJobWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HibernationJobsAPICreateHibernationJobResponse, error)
+	ClientInterface
+	// HibernationJobsAPICreateHibernationJob request  with any body
+	HibernationJobsAPICreateHibernationJobWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, contentType string, body io.Reader) (*HibernationJobsAPICreateHibernationJobResponse, error)
 
-	HibernationJobsAPICreateHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, body HibernationJobsAPICreateHibernationJobJSONRequestBody, reqEditors ...RequestEditorFn) (*HibernationJobsAPICreateHibernationJobResponse, error)
+	HibernationJobsAPICreateHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, body HibernationJobsAPICreateHibernationJobJSONRequestBody) (*HibernationJobsAPICreateHibernationJobResponse, error)
 
-	// HibernationJobsAPIGetHibernationJobWithResponse request
-	HibernationJobsAPIGetHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, id string, reqEditors ...RequestEditorFn) (*HibernationJobsAPIGetHibernationJobResponse, error)
+	// HibernationJobsAPIGetHibernationJob request
+	HibernationJobsAPIGetHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, id string) (*HibernationJobsAPIGetHibernationJobResponse, error)
 
-	// HibernationJobsAPIPauseClusterWithResponse request
-	HibernationJobsAPIPauseClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIPauseClusterParams, reqEditors ...RequestEditorFn) (*HibernationJobsAPIPauseClusterResponse, error)
+	// HibernationJobsAPIPauseCluster request
+	HibernationJobsAPIPauseClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIPauseClusterParams) (*HibernationJobsAPIPauseClusterResponse, error)
 
-	// HibernationJobsAPIResumeClusterWithResponse request
-	HibernationJobsAPIResumeClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIResumeClusterParams, reqEditors ...RequestEditorFn) (*HibernationJobsAPIResumeClusterResponse, error)
+	// HibernationJobsAPIResumeCluster request
+	HibernationJobsAPIResumeClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIResumeClusterParams) (*HibernationJobsAPIResumeClusterResponse, error)
 
-	// RebalancingConfigAPISearchRebalancingNodeFilterValuesWithResponse request
-	RebalancingConfigAPISearchRebalancingNodeFilterValuesWithResponse(ctx context.Context, organizationId string, clusterId string, params *RebalancingConfigAPISearchRebalancingNodeFilterValuesParams, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse, error)
+	// RebalancingConfigAPISearchRebalancingNodeFilterValues request
+	RebalancingConfigAPISearchRebalancingNodeFilterValuesWithResponse(ctx context.Context, organizationId string, clusterId string, params *RebalancingConfigAPISearchRebalancingNodeFilterValuesParams) (*RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse, error)
 
-	// RebalancingConfigAPISearchRebalancingNodeFiltersWithResponse request
-	RebalancingConfigAPISearchRebalancingNodeFiltersWithResponse(ctx context.Context, organizationId string, clusterId string, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodeFiltersResponse, error)
+	// RebalancingConfigAPISearchRebalancingNodeFilters request
+	RebalancingConfigAPISearchRebalancingNodeFiltersWithResponse(ctx context.Context, organizationId string, clusterId string) (*RebalancingConfigAPISearchRebalancingNodeFiltersResponse, error)
 
-	// RebalancingConfigAPISearchRebalancingNodesWithBodyWithResponse request with any body
-	RebalancingConfigAPISearchRebalancingNodesWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodesResponse, error)
+	// RebalancingConfigAPISearchRebalancingNodes request  with any body
+	RebalancingConfigAPISearchRebalancingNodesWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*RebalancingConfigAPISearchRebalancingNodesResponse, error)
 
-	RebalancingConfigAPISearchRebalancingNodesWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingNodesJSONRequestBody, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodesResponse, error)
+	RebalancingConfigAPISearchRebalancingNodesWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingNodesJSONRequestBody) (*RebalancingConfigAPISearchRebalancingNodesResponse, error)
 
-	// RebalancingConfigAPISearchRebalancingWorkloadsWithBodyWithResponse request with any body
-	RebalancingConfigAPISearchRebalancingWorkloadsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error)
+	// RebalancingConfigAPISearchRebalancingWorkloads request  with any body
+	RebalancingConfigAPISearchRebalancingWorkloadsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error)
 
-	RebalancingConfigAPISearchRebalancingWorkloadsWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingWorkloadsJSONRequestBody, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error)
+	RebalancingConfigAPISearchRebalancingWorkloadsWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingWorkloadsJSONRequestBody) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error)
 
-	// AutoscalingHealthIndicatorsAPIListHealthIndicatorsWithResponse request
-	AutoscalingHealthIndicatorsAPIListHealthIndicatorsWithResponse(ctx context.Context, organizationId string, clusterId string, reqEditors ...RequestEditorFn) (*AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse, error)
+	// AutoscalingHealthIndicatorsAPIListHealthIndicators request
+	AutoscalingHealthIndicatorsAPIListHealthIndicatorsWithResponse(ctx context.Context, organizationId string, clusterId string) (*AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse, error)
 
-	// AutoscalingWatchdogAPIReportWatchdogEventsWithBodyWithResponse request with any body
-	AutoscalingWatchdogAPIReportWatchdogEventsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error)
+	// AutoscalingWatchdogAPIReportWatchdogEvents request  with any body
+	AutoscalingWatchdogAPIReportWatchdogEventsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error)
 
-	AutoscalingWatchdogAPIReportWatchdogEventsWithResponse(ctx context.Context, organizationId string, clusterId string, body AutoscalingWatchdogAPIReportWatchdogEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error)
+	AutoscalingWatchdogAPIReportWatchdogEventsWithResponse(ctx context.Context, organizationId string, clusterId string, body AutoscalingWatchdogAPIReportWatchdogEventsJSONRequestBody) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error)
 
-	// ClusterAdvisorAPIListAnalysesWithResponse request
-	ClusterAdvisorAPIListAnalysesWithResponse(ctx context.Context, organizationId string, clusterId string, params *ClusterAdvisorAPIListAnalysesParams, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIListAnalysesResponse, error)
+	// ClusterAdvisorAPIListAnalyses request
+	ClusterAdvisorAPIListAnalysesWithResponse(ctx context.Context, organizationId string, clusterId string, params *ClusterAdvisorAPIListAnalysesParams) (*ClusterAdvisorAPIListAnalysesResponse, error)
 
-	// ClusterAdvisorAPICreateAnalysisWithBodyWithResponse request with any body
-	ClusterAdvisorAPICreateAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICreateAnalysisResponse, error)
+	// ClusterAdvisorAPICreateAnalysis request  with any body
+	ClusterAdvisorAPICreateAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*ClusterAdvisorAPICreateAnalysisResponse, error)
 
-	ClusterAdvisorAPICreateAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, body ClusterAdvisorAPICreateAnalysisJSONRequestBody, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICreateAnalysisResponse, error)
+	ClusterAdvisorAPICreateAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, body ClusterAdvisorAPICreateAnalysisJSONRequestBody) (*ClusterAdvisorAPICreateAnalysisResponse, error)
 
-	// ClusterAdvisorAPIListAnalysisVariantsWithResponse request
-	ClusterAdvisorAPIListAnalysisVariantsWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, params *ClusterAdvisorAPIListAnalysisVariantsParams, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIListAnalysisVariantsResponse, error)
+	// ClusterAdvisorAPIListAnalysisVariants request
+	ClusterAdvisorAPIListAnalysisVariantsWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, params *ClusterAdvisorAPIListAnalysisVariantsParams) (*ClusterAdvisorAPIListAnalysisVariantsResponse, error)
 
-	// ClusterAdvisorAPIGetAnalysisVariantWithResponse request
-	ClusterAdvisorAPIGetAnalysisVariantWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, id string, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIGetAnalysisVariantResponse, error)
+	// ClusterAdvisorAPIGetAnalysisVariant request
+	ClusterAdvisorAPIGetAnalysisVariantWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, id string) (*ClusterAdvisorAPIGetAnalysisVariantResponse, error)
 
-	// ClusterAdvisorAPIGetAnalysisWithResponse request
-	ClusterAdvisorAPIGetAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIGetAnalysisResponse, error)
+	// ClusterAdvisorAPIGetAnalysis request
+	ClusterAdvisorAPIGetAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string) (*ClusterAdvisorAPIGetAnalysisResponse, error)
 
-	// ClusterAdvisorAPICancelAnalysisWithBodyWithResponse request with any body
-	ClusterAdvisorAPICancelAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICancelAnalysisResponse, error)
+	// ClusterAdvisorAPICancelAnalysis request  with any body
+	ClusterAdvisorAPICancelAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, id string, contentType string, body io.Reader) (*ClusterAdvisorAPICancelAnalysisResponse, error)
 
-	ClusterAdvisorAPICancelAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string, body ClusterAdvisorAPICancelAnalysisJSONRequestBody, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICancelAnalysisResponse, error)
+	ClusterAdvisorAPICancelAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string, body ClusterAdvisorAPICancelAnalysisJSONRequestBody) (*ClusterAdvisorAPICancelAnalysisResponse, error)
 
-	// HibernationSchedulesAPIListHibernationSchedulesWithResponse request
-	HibernationSchedulesAPIListHibernationSchedulesWithResponse(ctx context.Context, organizationId string, params *HibernationSchedulesAPIListHibernationSchedulesParams, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIListHibernationSchedulesResponse, error)
+	// HibernationSchedulesAPIListHibernationSchedules request
+	HibernationSchedulesAPIListHibernationSchedulesWithResponse(ctx context.Context, organizationId string, params *HibernationSchedulesAPIListHibernationSchedulesParams) (*HibernationSchedulesAPIListHibernationSchedulesResponse, error)
 
-	// HibernationSchedulesAPICreateHibernationScheduleWithBodyWithResponse request with any body
-	HibernationSchedulesAPICreateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error)
+	// HibernationSchedulesAPICreateHibernationSchedule request  with any body
+	HibernationSchedulesAPICreateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error)
 
-	HibernationSchedulesAPICreateHibernationScheduleWithResponse(ctx context.Context, organizationId string, body HibernationSchedulesAPICreateHibernationScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error)
+	HibernationSchedulesAPICreateHibernationScheduleWithResponse(ctx context.Context, organizationId string, body HibernationSchedulesAPICreateHibernationScheduleJSONRequestBody) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error)
 
-	// HibernationSchedulesAPIDeleteHibernationScheduleWithResponse request
-	HibernationSchedulesAPIDeleteHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIDeleteHibernationScheduleResponse, error)
+	// HibernationSchedulesAPIDeleteHibernationSchedule request
+	HibernationSchedulesAPIDeleteHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string) (*HibernationSchedulesAPIDeleteHibernationScheduleResponse, error)
 
-	// HibernationSchedulesAPIGetHibernationScheduleWithResponse request
-	HibernationSchedulesAPIGetHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIGetHibernationScheduleResponse, error)
+	// HibernationSchedulesAPIGetHibernationSchedule request
+	HibernationSchedulesAPIGetHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string) (*HibernationSchedulesAPIGetHibernationScheduleResponse, error)
 
-	// HibernationSchedulesAPIUpdateHibernationScheduleWithBodyWithResponse request with any body
-	HibernationSchedulesAPIUpdateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error)
+	// HibernationSchedulesAPIUpdateHibernationSchedule request  with any body
+	HibernationSchedulesAPIUpdateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, id string, contentType string, body io.Reader) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error)
 
-	HibernationSchedulesAPIUpdateHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, body HibernationSchedulesAPIUpdateHibernationScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error)
+	HibernationSchedulesAPIUpdateHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, body HibernationSchedulesAPIUpdateHibernationScheduleJSONRequestBody) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error)
 
-	// NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBodyWithResponse request with any body
-	NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error)
+	// NodeTemplatesAPIUpdateCapacityReservationConstraints request  with any body
+	NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error)
 
-	NodeTemplatesAPIUpdateCapacityReservationConstraintsWithResponse(ctx context.Context, organizationId string, body NodeTemplatesAPIUpdateCapacityReservationConstraintsJSONRequestBody, reqEditors ...RequestEditorFn) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error)
+	NodeTemplatesAPIUpdateCapacityReservationConstraintsWithResponse(ctx context.Context, organizationId string, body NodeTemplatesAPIUpdateCapacityReservationConstraintsJSONRequestBody) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error)
 
-	// PoliciesV2APIGetClusterPoliciesWithResponse request
-	PoliciesV2APIGetClusterPoliciesWithResponse(ctx context.Context, clusterId string, reqEditors ...RequestEditorFn) (*PoliciesV2APIGetClusterPoliciesResponse, error)
+	// PoliciesV2APIGetClusterPolicies request
+	PoliciesV2APIGetClusterPoliciesWithResponse(ctx context.Context, clusterId string) (*PoliciesV2APIGetClusterPoliciesResponse, error)
 
-	// PoliciesV2APIUpdateClusterPoliciesWithBodyWithResponse request with any body
-	PoliciesV2APIUpdateClusterPoliciesWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PoliciesV2APIUpdateClusterPoliciesResponse, error)
+	// PoliciesV2APIUpdateClusterPolicies request  with any body
+	PoliciesV2APIUpdateClusterPoliciesWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader) (*PoliciesV2APIUpdateClusterPoliciesResponse, error)
 
-	PoliciesV2APIUpdateClusterPoliciesWithResponse(ctx context.Context, clusterId string, body PoliciesV2APIUpdateClusterPoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*PoliciesV2APIUpdateClusterPoliciesResponse, error)
+	PoliciesV2APIUpdateClusterPoliciesWithResponse(ctx context.Context, clusterId string, body PoliciesV2APIUpdateClusterPoliciesJSONRequestBody) (*PoliciesV2APIUpdateClusterPoliciesResponse, error)
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+type Response interface {
+	Status() string
+	StatusCode() int
+	GetBody() []byte
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type HibernationJobsAPICreateHibernationJobResponse struct {
 	Body         []byte
@@ -2120,6 +2131,14 @@ func (r HibernationJobsAPICreateHibernationJobResponse) StatusCode() int {
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationJobsAPICreateHibernationJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type HibernationJobsAPIGetHibernationJobResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2142,6 +2161,14 @@ func (r HibernationJobsAPIGetHibernationJobResponse) StatusCode() int {
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationJobsAPIGetHibernationJobResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type HibernationJobsAPIPauseClusterResponse struct {
 	Body         []byte
@@ -2166,6 +2193,14 @@ func (r HibernationJobsAPIPauseClusterResponse) StatusCode() int {
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationJobsAPIPauseClusterResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type HibernationJobsAPIResumeClusterResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2188,6 +2223,14 @@ func (r HibernationJobsAPIResumeClusterResponse) StatusCode() int {
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationJobsAPIResumeClusterResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse struct {
 	Body         []byte
@@ -2212,6 +2255,14 @@ func (r RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse) StatusCod
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type RebalancingConfigAPISearchRebalancingNodeFiltersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2234,6 +2285,14 @@ func (r RebalancingConfigAPISearchRebalancingNodeFiltersResponse) StatusCode() i
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r RebalancingConfigAPISearchRebalancingNodeFiltersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type RebalancingConfigAPISearchRebalancingNodesResponse struct {
 	Body         []byte
@@ -2258,6 +2317,14 @@ func (r RebalancingConfigAPISearchRebalancingNodesResponse) StatusCode() int {
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r RebalancingConfigAPISearchRebalancingNodesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type RebalancingConfigAPISearchRebalancingWorkloadsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2280,6 +2347,14 @@ func (r RebalancingConfigAPISearchRebalancingWorkloadsResponse) StatusCode() int
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r RebalancingConfigAPISearchRebalancingWorkloadsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse struct {
 	Body         []byte
@@ -2304,6 +2379,14 @@ func (r AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse) StatusCode()
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type AutoscalingWatchdogAPIReportWatchdogEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2326,6 +2409,14 @@ func (r AutoscalingWatchdogAPIReportWatchdogEventsResponse) StatusCode() int {
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r AutoscalingWatchdogAPIReportWatchdogEventsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type ClusterAdvisorAPIListAnalysesResponse struct {
 	Body         []byte
@@ -2350,6 +2441,14 @@ func (r ClusterAdvisorAPIListAnalysesResponse) StatusCode() int {
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ClusterAdvisorAPIListAnalysesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type ClusterAdvisorAPICreateAnalysisResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2372,6 +2471,14 @@ func (r ClusterAdvisorAPICreateAnalysisResponse) StatusCode() int {
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ClusterAdvisorAPICreateAnalysisResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type ClusterAdvisorAPIListAnalysisVariantsResponse struct {
 	Body         []byte
@@ -2396,6 +2503,14 @@ func (r ClusterAdvisorAPIListAnalysisVariantsResponse) StatusCode() int {
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ClusterAdvisorAPIListAnalysisVariantsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type ClusterAdvisorAPIGetAnalysisVariantResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2418,6 +2533,14 @@ func (r ClusterAdvisorAPIGetAnalysisVariantResponse) StatusCode() int {
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ClusterAdvisorAPIGetAnalysisVariantResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type ClusterAdvisorAPIGetAnalysisResponse struct {
 	Body         []byte
@@ -2442,6 +2565,14 @@ func (r ClusterAdvisorAPIGetAnalysisResponse) StatusCode() int {
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ClusterAdvisorAPIGetAnalysisResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type ClusterAdvisorAPICancelAnalysisResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2464,6 +2595,14 @@ func (r ClusterAdvisorAPICancelAnalysisResponse) StatusCode() int {
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ClusterAdvisorAPICancelAnalysisResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type HibernationSchedulesAPIListHibernationSchedulesResponse struct {
 	Body         []byte
@@ -2488,6 +2627,14 @@ func (r HibernationSchedulesAPIListHibernationSchedulesResponse) StatusCode() in
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationSchedulesAPIListHibernationSchedulesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type HibernationSchedulesAPICreateHibernationScheduleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2511,6 +2658,14 @@ func (r HibernationSchedulesAPICreateHibernationScheduleResponse) StatusCode() i
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationSchedulesAPICreateHibernationScheduleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type HibernationSchedulesAPIDeleteHibernationScheduleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2532,6 +2687,14 @@ func (r HibernationSchedulesAPIDeleteHibernationScheduleResponse) StatusCode() i
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationSchedulesAPIDeleteHibernationScheduleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type HibernationSchedulesAPIGetHibernationScheduleResponse struct {
 	Body         []byte
@@ -2556,6 +2719,14 @@ func (r HibernationSchedulesAPIGetHibernationScheduleResponse) StatusCode() int 
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationSchedulesAPIGetHibernationScheduleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type HibernationSchedulesAPIUpdateHibernationScheduleResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2578,6 +2749,14 @@ func (r HibernationSchedulesAPIUpdateHibernationScheduleResponse) StatusCode() i
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r HibernationSchedulesAPIUpdateHibernationScheduleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse struct {
 	Body         []byte
@@ -2602,6 +2781,14 @@ func (r NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse) StatusCode
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type PoliciesV2APIGetClusterPoliciesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -2624,6 +2811,14 @@ func (r PoliciesV2APIGetClusterPoliciesResponse) StatusCode() int {
 	}
 	return 0
 }
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r PoliciesV2APIGetClusterPoliciesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
 type PoliciesV2APIUpdateClusterPoliciesResponse struct {
 	Body         []byte
@@ -2648,17 +2843,25 @@ func (r PoliciesV2APIUpdateClusterPoliciesResponse) StatusCode() int {
 	return 0
 }
 
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r PoliciesV2APIUpdateClusterPoliciesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 // HibernationJobsAPICreateHibernationJobWithBodyWithResponse request with arbitrary body returning *HibernationJobsAPICreateHibernationJobResponse
-func (c *ClientWithResponses) HibernationJobsAPICreateHibernationJobWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HibernationJobsAPICreateHibernationJobResponse, error) {
-	rsp, err := c.HibernationJobsAPICreateHibernationJobWithBody(ctx, organizationId, clusterId, params, contentType, body, reqEditors...)
+func (c *ClientWithResponses) HibernationJobsAPICreateHibernationJobWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, contentType string, body io.Reader) (*HibernationJobsAPICreateHibernationJobResponse, error) {
+	rsp, err := c.HibernationJobsAPICreateHibernationJobWithBody(ctx, organizationId, clusterId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseHibernationJobsAPICreateHibernationJobResponse(rsp)
 }
 
-func (c *ClientWithResponses) HibernationJobsAPICreateHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, body HibernationJobsAPICreateHibernationJobJSONRequestBody, reqEditors ...RequestEditorFn) (*HibernationJobsAPICreateHibernationJobResponse, error) {
-	rsp, err := c.HibernationJobsAPICreateHibernationJob(ctx, organizationId, clusterId, params, body, reqEditors...)
+func (c *ClientWithResponses) HibernationJobsAPICreateHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPICreateHibernationJobParams, body HibernationJobsAPICreateHibernationJobJSONRequestBody) (*HibernationJobsAPICreateHibernationJobResponse, error) {
+	rsp, err := c.HibernationJobsAPICreateHibernationJob(ctx, organizationId, clusterId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2666,8 +2869,8 @@ func (c *ClientWithResponses) HibernationJobsAPICreateHibernationJobWithResponse
 }
 
 // HibernationJobsAPIGetHibernationJobWithResponse request returning *HibernationJobsAPIGetHibernationJobResponse
-func (c *ClientWithResponses) HibernationJobsAPIGetHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, id string, reqEditors ...RequestEditorFn) (*HibernationJobsAPIGetHibernationJobResponse, error) {
-	rsp, err := c.HibernationJobsAPIGetHibernationJob(ctx, organizationId, clusterId, id, reqEditors...)
+func (c *ClientWithResponses) HibernationJobsAPIGetHibernationJobWithResponse(ctx context.Context, organizationId string, clusterId string, id string) (*HibernationJobsAPIGetHibernationJobResponse, error) {
+	rsp, err := c.HibernationJobsAPIGetHibernationJob(ctx, organizationId, clusterId, id)
 	if err != nil {
 		return nil, err
 	}
@@ -2675,8 +2878,8 @@ func (c *ClientWithResponses) HibernationJobsAPIGetHibernationJobWithResponse(ct
 }
 
 // HibernationJobsAPIPauseClusterWithResponse request returning *HibernationJobsAPIPauseClusterResponse
-func (c *ClientWithResponses) HibernationJobsAPIPauseClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIPauseClusterParams, reqEditors ...RequestEditorFn) (*HibernationJobsAPIPauseClusterResponse, error) {
-	rsp, err := c.HibernationJobsAPIPauseCluster(ctx, organizationId, clusterId, params, reqEditors...)
+func (c *ClientWithResponses) HibernationJobsAPIPauseClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIPauseClusterParams) (*HibernationJobsAPIPauseClusterResponse, error) {
+	rsp, err := c.HibernationJobsAPIPauseCluster(ctx, organizationId, clusterId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2684,8 +2887,8 @@ func (c *ClientWithResponses) HibernationJobsAPIPauseClusterWithResponse(ctx con
 }
 
 // HibernationJobsAPIResumeClusterWithResponse request returning *HibernationJobsAPIResumeClusterResponse
-func (c *ClientWithResponses) HibernationJobsAPIResumeClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIResumeClusterParams, reqEditors ...RequestEditorFn) (*HibernationJobsAPIResumeClusterResponse, error) {
-	rsp, err := c.HibernationJobsAPIResumeCluster(ctx, organizationId, clusterId, params, reqEditors...)
+func (c *ClientWithResponses) HibernationJobsAPIResumeClusterWithResponse(ctx context.Context, organizationId string, clusterId string, params *HibernationJobsAPIResumeClusterParams) (*HibernationJobsAPIResumeClusterResponse, error) {
+	rsp, err := c.HibernationJobsAPIResumeCluster(ctx, organizationId, clusterId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2693,8 +2896,8 @@ func (c *ClientWithResponses) HibernationJobsAPIResumeClusterWithResponse(ctx co
 }
 
 // RebalancingConfigAPISearchRebalancingNodeFilterValuesWithResponse request returning *RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse
-func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodeFilterValuesWithResponse(ctx context.Context, organizationId string, clusterId string, params *RebalancingConfigAPISearchRebalancingNodeFilterValuesParams, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse, error) {
-	rsp, err := c.RebalancingConfigAPISearchRebalancingNodeFilterValues(ctx, organizationId, clusterId, params, reqEditors...)
+func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodeFilterValuesWithResponse(ctx context.Context, organizationId string, clusterId string, params *RebalancingConfigAPISearchRebalancingNodeFilterValuesParams) (*RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse, error) {
+	rsp, err := c.RebalancingConfigAPISearchRebalancingNodeFilterValues(ctx, organizationId, clusterId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2702,8 +2905,8 @@ func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodeFilterVal
 }
 
 // RebalancingConfigAPISearchRebalancingNodeFiltersWithResponse request returning *RebalancingConfigAPISearchRebalancingNodeFiltersResponse
-func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodeFiltersWithResponse(ctx context.Context, organizationId string, clusterId string, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodeFiltersResponse, error) {
-	rsp, err := c.RebalancingConfigAPISearchRebalancingNodeFilters(ctx, organizationId, clusterId, reqEditors...)
+func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodeFiltersWithResponse(ctx context.Context, organizationId string, clusterId string) (*RebalancingConfigAPISearchRebalancingNodeFiltersResponse, error) {
+	rsp, err := c.RebalancingConfigAPISearchRebalancingNodeFilters(ctx, organizationId, clusterId)
 	if err != nil {
 		return nil, err
 	}
@@ -2711,16 +2914,16 @@ func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodeFiltersWi
 }
 
 // RebalancingConfigAPISearchRebalancingNodesWithBodyWithResponse request with arbitrary body returning *RebalancingConfigAPISearchRebalancingNodesResponse
-func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodesWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodesResponse, error) {
-	rsp, err := c.RebalancingConfigAPISearchRebalancingNodesWithBody(ctx, organizationId, clusterId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodesWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*RebalancingConfigAPISearchRebalancingNodesResponse, error) {
+	rsp, err := c.RebalancingConfigAPISearchRebalancingNodesWithBody(ctx, organizationId, clusterId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseRebalancingConfigAPISearchRebalancingNodesResponse(rsp)
 }
 
-func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodesWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingNodesJSONRequestBody, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingNodesResponse, error) {
-	rsp, err := c.RebalancingConfigAPISearchRebalancingNodes(ctx, organizationId, clusterId, body, reqEditors...)
+func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodesWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingNodesJSONRequestBody) (*RebalancingConfigAPISearchRebalancingNodesResponse, error) {
+	rsp, err := c.RebalancingConfigAPISearchRebalancingNodes(ctx, organizationId, clusterId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2728,16 +2931,16 @@ func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingNodesWithResp
 }
 
 // RebalancingConfigAPISearchRebalancingWorkloadsWithBodyWithResponse request with arbitrary body returning *RebalancingConfigAPISearchRebalancingWorkloadsResponse
-func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingWorkloadsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error) {
-	rsp, err := c.RebalancingConfigAPISearchRebalancingWorkloadsWithBody(ctx, organizationId, clusterId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingWorkloadsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error) {
+	rsp, err := c.RebalancingConfigAPISearchRebalancingWorkloadsWithBody(ctx, organizationId, clusterId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseRebalancingConfigAPISearchRebalancingWorkloadsResponse(rsp)
 }
 
-func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingWorkloadsWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingWorkloadsJSONRequestBody, reqEditors ...RequestEditorFn) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error) {
-	rsp, err := c.RebalancingConfigAPISearchRebalancingWorkloads(ctx, organizationId, clusterId, body, reqEditors...)
+func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingWorkloadsWithResponse(ctx context.Context, organizationId string, clusterId string, body RebalancingConfigAPISearchRebalancingWorkloadsJSONRequestBody) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error) {
+	rsp, err := c.RebalancingConfigAPISearchRebalancingWorkloads(ctx, organizationId, clusterId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2745,8 +2948,8 @@ func (c *ClientWithResponses) RebalancingConfigAPISearchRebalancingWorkloadsWith
 }
 
 // AutoscalingHealthIndicatorsAPIListHealthIndicatorsWithResponse request returning *AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse
-func (c *ClientWithResponses) AutoscalingHealthIndicatorsAPIListHealthIndicatorsWithResponse(ctx context.Context, organizationId string, clusterId string, reqEditors ...RequestEditorFn) (*AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse, error) {
-	rsp, err := c.AutoscalingHealthIndicatorsAPIListHealthIndicators(ctx, organizationId, clusterId, reqEditors...)
+func (c *ClientWithResponses) AutoscalingHealthIndicatorsAPIListHealthIndicatorsWithResponse(ctx context.Context, organizationId string, clusterId string) (*AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse, error) {
+	rsp, err := c.AutoscalingHealthIndicatorsAPIListHealthIndicators(ctx, organizationId, clusterId)
 	if err != nil {
 		return nil, err
 	}
@@ -2754,16 +2957,16 @@ func (c *ClientWithResponses) AutoscalingHealthIndicatorsAPIListHealthIndicators
 }
 
 // AutoscalingWatchdogAPIReportWatchdogEventsWithBodyWithResponse request with arbitrary body returning *AutoscalingWatchdogAPIReportWatchdogEventsResponse
-func (c *ClientWithResponses) AutoscalingWatchdogAPIReportWatchdogEventsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error) {
-	rsp, err := c.AutoscalingWatchdogAPIReportWatchdogEventsWithBody(ctx, organizationId, clusterId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) AutoscalingWatchdogAPIReportWatchdogEventsWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error) {
+	rsp, err := c.AutoscalingWatchdogAPIReportWatchdogEventsWithBody(ctx, organizationId, clusterId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseAutoscalingWatchdogAPIReportWatchdogEventsResponse(rsp)
 }
 
-func (c *ClientWithResponses) AutoscalingWatchdogAPIReportWatchdogEventsWithResponse(ctx context.Context, organizationId string, clusterId string, body AutoscalingWatchdogAPIReportWatchdogEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error) {
-	rsp, err := c.AutoscalingWatchdogAPIReportWatchdogEvents(ctx, organizationId, clusterId, body, reqEditors...)
+func (c *ClientWithResponses) AutoscalingWatchdogAPIReportWatchdogEventsWithResponse(ctx context.Context, organizationId string, clusterId string, body AutoscalingWatchdogAPIReportWatchdogEventsJSONRequestBody) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error) {
+	rsp, err := c.AutoscalingWatchdogAPIReportWatchdogEvents(ctx, organizationId, clusterId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2771,8 +2974,8 @@ func (c *ClientWithResponses) AutoscalingWatchdogAPIReportWatchdogEventsWithResp
 }
 
 // ClusterAdvisorAPIListAnalysesWithResponse request returning *ClusterAdvisorAPIListAnalysesResponse
-func (c *ClientWithResponses) ClusterAdvisorAPIListAnalysesWithResponse(ctx context.Context, organizationId string, clusterId string, params *ClusterAdvisorAPIListAnalysesParams, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIListAnalysesResponse, error) {
-	rsp, err := c.ClusterAdvisorAPIListAnalyses(ctx, organizationId, clusterId, params, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPIListAnalysesWithResponse(ctx context.Context, organizationId string, clusterId string, params *ClusterAdvisorAPIListAnalysesParams) (*ClusterAdvisorAPIListAnalysesResponse, error) {
+	rsp, err := c.ClusterAdvisorAPIListAnalyses(ctx, organizationId, clusterId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2780,16 +2983,16 @@ func (c *ClientWithResponses) ClusterAdvisorAPIListAnalysesWithResponse(ctx cont
 }
 
 // ClusterAdvisorAPICreateAnalysisWithBodyWithResponse request with arbitrary body returning *ClusterAdvisorAPICreateAnalysisResponse
-func (c *ClientWithResponses) ClusterAdvisorAPICreateAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICreateAnalysisResponse, error) {
-	rsp, err := c.ClusterAdvisorAPICreateAnalysisWithBody(ctx, organizationId, clusterId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPICreateAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, contentType string, body io.Reader) (*ClusterAdvisorAPICreateAnalysisResponse, error) {
+	rsp, err := c.ClusterAdvisorAPICreateAnalysisWithBody(ctx, organizationId, clusterId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseClusterAdvisorAPICreateAnalysisResponse(rsp)
 }
 
-func (c *ClientWithResponses) ClusterAdvisorAPICreateAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, body ClusterAdvisorAPICreateAnalysisJSONRequestBody, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICreateAnalysisResponse, error) {
-	rsp, err := c.ClusterAdvisorAPICreateAnalysis(ctx, organizationId, clusterId, body, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPICreateAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, body ClusterAdvisorAPICreateAnalysisJSONRequestBody) (*ClusterAdvisorAPICreateAnalysisResponse, error) {
+	rsp, err := c.ClusterAdvisorAPICreateAnalysis(ctx, organizationId, clusterId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2797,8 +3000,8 @@ func (c *ClientWithResponses) ClusterAdvisorAPICreateAnalysisWithResponse(ctx co
 }
 
 // ClusterAdvisorAPIListAnalysisVariantsWithResponse request returning *ClusterAdvisorAPIListAnalysisVariantsResponse
-func (c *ClientWithResponses) ClusterAdvisorAPIListAnalysisVariantsWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, params *ClusterAdvisorAPIListAnalysisVariantsParams, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIListAnalysisVariantsResponse, error) {
-	rsp, err := c.ClusterAdvisorAPIListAnalysisVariants(ctx, organizationId, clusterId, clusterAdvisorAnalysisId, params, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPIListAnalysisVariantsWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, params *ClusterAdvisorAPIListAnalysisVariantsParams) (*ClusterAdvisorAPIListAnalysisVariantsResponse, error) {
+	rsp, err := c.ClusterAdvisorAPIListAnalysisVariants(ctx, organizationId, clusterId, clusterAdvisorAnalysisId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2806,8 +3009,8 @@ func (c *ClientWithResponses) ClusterAdvisorAPIListAnalysisVariantsWithResponse(
 }
 
 // ClusterAdvisorAPIGetAnalysisVariantWithResponse request returning *ClusterAdvisorAPIGetAnalysisVariantResponse
-func (c *ClientWithResponses) ClusterAdvisorAPIGetAnalysisVariantWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, id string, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIGetAnalysisVariantResponse, error) {
-	rsp, err := c.ClusterAdvisorAPIGetAnalysisVariant(ctx, organizationId, clusterId, clusterAdvisorAnalysisId, id, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPIGetAnalysisVariantWithResponse(ctx context.Context, organizationId string, clusterId string, clusterAdvisorAnalysisId string, id string) (*ClusterAdvisorAPIGetAnalysisVariantResponse, error) {
+	rsp, err := c.ClusterAdvisorAPIGetAnalysisVariant(ctx, organizationId, clusterId, clusterAdvisorAnalysisId, id)
 	if err != nil {
 		return nil, err
 	}
@@ -2815,8 +3018,8 @@ func (c *ClientWithResponses) ClusterAdvisorAPIGetAnalysisVariantWithResponse(ct
 }
 
 // ClusterAdvisorAPIGetAnalysisWithResponse request returning *ClusterAdvisorAPIGetAnalysisResponse
-func (c *ClientWithResponses) ClusterAdvisorAPIGetAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPIGetAnalysisResponse, error) {
-	rsp, err := c.ClusterAdvisorAPIGetAnalysis(ctx, organizationId, clusterId, id, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPIGetAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string) (*ClusterAdvisorAPIGetAnalysisResponse, error) {
+	rsp, err := c.ClusterAdvisorAPIGetAnalysis(ctx, organizationId, clusterId, id)
 	if err != nil {
 		return nil, err
 	}
@@ -2824,16 +3027,16 @@ func (c *ClientWithResponses) ClusterAdvisorAPIGetAnalysisWithResponse(ctx conte
 }
 
 // ClusterAdvisorAPICancelAnalysisWithBodyWithResponse request with arbitrary body returning *ClusterAdvisorAPICancelAnalysisResponse
-func (c *ClientWithResponses) ClusterAdvisorAPICancelAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICancelAnalysisResponse, error) {
-	rsp, err := c.ClusterAdvisorAPICancelAnalysisWithBody(ctx, organizationId, clusterId, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPICancelAnalysisWithBodyWithResponse(ctx context.Context, organizationId string, clusterId string, id string, contentType string, body io.Reader) (*ClusterAdvisorAPICancelAnalysisResponse, error) {
+	rsp, err := c.ClusterAdvisorAPICancelAnalysisWithBody(ctx, organizationId, clusterId, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseClusterAdvisorAPICancelAnalysisResponse(rsp)
 }
 
-func (c *ClientWithResponses) ClusterAdvisorAPICancelAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string, body ClusterAdvisorAPICancelAnalysisJSONRequestBody, reqEditors ...RequestEditorFn) (*ClusterAdvisorAPICancelAnalysisResponse, error) {
-	rsp, err := c.ClusterAdvisorAPICancelAnalysis(ctx, organizationId, clusterId, id, body, reqEditors...)
+func (c *ClientWithResponses) ClusterAdvisorAPICancelAnalysisWithResponse(ctx context.Context, organizationId string, clusterId string, id string, body ClusterAdvisorAPICancelAnalysisJSONRequestBody) (*ClusterAdvisorAPICancelAnalysisResponse, error) {
+	rsp, err := c.ClusterAdvisorAPICancelAnalysis(ctx, organizationId, clusterId, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2841,8 +3044,8 @@ func (c *ClientWithResponses) ClusterAdvisorAPICancelAnalysisWithResponse(ctx co
 }
 
 // HibernationSchedulesAPIListHibernationSchedulesWithResponse request returning *HibernationSchedulesAPIListHibernationSchedulesResponse
-func (c *ClientWithResponses) HibernationSchedulesAPIListHibernationSchedulesWithResponse(ctx context.Context, organizationId string, params *HibernationSchedulesAPIListHibernationSchedulesParams, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIListHibernationSchedulesResponse, error) {
-	rsp, err := c.HibernationSchedulesAPIListHibernationSchedules(ctx, organizationId, params, reqEditors...)
+func (c *ClientWithResponses) HibernationSchedulesAPIListHibernationSchedulesWithResponse(ctx context.Context, organizationId string, params *HibernationSchedulesAPIListHibernationSchedulesParams) (*HibernationSchedulesAPIListHibernationSchedulesResponse, error) {
+	rsp, err := c.HibernationSchedulesAPIListHibernationSchedules(ctx, organizationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2850,16 +3053,16 @@ func (c *ClientWithResponses) HibernationSchedulesAPIListHibernationSchedulesWit
 }
 
 // HibernationSchedulesAPICreateHibernationScheduleWithBodyWithResponse request with arbitrary body returning *HibernationSchedulesAPICreateHibernationScheduleResponse
-func (c *ClientWithResponses) HibernationSchedulesAPICreateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error) {
-	rsp, err := c.HibernationSchedulesAPICreateHibernationScheduleWithBody(ctx, organizationId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) HibernationSchedulesAPICreateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error) {
+	rsp, err := c.HibernationSchedulesAPICreateHibernationScheduleWithBody(ctx, organizationId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseHibernationSchedulesAPICreateHibernationScheduleResponse(rsp)
 }
 
-func (c *ClientWithResponses) HibernationSchedulesAPICreateHibernationScheduleWithResponse(ctx context.Context, organizationId string, body HibernationSchedulesAPICreateHibernationScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error) {
-	rsp, err := c.HibernationSchedulesAPICreateHibernationSchedule(ctx, organizationId, body, reqEditors...)
+func (c *ClientWithResponses) HibernationSchedulesAPICreateHibernationScheduleWithResponse(ctx context.Context, organizationId string, body HibernationSchedulesAPICreateHibernationScheduleJSONRequestBody) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error) {
+	rsp, err := c.HibernationSchedulesAPICreateHibernationSchedule(ctx, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2867,8 +3070,8 @@ func (c *ClientWithResponses) HibernationSchedulesAPICreateHibernationScheduleWi
 }
 
 // HibernationSchedulesAPIDeleteHibernationScheduleWithResponse request returning *HibernationSchedulesAPIDeleteHibernationScheduleResponse
-func (c *ClientWithResponses) HibernationSchedulesAPIDeleteHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIDeleteHibernationScheduleResponse, error) {
-	rsp, err := c.HibernationSchedulesAPIDeleteHibernationSchedule(ctx, organizationId, id, reqEditors...)
+func (c *ClientWithResponses) HibernationSchedulesAPIDeleteHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string) (*HibernationSchedulesAPIDeleteHibernationScheduleResponse, error) {
+	rsp, err := c.HibernationSchedulesAPIDeleteHibernationSchedule(ctx, organizationId, id)
 	if err != nil {
 		return nil, err
 	}
@@ -2876,8 +3079,8 @@ func (c *ClientWithResponses) HibernationSchedulesAPIDeleteHibernationScheduleWi
 }
 
 // HibernationSchedulesAPIGetHibernationScheduleWithResponse request returning *HibernationSchedulesAPIGetHibernationScheduleResponse
-func (c *ClientWithResponses) HibernationSchedulesAPIGetHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIGetHibernationScheduleResponse, error) {
-	rsp, err := c.HibernationSchedulesAPIGetHibernationSchedule(ctx, organizationId, id, reqEditors...)
+func (c *ClientWithResponses) HibernationSchedulesAPIGetHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string) (*HibernationSchedulesAPIGetHibernationScheduleResponse, error) {
+	rsp, err := c.HibernationSchedulesAPIGetHibernationSchedule(ctx, organizationId, id)
 	if err != nil {
 		return nil, err
 	}
@@ -2885,16 +3088,16 @@ func (c *ClientWithResponses) HibernationSchedulesAPIGetHibernationScheduleWithR
 }
 
 // HibernationSchedulesAPIUpdateHibernationScheduleWithBodyWithResponse request with arbitrary body returning *HibernationSchedulesAPIUpdateHibernationScheduleResponse
-func (c *ClientWithResponses) HibernationSchedulesAPIUpdateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error) {
-	rsp, err := c.HibernationSchedulesAPIUpdateHibernationScheduleWithBody(ctx, organizationId, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) HibernationSchedulesAPIUpdateHibernationScheduleWithBodyWithResponse(ctx context.Context, organizationId string, id string, contentType string, body io.Reader) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error) {
+	rsp, err := c.HibernationSchedulesAPIUpdateHibernationScheduleWithBody(ctx, organizationId, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseHibernationSchedulesAPIUpdateHibernationScheduleResponse(rsp)
 }
 
-func (c *ClientWithResponses) HibernationSchedulesAPIUpdateHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, body HibernationSchedulesAPIUpdateHibernationScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error) {
-	rsp, err := c.HibernationSchedulesAPIUpdateHibernationSchedule(ctx, organizationId, id, body, reqEditors...)
+func (c *ClientWithResponses) HibernationSchedulesAPIUpdateHibernationScheduleWithResponse(ctx context.Context, organizationId string, id string, body HibernationSchedulesAPIUpdateHibernationScheduleJSONRequestBody) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error) {
+	rsp, err := c.HibernationSchedulesAPIUpdateHibernationSchedule(ctx, organizationId, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2902,16 +3105,16 @@ func (c *ClientWithResponses) HibernationSchedulesAPIUpdateHibernationScheduleWi
 }
 
 // NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBodyWithResponse request with arbitrary body returning *NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse
-func (c *ClientWithResponses) NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error) {
-	rsp, err := c.NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBody(ctx, organizationId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error) {
+	rsp, err := c.NodeTemplatesAPIUpdateCapacityReservationConstraintsWithBody(ctx, organizationId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParseNodeTemplatesAPIUpdateCapacityReservationConstraintsResponse(rsp)
 }
 
-func (c *ClientWithResponses) NodeTemplatesAPIUpdateCapacityReservationConstraintsWithResponse(ctx context.Context, organizationId string, body NodeTemplatesAPIUpdateCapacityReservationConstraintsJSONRequestBody, reqEditors ...RequestEditorFn) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error) {
-	rsp, err := c.NodeTemplatesAPIUpdateCapacityReservationConstraints(ctx, organizationId, body, reqEditors...)
+func (c *ClientWithResponses) NodeTemplatesAPIUpdateCapacityReservationConstraintsWithResponse(ctx context.Context, organizationId string, body NodeTemplatesAPIUpdateCapacityReservationConstraintsJSONRequestBody) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error) {
+	rsp, err := c.NodeTemplatesAPIUpdateCapacityReservationConstraints(ctx, organizationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2919,8 +3122,8 @@ func (c *ClientWithResponses) NodeTemplatesAPIUpdateCapacityReservationConstrain
 }
 
 // PoliciesV2APIGetClusterPoliciesWithResponse request returning *PoliciesV2APIGetClusterPoliciesResponse
-func (c *ClientWithResponses) PoliciesV2APIGetClusterPoliciesWithResponse(ctx context.Context, clusterId string, reqEditors ...RequestEditorFn) (*PoliciesV2APIGetClusterPoliciesResponse, error) {
-	rsp, err := c.PoliciesV2APIGetClusterPolicies(ctx, clusterId, reqEditors...)
+func (c *ClientWithResponses) PoliciesV2APIGetClusterPoliciesWithResponse(ctx context.Context, clusterId string) (*PoliciesV2APIGetClusterPoliciesResponse, error) {
+	rsp, err := c.PoliciesV2APIGetClusterPolicies(ctx, clusterId)
 	if err != nil {
 		return nil, err
 	}
@@ -2928,16 +3131,16 @@ func (c *ClientWithResponses) PoliciesV2APIGetClusterPoliciesWithResponse(ctx co
 }
 
 // PoliciesV2APIUpdateClusterPoliciesWithBodyWithResponse request with arbitrary body returning *PoliciesV2APIUpdateClusterPoliciesResponse
-func (c *ClientWithResponses) PoliciesV2APIUpdateClusterPoliciesWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PoliciesV2APIUpdateClusterPoliciesResponse, error) {
-	rsp, err := c.PoliciesV2APIUpdateClusterPoliciesWithBody(ctx, clusterId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) PoliciesV2APIUpdateClusterPoliciesWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader) (*PoliciesV2APIUpdateClusterPoliciesResponse, error) {
+	rsp, err := c.PoliciesV2APIUpdateClusterPoliciesWithBody(ctx, clusterId, contentType, body)
 	if err != nil {
 		return nil, err
 	}
 	return ParsePoliciesV2APIUpdateClusterPoliciesResponse(rsp)
 }
 
-func (c *ClientWithResponses) PoliciesV2APIUpdateClusterPoliciesWithResponse(ctx context.Context, clusterId string, body PoliciesV2APIUpdateClusterPoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*PoliciesV2APIUpdateClusterPoliciesResponse, error) {
-	rsp, err := c.PoliciesV2APIUpdateClusterPolicies(ctx, clusterId, body, reqEditors...)
+func (c *ClientWithResponses) PoliciesV2APIUpdateClusterPoliciesWithResponse(ctx context.Context, clusterId string, body PoliciesV2APIUpdateClusterPoliciesJSONRequestBody) (*PoliciesV2APIUpdateClusterPoliciesResponse, error) {
+	rsp, err := c.PoliciesV2APIUpdateClusterPolicies(ctx, clusterId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2946,8 +3149,8 @@ func (c *ClientWithResponses) PoliciesV2APIUpdateClusterPoliciesWithResponse(ctx
 
 // ParseHibernationJobsAPICreateHibernationJobResponse parses an HTTP response from a HibernationJobsAPICreateHibernationJobWithResponse call
 func ParseHibernationJobsAPICreateHibernationJobResponse(rsp *http.Response) (*HibernationJobsAPICreateHibernationJobResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -2979,8 +3182,8 @@ func ParseHibernationJobsAPICreateHibernationJobResponse(rsp *http.Response) (*H
 
 // ParseHibernationJobsAPIGetHibernationJobResponse parses an HTTP response from a HibernationJobsAPIGetHibernationJobWithResponse call
 func ParseHibernationJobsAPIGetHibernationJobResponse(rsp *http.Response) (*HibernationJobsAPIGetHibernationJobResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3012,8 +3215,8 @@ func ParseHibernationJobsAPIGetHibernationJobResponse(rsp *http.Response) (*Hibe
 
 // ParseHibernationJobsAPIPauseClusterResponse parses an HTTP response from a HibernationJobsAPIPauseClusterWithResponse call
 func ParseHibernationJobsAPIPauseClusterResponse(rsp *http.Response) (*HibernationJobsAPIPauseClusterResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3045,8 +3248,8 @@ func ParseHibernationJobsAPIPauseClusterResponse(rsp *http.Response) (*Hibernati
 
 // ParseHibernationJobsAPIResumeClusterResponse parses an HTTP response from a HibernationJobsAPIResumeClusterWithResponse call
 func ParseHibernationJobsAPIResumeClusterResponse(rsp *http.Response) (*HibernationJobsAPIResumeClusterResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3078,8 +3281,8 @@ func ParseHibernationJobsAPIResumeClusterResponse(rsp *http.Response) (*Hibernat
 
 // ParseRebalancingConfigAPISearchRebalancingNodeFilterValuesResponse parses an HTTP response from a RebalancingConfigAPISearchRebalancingNodeFilterValuesWithResponse call
 func ParseRebalancingConfigAPISearchRebalancingNodeFilterValuesResponse(rsp *http.Response) (*RebalancingConfigAPISearchRebalancingNodeFilterValuesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3111,8 +3314,8 @@ func ParseRebalancingConfigAPISearchRebalancingNodeFilterValuesResponse(rsp *htt
 
 // ParseRebalancingConfigAPISearchRebalancingNodeFiltersResponse parses an HTTP response from a RebalancingConfigAPISearchRebalancingNodeFiltersWithResponse call
 func ParseRebalancingConfigAPISearchRebalancingNodeFiltersResponse(rsp *http.Response) (*RebalancingConfigAPISearchRebalancingNodeFiltersResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3144,8 +3347,8 @@ func ParseRebalancingConfigAPISearchRebalancingNodeFiltersResponse(rsp *http.Res
 
 // ParseRebalancingConfigAPISearchRebalancingNodesResponse parses an HTTP response from a RebalancingConfigAPISearchRebalancingNodesWithResponse call
 func ParseRebalancingConfigAPISearchRebalancingNodesResponse(rsp *http.Response) (*RebalancingConfigAPISearchRebalancingNodesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3177,8 +3380,8 @@ func ParseRebalancingConfigAPISearchRebalancingNodesResponse(rsp *http.Response)
 
 // ParseRebalancingConfigAPISearchRebalancingWorkloadsResponse parses an HTTP response from a RebalancingConfigAPISearchRebalancingWorkloadsWithResponse call
 func ParseRebalancingConfigAPISearchRebalancingWorkloadsResponse(rsp *http.Response) (*RebalancingConfigAPISearchRebalancingWorkloadsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3210,8 +3413,8 @@ func ParseRebalancingConfigAPISearchRebalancingWorkloadsResponse(rsp *http.Respo
 
 // ParseAutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse parses an HTTP response from a AutoscalingHealthIndicatorsAPIListHealthIndicatorsWithResponse call
 func ParseAutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse(rsp *http.Response) (*AutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3243,8 +3446,8 @@ func ParseAutoscalingHealthIndicatorsAPIListHealthIndicatorsResponse(rsp *http.R
 
 // ParseAutoscalingWatchdogAPIReportWatchdogEventsResponse parses an HTTP response from a AutoscalingWatchdogAPIReportWatchdogEventsWithResponse call
 func ParseAutoscalingWatchdogAPIReportWatchdogEventsResponse(rsp *http.Response) (*AutoscalingWatchdogAPIReportWatchdogEventsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3276,8 +3479,8 @@ func ParseAutoscalingWatchdogAPIReportWatchdogEventsResponse(rsp *http.Response)
 
 // ParseClusterAdvisorAPIListAnalysesResponse parses an HTTP response from a ClusterAdvisorAPIListAnalysesWithResponse call
 func ParseClusterAdvisorAPIListAnalysesResponse(rsp *http.Response) (*ClusterAdvisorAPIListAnalysesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3309,8 +3512,8 @@ func ParseClusterAdvisorAPIListAnalysesResponse(rsp *http.Response) (*ClusterAdv
 
 // ParseClusterAdvisorAPICreateAnalysisResponse parses an HTTP response from a ClusterAdvisorAPICreateAnalysisWithResponse call
 func ParseClusterAdvisorAPICreateAnalysisResponse(rsp *http.Response) (*ClusterAdvisorAPICreateAnalysisResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3342,8 +3545,8 @@ func ParseClusterAdvisorAPICreateAnalysisResponse(rsp *http.Response) (*ClusterA
 
 // ParseClusterAdvisorAPIListAnalysisVariantsResponse parses an HTTP response from a ClusterAdvisorAPIListAnalysisVariantsWithResponse call
 func ParseClusterAdvisorAPIListAnalysisVariantsResponse(rsp *http.Response) (*ClusterAdvisorAPIListAnalysisVariantsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3375,8 +3578,8 @@ func ParseClusterAdvisorAPIListAnalysisVariantsResponse(rsp *http.Response) (*Cl
 
 // ParseClusterAdvisorAPIGetAnalysisVariantResponse parses an HTTP response from a ClusterAdvisorAPIGetAnalysisVariantWithResponse call
 func ParseClusterAdvisorAPIGetAnalysisVariantResponse(rsp *http.Response) (*ClusterAdvisorAPIGetAnalysisVariantResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3408,8 +3611,8 @@ func ParseClusterAdvisorAPIGetAnalysisVariantResponse(rsp *http.Response) (*Clus
 
 // ParseClusterAdvisorAPIGetAnalysisResponse parses an HTTP response from a ClusterAdvisorAPIGetAnalysisWithResponse call
 func ParseClusterAdvisorAPIGetAnalysisResponse(rsp *http.Response) (*ClusterAdvisorAPIGetAnalysisResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3441,8 +3644,8 @@ func ParseClusterAdvisorAPIGetAnalysisResponse(rsp *http.Response) (*ClusterAdvi
 
 // ParseClusterAdvisorAPICancelAnalysisResponse parses an HTTP response from a ClusterAdvisorAPICancelAnalysisWithResponse call
 func ParseClusterAdvisorAPICancelAnalysisResponse(rsp *http.Response) (*ClusterAdvisorAPICancelAnalysisResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3474,8 +3677,8 @@ func ParseClusterAdvisorAPICancelAnalysisResponse(rsp *http.Response) (*ClusterA
 
 // ParseHibernationSchedulesAPIListHibernationSchedulesResponse parses an HTTP response from a HibernationSchedulesAPIListHibernationSchedulesWithResponse call
 func ParseHibernationSchedulesAPIListHibernationSchedulesResponse(rsp *http.Response) (*HibernationSchedulesAPIListHibernationSchedulesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3507,8 +3710,8 @@ func ParseHibernationSchedulesAPIListHibernationSchedulesResponse(rsp *http.Resp
 
 // ParseHibernationSchedulesAPICreateHibernationScheduleResponse parses an HTTP response from a HibernationSchedulesAPICreateHibernationScheduleWithResponse call
 func ParseHibernationSchedulesAPICreateHibernationScheduleResponse(rsp *http.Response) (*HibernationSchedulesAPICreateHibernationScheduleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3540,8 +3743,8 @@ func ParseHibernationSchedulesAPICreateHibernationScheduleResponse(rsp *http.Res
 
 // ParseHibernationSchedulesAPIDeleteHibernationScheduleResponse parses an HTTP response from a HibernationSchedulesAPIDeleteHibernationScheduleWithResponse call
 func ParseHibernationSchedulesAPIDeleteHibernationScheduleResponse(rsp *http.Response) (*HibernationSchedulesAPIDeleteHibernationScheduleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3566,8 +3769,8 @@ func ParseHibernationSchedulesAPIDeleteHibernationScheduleResponse(rsp *http.Res
 
 // ParseHibernationSchedulesAPIGetHibernationScheduleResponse parses an HTTP response from a HibernationSchedulesAPIGetHibernationScheduleWithResponse call
 func ParseHibernationSchedulesAPIGetHibernationScheduleResponse(rsp *http.Response) (*HibernationSchedulesAPIGetHibernationScheduleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3599,8 +3802,8 @@ func ParseHibernationSchedulesAPIGetHibernationScheduleResponse(rsp *http.Respon
 
 // ParseHibernationSchedulesAPIUpdateHibernationScheduleResponse parses an HTTP response from a HibernationSchedulesAPIUpdateHibernationScheduleWithResponse call
 func ParseHibernationSchedulesAPIUpdateHibernationScheduleResponse(rsp *http.Response) (*HibernationSchedulesAPIUpdateHibernationScheduleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3632,8 +3835,8 @@ func ParseHibernationSchedulesAPIUpdateHibernationScheduleResponse(rsp *http.Res
 
 // ParseNodeTemplatesAPIUpdateCapacityReservationConstraintsResponse parses an HTTP response from a NodeTemplatesAPIUpdateCapacityReservationConstraintsWithResponse call
 func ParseNodeTemplatesAPIUpdateCapacityReservationConstraintsResponse(rsp *http.Response) (*NodeTemplatesAPIUpdateCapacityReservationConstraintsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3665,8 +3868,8 @@ func ParseNodeTemplatesAPIUpdateCapacityReservationConstraintsResponse(rsp *http
 
 // ParsePoliciesV2APIGetClusterPoliciesResponse parses an HTTP response from a PoliciesV2APIGetClusterPoliciesWithResponse call
 func ParsePoliciesV2APIGetClusterPoliciesResponse(rsp *http.Response) (*PoliciesV2APIGetClusterPoliciesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}
@@ -3698,8 +3901,8 @@ func ParsePoliciesV2APIGetClusterPoliciesResponse(rsp *http.Response) (*Policies
 
 // ParsePoliciesV2APIUpdateClusterPoliciesResponse parses an HTTP response from a PoliciesV2APIUpdateClusterPoliciesWithResponse call
 func ParsePoliciesV2APIUpdateClusterPoliciesResponse(rsp *http.Response) (*PoliciesV2APIUpdateClusterPoliciesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
 	if err != nil {
 		return nil, err
 	}

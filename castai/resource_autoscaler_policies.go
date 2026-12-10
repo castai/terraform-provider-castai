@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -60,6 +61,16 @@ const (
 	FieldUnschedulablePodsPodPinner               = "pod_pinner"
 
 	FieldPodPinnerEnabled = "enabled"
+
+	FieldAutoscalerPoliciesStuckPodResizeReconciliation = "stuck_pod_resize_reconciliation"
+
+	FieldStuckPodResizeDisallowNodeCreation = "disallow_node_creation"
+	FieldStuckPodResizeMaxNodesPerCycle     = "max_nodes_per_cycle"
+	FieldStuckPodResizeBackoff              = "backoff"
+
+	FieldStuckPodResizeBackoffInitialDelay = "initial_delay"
+	FieldStuckPodResizeBackoffMaxDelay     = "max_delay"
+	FieldStuckPodResizeBackoffFactor       = "factor"
 )
 
 var (
@@ -83,15 +94,16 @@ type autoscalerPoliciesResource struct {
 }
 
 type autoscalerPoliciesModel struct {
-	ID                                types.String             `tfsdk:"id"`
-	ClusterID                         types.String             `tfsdk:"cluster_id"`
-	Enabled                           types.Bool               `tfsdk:"enabled"`
-	ScopedMode                        types.Bool               `tfsdk:"scoped_mode"`
-	SoftZonalTopologySpreadingEnabled types.Bool               `tfsdk:"soft_zonal_topology_spreading_enabled"`
-	Version                           types.String             `tfsdk:"version"`
-	ClusterLimits                     []clusterLimitsModel     `tfsdk:"cluster_limits"`
-	NodeDownscaler                    []nodeDownscalerModel    `tfsdk:"node_downscaler"`
-	UnschedulablePods                 []unschedulablePodsModel `tfsdk:"unschedulable_pods"`
+	ID                                types.String                        `tfsdk:"id"`
+	ClusterID                         types.String                        `tfsdk:"cluster_id"`
+	Enabled                           types.Bool                          `tfsdk:"enabled"`
+	ScopedMode                        types.Bool                          `tfsdk:"scoped_mode"`
+	SoftZonalTopologySpreadingEnabled types.Bool                          `tfsdk:"soft_zonal_topology_spreading_enabled"`
+	Version                           types.String                        `tfsdk:"version"`
+	ClusterLimits                     []clusterLimitsModel                `tfsdk:"cluster_limits"`
+	NodeDownscaler                    []nodeDownscalerModel               `tfsdk:"node_downscaler"`
+	UnschedulablePods                 []unschedulablePodsModel            `tfsdk:"unschedulable_pods"`
+	StuckPodResizeReconciliation      []stuckPodResizeReconciliationModel `tfsdk:"stuck_pod_resize_reconciliation"`
 }
 
 type clusterLimitsModel struct {
@@ -117,6 +129,18 @@ type unschedulablePodsModel struct {
 
 type podPinnerModel struct {
 	Enabled types.Bool `tfsdk:"enabled"`
+}
+
+type stuckPodResizeReconciliationModel struct {
+	DisallowNodeCreation types.Bool                   `tfsdk:"disallow_node_creation"`
+	MaxNodesPerCycle     types.Int64                  `tfsdk:"max_nodes_per_cycle"`
+	Backoff              []stuckPodResizeBackoffModel `tfsdk:"backoff"`
+}
+
+type stuckPodResizeBackoffModel struct {
+	InitialDelay types.String  `tfsdk:"initial_delay"`
+	MaxDelay     types.String  `tfsdk:"max_delay"`
+	Factor       types.Float64 `tfsdk:"factor"`
 }
 
 func newAutoscalerPoliciesResource() resource.Resource {
@@ -264,6 +288,64 @@ func (r *autoscalerPoliciesResource) Schema(_ context.Context, _ resource.Schema
 										Computed:    true,
 										Default:     booldefault.StaticBool(false),
 										Description: "Enable the Pod Pinner component.",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			FieldAutoscalerPoliciesStuckPodResizeReconciliation: schema.ListNestedBlock{
+				Description: "Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = \"600s\", max_delay = \"3600s\", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained.",
+				Validators:  []validator.List{listvalidator.SizeAtMost(1)},
+				NestedObject: schema.NestedBlockObject{
+					Attributes: map[string]schema.Attribute{
+						FieldStuckPodResizeDisallowNodeCreation: schema.BoolAttribute{
+							Optional:    true,
+							Computed:    true,
+							Default:     booldefault.StaticBool(false),
+							Description: "When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.",
+						},
+						FieldStuckPodResizeMaxNodesPerCycle: schema.Int64Attribute{
+							Optional:    true,
+							Computed:    true,
+							Default:     int64default.StaticInt64(0),
+							Description: "Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.",
+							Validators: []validator.Int64{
+								int64validator.AtLeast(0),
+								int64validator.AtMost(2147483647),
+							},
+						},
+					},
+					Blocks: map[string]schema.Block{
+						FieldStuckPodResizeBackoff: schema.ListNestedBlock{
+							Description: "Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained.",
+							Validators:  []validator.List{listvalidator.SizeAtMost(1)},
+							NestedObject: schema.NestedBlockObject{
+								Attributes: map[string]schema.Attribute{
+									FieldStuckPodResizeBackoffInitialDelay: schema.StringAttribute{
+										Optional:    true,
+										Computed:    true,
+										Default:     stringdefault.StaticString("600s"),
+										Description: "Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.",
+										Validators: []validator.String{
+											stringvalidator.RegexMatches(wholeSecondsRegex, `must be a whole number of seconds, e.g. "600s"`),
+										},
+									},
+									FieldStuckPodResizeBackoffMaxDelay: schema.StringAttribute{
+										Optional:    true,
+										Computed:    true,
+										Default:     stringdefault.StaticString("3600s"),
+										Description: "Upper limit for every retry delay. Matches the server default when omitted.",
+										Validators: []validator.String{
+											stringvalidator.RegexMatches(wholeSecondsRegex, `must be a whole number of seconds, e.g. "3600s"`),
+										},
+									},
+									FieldStuckPodResizeBackoffFactor: schema.Float64Attribute{
+										Optional:    true,
+										Computed:    true,
+										Default:     float64default.StaticFloat64(2),
+										Description: "Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.",
 									},
 								},
 							},
@@ -437,7 +519,8 @@ func (r *autoscalerPoliciesResource) ModifyPlan(ctx context.Context, req resourc
 		plan.SoftZonalTopologySpreadingEnabled.Equal(state.SoftZonalTopologySpreadingEnabled) &&
 		equalNestedSections(plan.ClusterLimits, state.ClusterLimits) &&
 		equalNestedSections(plan.NodeDownscaler, state.NodeDownscaler) &&
-		equalNestedSections(plan.UnschedulablePods, state.UnschedulablePods) {
+		equalNestedSections(plan.UnschedulablePods, state.UnschedulablePods) &&
+		equalNestedSections(plan.StuckPodResizeReconciliation, state.StuckPodResizeReconciliation) {
 		plan.Version = state.Version
 		resp.Diagnostics.Append(resp.Plan.Set(ctx, plan)...)
 	}
@@ -517,8 +600,26 @@ func (r *autoscalerPoliciesResource) upsert(ctx context.Context, clusterID strin
 		}
 	}
 
+	if policies.StuckPodResizeReconciliation != nil {
+		if mismatch := stuckPodResizeReconciliationMismatch(policies.StuckPodResizeReconciliation, apiResp.JSON200.StuckPodResizeReconciliation); mismatch != "" {
+			stored, found, readDiags := r.readPolicies(ctx, clusterID)
+			diags.Append(readDiags...)
+			if diags.HasError() {
+				return nil, diags
+			}
+			if !found || stuckPodResizeReconciliationMismatch(policies.StuckPodResizeReconciliation, stored.StuckPodResizeReconciliation) != "" {
+				diags.AddError(
+					"Failed to update autoscaler policies",
+					fmt.Sprintf("the API did not persist %s (the update response and the read-back both omit or disagree on it); the cluster API may predate the field or have it disabled behind a feature flag", mismatch),
+				)
+				return nil, diags
+			}
+			apiResp.JSON200.StuckPodResizeReconciliation = stored.StuckPodResizeReconciliation
+		}
+	}
+
 	// The update response carries the stored policies, including the new
-	// version; the guard above may substitute the read-back field value.
+	// version; the guards above may substitute the read-back field values.
 	return apiResp.JSON200, diags
 }
 
@@ -554,6 +655,50 @@ func (r *autoscalerPoliciesResource) readPolicies(ctx context.Context, clusterID
 	return apiResp.JSON200, true, diags
 }
 
+func stuckPodResizeReconciliationMismatch(sent, echoed *cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy) string {
+	if sent == nil {
+		return ""
+	}
+	if echoed == nil {
+		return FieldAutoscalerPoliciesStuckPodResizeReconciliation
+	}
+	if sent.DisallowNodeCreation != nil {
+		if echoed.DisallowNodeCreation == nil || *echoed.DisallowNodeCreation != *sent.DisallowNodeCreation {
+			return FieldStuckPodResizeDisallowNodeCreation
+		}
+	}
+	if sent.MaxNodesPerCycle != nil {
+		echoedMax := int32(0)
+		if echoed.MaxNodesPerCycle != nil {
+			echoedMax = *echoed.MaxNodesPerCycle
+		}
+		if echoedMax != *sent.MaxNodesPerCycle {
+			return FieldStuckPodResizeMaxNodesPerCycle
+		}
+	}
+	if sent.Backoff != nil {
+		if echoed.Backoff == nil {
+			return FieldStuckPodResizeBackoff
+		}
+		if sent.Backoff.InitialDelay != nil {
+			if echoed.Backoff.InitialDelay == nil || *echoed.Backoff.InitialDelay != *sent.Backoff.InitialDelay {
+				return FieldStuckPodResizeBackoff + "." + FieldStuckPodResizeBackoffInitialDelay
+			}
+		}
+		if sent.Backoff.MaxDelay != nil {
+			if echoed.Backoff.MaxDelay == nil || *echoed.Backoff.MaxDelay != *sent.Backoff.MaxDelay {
+				return FieldStuckPodResizeBackoff + "." + FieldStuckPodResizeBackoffMaxDelay
+			}
+		}
+		if sent.Backoff.Factor != nil {
+			if echoed.Backoff.Factor == nil || *echoed.Backoff.Factor != *sent.Backoff.Factor {
+				return FieldStuckPodResizeBackoff + "." + FieldStuckPodResizeBackoffFactor
+			}
+		}
+	}
+	return ""
+}
+
 // policiesFromModel converts the Terraform plan model to the SDK policies payload.
 // Empty / nil section slices produce nil SDK pointers; defaulted inner fields
 // stay populated because the framework fills them at plan time.
@@ -577,6 +722,7 @@ func policiesFromModel(m *autoscalerPoliciesModel) *cluster_autoscaler_v2.Polici
 	policies.ClusterLimits = clusterLimitsFromModel(m.ClusterLimits)
 	policies.NodeDownscaler = nodeDownscalerFromModel(m.NodeDownscaler)
 	policies.UnschedulablePods = unschedulablePodsFromModel(m.UnschedulablePods)
+	policies.StuckPodResizeReconciliation = stuckPodResizeReconciliationFromModel(m.StuckPodResizeReconciliation)
 
 	// Include version from plan for optimistic locking on updates.
 	if !m.Version.IsNull() && m.Version.ValueString() != "" {
@@ -667,6 +813,44 @@ func podPinnerFromModel(s []podPinnerModel) *cluster_autoscaler_v2.PodPinner {
 	return out
 }
 
+func stuckPodResizeReconciliationFromModel(s []stuckPodResizeReconciliationModel) *cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy {
+	if len(s) == 0 {
+		return nil
+	}
+	m := s[0]
+	out := &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{}
+
+	if !m.DisallowNodeCreation.IsNull() {
+		out.DisallowNodeCreation = lo.ToPtr(m.DisallowNodeCreation.ValueBool())
+	}
+	if !m.MaxNodesPerCycle.IsNull() {
+		out.MaxNodesPerCycle = lo.ToPtr(int32(m.MaxNodesPerCycle.ValueInt64()))
+	}
+	out.Backoff = stuckPodResizeBackoffFromModel(m.Backoff)
+
+	return out
+}
+
+func stuckPodResizeBackoffFromModel(s []stuckPodResizeBackoffModel) *cluster_autoscaler_v2.StuckPodResizeBackoffPolicy {
+	if len(s) == 0 {
+		return nil
+	}
+	m := s[0]
+	out := &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{}
+
+	if !m.InitialDelay.IsNull() && m.InitialDelay.ValueString() != "" {
+		out.InitialDelay = lo.ToPtr(m.InitialDelay.ValueString())
+	}
+	if !m.MaxDelay.IsNull() && m.MaxDelay.ValueString() != "" {
+		out.MaxDelay = lo.ToPtr(m.MaxDelay.ValueString())
+	}
+	if !m.Factor.IsNull() {
+		out.Factor = lo.ToPtr(m.Factor.ValueFloat64())
+	}
+
+	return out
+}
+
 // policiesToModel converts the SDK policies response to the Terraform state
 // model used by tests that don't exercise the plan-aware helpers below.
 // Production code paths use stateFromResponse (post-apply) and refreshedState
@@ -694,6 +878,7 @@ func stateFromResponse(clusterID string, policies *cluster_autoscaler_v2.Policie
 		ClusterLimits:                     plan.ClusterLimits,
 		NodeDownscaler:                    plan.NodeDownscaler,
 		UnschedulablePods:                 plan.UnschedulablePods,
+		StuckPodResizeReconciliation:      plan.StuckPodResizeReconciliation,
 	}
 }
 
@@ -732,6 +917,7 @@ func refreshedState(clusterID string, policies *cluster_autoscaler_v2.PoliciesV2
 		out.ClusterLimits = clusterLimitsFromResponse(policies.ClusterLimits)
 		out.NodeDownscaler = nodeDownscalerFromResponse(policies.NodeDownscaler)
 		out.UnschedulablePods = unschedulablePodsFromResponse(policies.UnschedulablePods)
+		out.StuckPodResizeReconciliation = stuckPodResizeReconciliationFromResponse(policies.StuckPodResizeReconciliation)
 		return out
 	}
 
@@ -743,6 +929,9 @@ func refreshedState(clusterID string, policies *cluster_autoscaler_v2.PoliciesV2
 	}
 	if len(prior.UnschedulablePods) > 0 {
 		out.UnschedulablePods = unschedulablePodsRefreshed(policies.UnschedulablePods, prior.UnschedulablePods[0])
+	}
+	if len(prior.StuckPodResizeReconciliation) > 0 {
+		out.StuckPodResizeReconciliation = stuckPodResizeReconciliationRefreshed(policies.StuckPodResizeReconciliation, prior.StuckPodResizeReconciliation[0])
 	}
 	return out
 }
@@ -813,6 +1002,28 @@ func podPinnerFromResponse(in *cluster_autoscaler_v2.PodPinner) []podPinnerModel
 	}}
 }
 
+func stuckPodResizeReconciliationFromResponse(in *cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy) []stuckPodResizeReconciliationModel {
+	if in == nil {
+		return nil
+	}
+	return []stuckPodResizeReconciliationModel{{
+		DisallowNodeCreation: boolPtrToDefaultAttr(in.DisallowNodeCreation, false),
+		MaxNodesPerCycle:     int32PtrToDefaultAttr(in.MaxNodesPerCycle, 0),
+		Backoff:              stuckPodResizeBackoffFromResponse(in.Backoff),
+	}}
+}
+
+func stuckPodResizeBackoffFromResponse(in *cluster_autoscaler_v2.StuckPodResizeBackoffPolicy) []stuckPodResizeBackoffModel {
+	if in == nil {
+		return nil
+	}
+	return []stuckPodResizeBackoffModel{{
+		InitialDelay: stringPtrToDefaultAttr(in.InitialDelay, "600s"),
+		MaxDelay:     stringPtrToDefaultAttr(in.MaxDelay, "3600s"),
+		Factor:       float64PtrToDefaultAttr(in.Factor, 2),
+	}}
+}
+
 // clusterLimitsRefreshed / nodeDownscalerRefreshed / unschedulablePodsRefreshed
 // filter the always-materialized response against the prior state's
 // declared shape.
@@ -870,6 +1081,31 @@ func podPinnerRefreshed(in *cluster_autoscaler_v2.PodPinner, prior podPinnerMode
 	}}
 }
 
+func stuckPodResizeReconciliationRefreshed(in *cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy, prior stuckPodResizeReconciliationModel) []stuckPodResizeReconciliationModel {
+	if in == nil {
+		return []stuckPodResizeReconciliationModel{prior}
+	}
+	out := stuckPodResizeReconciliationModel{
+		DisallowNodeCreation: boolPtrToDefaultAttr(in.DisallowNodeCreation, false),
+		MaxNodesPerCycle:     int32PtrToDefaultAttr(in.MaxNodesPerCycle, 0),
+	}
+	if len(prior.Backoff) > 0 {
+		out.Backoff = stuckPodResizeBackoffRefreshed(in.Backoff, prior.Backoff[0])
+	}
+	return []stuckPodResizeReconciliationModel{out}
+}
+
+func stuckPodResizeBackoffRefreshed(in *cluster_autoscaler_v2.StuckPodResizeBackoffPolicy, prior stuckPodResizeBackoffModel) []stuckPodResizeBackoffModel {
+	if in == nil {
+		return []stuckPodResizeBackoffModel{prior}
+	}
+	return []stuckPodResizeBackoffModel{{
+		InitialDelay: stringPtrToDefaultAttr(in.InitialDelay, "600s"),
+		MaxDelay:     stringPtrToDefaultAttr(in.MaxDelay, "3600s"),
+		Factor:       float64PtrToDefaultAttr(in.Factor, 2),
+	}}
+}
+
 func boolPtrToAttr(b *bool) types.Bool {
 	if b == nil {
 		return types.BoolNull()
@@ -903,4 +1139,32 @@ func int32PtrToInt64Value(v *int32) types.Int64 {
 		return types.Int64Null()
 	}
 	return types.Int64Value(int64(*v))
+}
+
+func boolPtrToDefaultAttr(b *bool, def bool) types.Bool {
+	if b == nil {
+		return types.BoolValue(def)
+	}
+	return types.BoolValue(*b)
+}
+
+func int32PtrToDefaultAttr(v *int32, def int32) types.Int64 {
+	if v == nil {
+		return types.Int64Value(int64(def))
+	}
+	return types.Int64Value(int64(*v))
+}
+
+func stringPtrToDefaultAttr(s *string, def string) types.String {
+	if s == nil {
+		return types.StringValue(def)
+	}
+	return types.StringValue(*s)
+}
+
+func float64PtrToDefaultAttr(f *float64, def float64) types.Float64 {
+	if f == nil {
+		return types.Float64Value(def)
+	}
+	return types.Float64Value(*f)
 }

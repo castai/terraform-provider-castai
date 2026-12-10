@@ -16,31 +16,31 @@ const (
 
 // Defines values for AnalysisStatus.
 const (
-	ANALYSISSTATUSCANCELED    AnalysisStatus = "ANALYSIS_STATUS_CANCELED"
-	ANALYSISSTATUSCOMPLETED   AnalysisStatus = "ANALYSIS_STATUS_COMPLETED"
-	ANALYSISSTATUSFAILED      AnalysisStatus = "ANALYSIS_STATUS_FAILED"
-	ANALYSISSTATUSPENDING     AnalysisStatus = "ANALYSIS_STATUS_PENDING"
-	ANALYSISSTATUSRUNNING     AnalysisStatus = "ANALYSIS_STATUS_RUNNING"
-	ANALYSISSTATUSUNSPECIFIED AnalysisStatus = "ANALYSIS_STATUS_UNSPECIFIED"
+	AnalysisStatusANALYSISSTATUSCANCELED    AnalysisStatus = "ANALYSIS_STATUS_CANCELED"
+	AnalysisStatusANALYSISSTATUSCOMPLETED   AnalysisStatus = "ANALYSIS_STATUS_COMPLETED"
+	AnalysisStatusANALYSISSTATUSFAILED      AnalysisStatus = "ANALYSIS_STATUS_FAILED"
+	AnalysisStatusANALYSISSTATUSPENDING     AnalysisStatus = "ANALYSIS_STATUS_PENDING"
+	AnalysisStatusANALYSISSTATUSRUNNING     AnalysisStatus = "ANALYSIS_STATUS_RUNNING"
+	AnalysisStatusANALYSISSTATUSUNSPECIFIED AnalysisStatus = "ANALYSIS_STATUS_UNSPECIFIED"
 )
 
 // Defines values for AnalysisTriggerType.
 const (
-	TRIGGERTYPEFULLCLUSTER     AnalysisTriggerType = "TRIGGER_TYPE_FULL_CLUSTER"
-	TRIGGERTYPEREBALANCINGPLAN AnalysisTriggerType = "TRIGGER_TYPE_REBALANCING_PLAN"
-	TRIGGERTYPESNAPSHOT        AnalysisTriggerType = "TRIGGER_TYPE_SNAPSHOT"
-	TRIGGERTYPEUNSPECIFIED     AnalysisTriggerType = "TRIGGER_TYPE_UNSPECIFIED"
+	AnalysisTriggerTypeTRIGGERTYPEFULLCLUSTER     AnalysisTriggerType = "TRIGGER_TYPE_FULL_CLUSTER"
+	AnalysisTriggerTypeTRIGGERTYPEREBALANCINGPLAN AnalysisTriggerType = "TRIGGER_TYPE_REBALANCING_PLAN"
+	AnalysisTriggerTypeTRIGGERTYPESNAPSHOT        AnalysisTriggerType = "TRIGGER_TYPE_SNAPSHOT"
+	AnalysisTriggerTypeTRIGGERTYPEUNSPECIFIED     AnalysisTriggerType = "TRIGGER_TYPE_UNSPECIFIED"
 )
 
 // Defines values for AnalysisVariantStatus.
 const (
-	ANALYSISVARIANTSTATUSCANCELED    AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_CANCELED"
-	ANALYSISVARIANTSTATUSCOMPLETED   AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_COMPLETED"
-	ANALYSISVARIANTSTATUSENQUEUED    AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_ENQUEUED"
-	ANALYSISVARIANTSTATUSFAILED      AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_FAILED"
-	ANALYSISVARIANTSTATUSPENDING     AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_PENDING"
-	ANALYSISVARIANTSTATUSRUNNING     AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_RUNNING"
-	ANALYSISVARIANTSTATUSUNSPECIFIED AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_UNSPECIFIED"
+	AnalysisVariantStatusANALYSISVARIANTSTATUSCANCELED    AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_CANCELED"
+	AnalysisVariantStatusANALYSISVARIANTSTATUSCOMPLETED   AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_COMPLETED"
+	AnalysisVariantStatusANALYSISVARIANTSTATUSENQUEUED    AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_ENQUEUED"
+	AnalysisVariantStatusANALYSISVARIANTSTATUSFAILED      AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_FAILED"
+	AnalysisVariantStatusANALYSISVARIANTSTATUSPENDING     AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_PENDING"
+	AnalysisVariantStatusANALYSISVARIANTSTATUSRUNNING     AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_RUNNING"
+	AnalysisVariantStatusANALYSISVARIANTSTATUSUNSPECIFIED AnalysisVariantStatus = "ANALYSIS_VARIANT_STATUS_UNSPECIFIED"
 )
 
 // Defines values for FilterFieldType.
@@ -64,12 +64,12 @@ const (
 
 // Defines values for HibernationJobState.
 const (
-	FAILED           HibernationJobState = "FAILED"
-	FINISHED         HibernationJobState = "FINISHED"
-	PAUSING          HibernationJobState = "PAUSING"
-	PENDING          HibernationJobState = "PENDING"
-	RESUMING         HibernationJobState = "RESUMING"
-	STATEUNSPECIFIED HibernationJobState = "STATE_UNSPECIFIED"
+	HibernationJobStateFAILED           HibernationJobState = "FAILED"
+	HibernationJobStateFINISHED         HibernationJobState = "FINISHED"
+	HibernationJobStatePAUSING          HibernationJobState = "PAUSING"
+	HibernationJobStatePENDING          HibernationJobState = "PENDING"
+	HibernationJobStateRESUMING         HibernationJobState = "RESUMING"
+	HibernationJobStateSTATEUNSPECIFIED HibernationJobState = "STATE_UNSPECIFIED"
 )
 
 // Defines values for HibernationJobType.
@@ -81,13 +81,13 @@ const (
 
 // Defines values for KubernetesNodeAffinityOperator.
 const (
-	DOESNOTEXIST        KubernetesNodeAffinityOperator = "DOES_NOT_EXIST"
-	EXISTS              KubernetesNodeAffinityOperator = "EXISTS"
-	GT                  KubernetesNodeAffinityOperator = "GT"
-	IN                  KubernetesNodeAffinityOperator = "IN"
-	LT                  KubernetesNodeAffinityOperator = "LT"
-	NOTIN               KubernetesNodeAffinityOperator = "NOT_IN"
-	OPERATORUNSPECIFIED KubernetesNodeAffinityOperator = "OPERATOR_UNSPECIFIED"
+	KubernetesNodeAffinityOperatorDOESNOTEXIST        KubernetesNodeAffinityOperator = "DOES_NOT_EXIST"
+	KubernetesNodeAffinityOperatorEXISTS              KubernetesNodeAffinityOperator = "EXISTS"
+	KubernetesNodeAffinityOperatorGT                  KubernetesNodeAffinityOperator = "GT"
+	KubernetesNodeAffinityOperatorIN                  KubernetesNodeAffinityOperator = "IN"
+	KubernetesNodeAffinityOperatorLT                  KubernetesNodeAffinityOperator = "LT"
+	KubernetesNodeAffinityOperatorNOTIN               KubernetesNodeAffinityOperator = "NOT_IN"
+	KubernetesNodeAffinityOperatorOPERATORUNSPECIFIED KubernetesNodeAffinityOperator = "OPERATOR_UNSPECIFIED"
 )
 
 // Defines values for NodeComponentType.
@@ -160,20 +160,20 @@ const (
 
 // Defines values for PodPinnerStatus.
 const (
-	PODPINNERSTATUSCOMPATIBLE          PodPinnerStatus = "POD_PINNER_STATUS_COMPATIBLE"
-	PODPINNERSTATUSINCOMPATIBLE        PodPinnerStatus = "POD_PINNER_STATUS_INCOMPATIBLE"
-	PODPINNERSTATUSINCOMPATIBLEVERSION PodPinnerStatus = "POD_PINNER_STATUS_INCOMPATIBLE_VERSION"
-	PODPINNERSTATUSMISSING             PodPinnerStatus = "POD_PINNER_STATUS_MISSING"
-	PODPINNERSTATUSUNKNOWN             PodPinnerStatus = "POD_PINNER_STATUS_UNKNOWN"
-	PODPINNERSTATUSUNSPECIFIED         PodPinnerStatus = "POD_PINNER_STATUS_UNSPECIFIED"
+	PodPinnerStatusPODPINNERSTATUSCOMPATIBLE          PodPinnerStatus = "POD_PINNER_STATUS_COMPATIBLE"
+	PodPinnerStatusPODPINNERSTATUSINCOMPATIBLE        PodPinnerStatus = "POD_PINNER_STATUS_INCOMPATIBLE"
+	PodPinnerStatusPODPINNERSTATUSINCOMPATIBLEVERSION PodPinnerStatus = "POD_PINNER_STATUS_INCOMPATIBLE_VERSION"
+	PodPinnerStatusPODPINNERSTATUSMISSING             PodPinnerStatus = "POD_PINNER_STATUS_MISSING"
+	PodPinnerStatusPODPINNERSTATUSUNKNOWN             PodPinnerStatus = "POD_PINNER_STATUS_UNKNOWN"
+	PodPinnerStatusPODPINNERSTATUSUNSPECIFIED         PodPinnerStatus = "POD_PINNER_STATUS_UNSPECIFIED"
 )
 
 // Defines values for RebalancingNodeResourceOffering.
 const (
-	FALLBACK                    RebalancingNodeResourceOffering = "FALLBACK"
-	ONDEMAND                    RebalancingNodeResourceOffering = "ON_DEMAND"
-	RESOURCEOFFERINGUNSPECIFIED RebalancingNodeResourceOffering = "RESOURCE_OFFERING_UNSPECIFIED"
-	SPOT                        RebalancingNodeResourceOffering = "SPOT"
+	RebalancingNodeResourceOfferingFALLBACK                    RebalancingNodeResourceOffering = "FALLBACK"
+	RebalancingNodeResourceOfferingONDEMAND                    RebalancingNodeResourceOffering = "ON_DEMAND"
+	RebalancingNodeResourceOfferingRESOURCEOFFERINGUNSPECIFIED RebalancingNodeResourceOffering = "RESOURCE_OFFERING_UNSPECIFIED"
+	RebalancingNodeResourceOfferingSPOT                        RebalancingNodeResourceOffering = "SPOT"
 )
 
 // Defines values for RebalancingNodeStatus.
@@ -194,18 +194,26 @@ const (
 
 // Defines values for SortOrder.
 const (
-	ASC  SortOrder = "ASC"
-	Asc  SortOrder = "asc"
-	DESC SortOrder = "DESC"
-	Desc SortOrder = "desc"
+	SortOrderASC  SortOrder = "ASC"
+	SortOrderAsc  SortOrder = "asc"
+	SortOrderDESC SortOrder = "DESC"
+	SortOrderDesc SortOrder = "desc"
+)
+
+// Defines values for SynthesisOptionsInstanceFamilies.
+const (
+	SynthesisOptionsInstanceFamiliesSYNTHESISINSTANCEFAMILIESALLOWED     SynthesisOptionsInstanceFamilies = "SYNTHESIS_INSTANCE_FAMILIES_ALLOWED"
+	SynthesisOptionsInstanceFamiliesSYNTHESISINSTANCEFAMILIESCURRENT     SynthesisOptionsInstanceFamilies = "SYNTHESIS_INSTANCE_FAMILIES_CURRENT"
+	SynthesisOptionsInstanceFamiliesSYNTHESISINSTANCEFAMILIESUNSPECIFIED SynthesisOptionsInstanceFamilies = "SYNTHESIS_INSTANCE_FAMILIES_UNSPECIFIED"
 )
 
 // Defines values for UpdateCapacityReservationConstraintsRequestCapacityReservationType.
 const (
-	CAPACITYBLOCK                      UpdateCapacityReservationConstraintsRequestCapacityReservationType = "CAPACITY_BLOCK"
-	CAPACITYRESERVATIONTYPEUNSPECIFIED UpdateCapacityReservationConstraintsRequestCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
-	GCPCAPACITYRESERVATION             UpdateCapacityReservationConstraintsRequestCapacityReservationType = "GCP_CAPACITY_RESERVATION"
-	ONDEMANDCAPACITYRESERVATION        UpdateCapacityReservationConstraintsRequestCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
+	UpdateCapacityReservationConstraintsRequestCapacityReservationTypeAZURECAPACITYRESERVATION           UpdateCapacityReservationConstraintsRequestCapacityReservationType = "AZURE_CAPACITY_RESERVATION"
+	UpdateCapacityReservationConstraintsRequestCapacityReservationTypeCAPACITYBLOCK                      UpdateCapacityReservationConstraintsRequestCapacityReservationType = "CAPACITY_BLOCK"
+	UpdateCapacityReservationConstraintsRequestCapacityReservationTypeCAPACITYRESERVATIONTYPEUNSPECIFIED UpdateCapacityReservationConstraintsRequestCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
+	UpdateCapacityReservationConstraintsRequestCapacityReservationTypeGCPCAPACITYRESERVATION             UpdateCapacityReservationConstraintsRequestCapacityReservationType = "GCP_CAPACITY_RESERVATION"
+	UpdateCapacityReservationConstraintsRequestCapacityReservationTypeONDEMANDCAPACITYRESERVATION        UpdateCapacityReservationConstraintsRequestCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
 )
 
 // Defines values for WorkloadFilterFieldType.
@@ -217,13 +225,13 @@ const (
 
 // Defines values for WorkloadIssueCategory.
 const (
-	CATEGORYUNSPECIFIED   WorkloadIssueCategory = "CATEGORY_UNSPECIFIED"
-	JOBPOD                WorkloadIssueCategory = "JOB_POD"
-	LOCALPERSISTENTVOLUME WorkloadIssueCategory = "LOCAL_PERSISTENT_VOLUME"
-	NOCONTROLLER          WorkloadIssueCategory = "NO_CONTROLLER"
-	OTHER                 WorkloadIssueCategory = "OTHER"
-	PREVENTEDDRAIN        WorkloadIssueCategory = "PREVENTED_DRAIN"
-	REMOVALDISABLED       WorkloadIssueCategory = "REMOVAL_DISABLED"
+	WorkloadIssueCategoryCATEGORYUNSPECIFIED   WorkloadIssueCategory = "CATEGORY_UNSPECIFIED"
+	WorkloadIssueCategoryJOBPOD                WorkloadIssueCategory = "JOB_POD"
+	WorkloadIssueCategoryLOCALPERSISTENTVOLUME WorkloadIssueCategory = "LOCAL_PERSISTENT_VOLUME"
+	WorkloadIssueCategoryNOCONTROLLER          WorkloadIssueCategory = "NO_CONTROLLER"
+	WorkloadIssueCategoryOTHER                 WorkloadIssueCategory = "OTHER"
+	WorkloadIssueCategoryPREVENTEDDRAIN        WorkloadIssueCategory = "PREVENTED_DRAIN"
+	WorkloadIssueCategoryREMOVALDISABLED       WorkloadIssueCategory = "REMOVAL_DISABLED"
 )
 
 // Defines values for HibernationJobsAPICreateHibernationJobParamsMode.
@@ -242,9 +250,9 @@ const (
 
 // Defines values for HibernationJobsAPIResumeClusterParamsMode.
 const (
-	OPERATIONMODEDEFAULT     HibernationJobsAPIResumeClusterParamsMode = "OPERATION_MODE_DEFAULT"
-	OPERATIONMODEDRYRUN      HibernationJobsAPIResumeClusterParamsMode = "OPERATION_MODE_DRY_RUN"
-	OPERATIONMODEUNSPECIFIED HibernationJobsAPIResumeClusterParamsMode = "OPERATION_MODE_UNSPECIFIED"
+	HibernationJobsAPIResumeClusterParamsModeOPERATIONMODEDEFAULT     HibernationJobsAPIResumeClusterParamsMode = "OPERATION_MODE_DEFAULT"
+	HibernationJobsAPIResumeClusterParamsModeOPERATIONMODEDRYRUN      HibernationJobsAPIResumeClusterParamsMode = "OPERATION_MODE_DRY_RUN"
+	HibernationJobsAPIResumeClusterParamsModeOPERATIONMODEUNSPECIFIED HibernationJobsAPIResumeClusterParamsMode = "OPERATION_MODE_UNSPECIFIED"
 )
 
 // Defines values for RebalancingConfigAPISearchRebalancingNodeFilterValuesParamsField.
@@ -430,6 +438,12 @@ type CancelAnalysisRequest struct {
 type CancelAnalysisResponse struct {
 	// Analysis The analysis after the cancel request was applied.
 	Analysis *Analysis `json:"analysis,omitempty"`
+}
+
+// Caveat A human-readable warning about a simulated result.
+type Caveat struct {
+	// Message The warning text.
+	Message *string `json:"message,omitempty"`
 }
 
 // ClusterAssignment Cluster assignment
@@ -1024,6 +1038,9 @@ type PoliciesV2 struct {
 	//  constraints.
 	SoftZonalTopologySpreadingEnabled *bool `json:"softZonalTopologySpreadingEnabled,omitempty"`
 
+	// StuckPodResizeReconciliation Stuck pod resize reconciliation execution settings.
+	StuckPodResizeReconciliation *StuckPodResizeReconciliationPolicy `json:"stuckPodResizeReconciliation,omitempty"`
+
 	// UnschedulablePods Policy defining autoscaler's behavior when unschedulable pods were detected.
 	UnschedulablePods *UnschedulablePodsPolicy `json:"unschedulablePods,omitempty"`
 
@@ -1255,6 +1272,10 @@ type SearchRebalancingWorkloadsResponse struct {
 type SimulationOptions struct {
 	// AggressiveModeConfig Optional aggressive mode configuration.
 	AggressiveModeConfig *AggressiveModeConfig `json:"aggressiveModeConfig,omitempty"`
+
+	// Synthesis Options for analyses whose model is synthesized from the cluster's
+	//  snapshot (clusters not connected to the autoscaler).
+	Synthesis *SynthesisOptions `json:"synthesis,omitempty"`
 }
 
 // Sort Specifies the sorting of a list of items.
@@ -1280,6 +1301,50 @@ type Status struct {
 	// Message A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
 	Message *string `json:"message,omitempty"`
 }
+
+// StuckPodResizeBackoffPolicy StuckPodResizeBackoffPolicy defines capped exponential retry timing for SPR reconciliation.
+type StuckPodResizeBackoffPolicy struct {
+	// Factor Growth factor between consecutive failed attempts.
+	Factor *float64 `json:"factor,omitempty"`
+
+	// InitialDelay Delay after the first unsuccessful reconciliation attempt.
+	//  Must be a whole number of seconds.
+	InitialDelay *string `json:"initialDelay,omitempty"`
+
+	// MaxDelay Upper limit for every retry delay.
+	//  Must be a whole number of seconds.
+	MaxDelay *string `json:"maxDelay,omitempty"`
+}
+
+// StuckPodResizeReconciliationPolicy StuckPodResizeReconciliationPolicy defines execution settings for stuck pod resize reconciliation.
+//
+//	SPR enablement itself is per node template; this policy only constrains how SPR executes.
+type StuckPodResizeReconciliationPolicy struct {
+	// Backoff Backoff controls the delay between unsuccessful SPR reconciliation attempts.
+	//  Using the same initial and maximum delay produces a fixed delay.
+	Backoff *StuckPodResizeBackoffPolicy `json:"backoff,omitempty"`
+
+	// DisallowNodeCreation When true, SPR rebalancing plans may only move workloads onto existing
+	//  nodes and must not create new ones. When nothing fits on existing nodes,
+	//  SPR backs off the candidate nodes instead of adding capacity.
+	DisallowNodeCreation *bool `json:"disallowNodeCreation,omitempty"`
+
+	// MaxNodesPerCycle Maximum number of stuck nodes to process in a single SPR cycle.
+	//  0 or unset = unlimited.
+	MaxNodesPerCycle *int32 `json:"maxNodesPerCycle,omitempty"`
+}
+
+// SynthesisOptions SynthesisOptions controls how the model is synthesized from the snapshot.
+type SynthesisOptions struct {
+	// InstanceFamilies Which instance families synthesized node templates may use.
+	//  Unspecified is resolved to the default at creation and stored explicitly.
+	InstanceFamilies *SynthesisOptionsInstanceFamilies `json:"instanceFamilies,omitempty"`
+}
+
+// SynthesisOptionsInstanceFamilies Which instance families synthesized node templates may use.
+//
+//	Unspecified is resolved to the default at creation and stored explicitly.
+type SynthesisOptionsInstanceFamilies string
 
 // Taint Taint defines node taint in kubernetes cluster.
 type Taint struct {
@@ -1344,6 +1409,9 @@ type UpdateCapacityReservationConstraintsResponse = map[string]interface{}
 
 // VariantResult Result of a rebalancing variant.
 type VariantResult struct {
+	// Caveats Human-readable warnings about how the result was produced.
+	Caveats *[]Caveat `json:"caveats,omitempty"`
+
 	// DetectedMutations Mutations detected by this variant run (proposed for next depth).
 	DetectedMutations *[]Mutation `json:"detectedMutations,omitempty"`
 
