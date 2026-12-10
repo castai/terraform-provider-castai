@@ -132,7 +132,8 @@ func resourceRebalancingJobUpdate(ctx context.Context, d *schema.ResourceData, m
 	}
 
 	req := sdk.ScheduledRebalancingAPIUpdateRebalancingJobJSONRequestBody{
-		Enabled: job.Enabled,
+		Enabled:               job.Enabled,
+		RebalancingScheduleId: job.RebalancingScheduleId,
 	}
 
 	resp, err := client.ScheduledRebalancingAPIUpdateRebalancingJobWithResponse(ctx, *job.ClusterId, *job.Id, req)
