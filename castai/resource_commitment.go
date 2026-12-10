@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -46,6 +47,14 @@ var regionRequiredCommitmentTypes = map[string]bool{
 	string(pricing.CommitmentTypeCAPACITYBLOCK):               true,
 	string(pricing.CommitmentTypeONDEMANDCAPACITYRESERVATION): true,
 }
+
+// GCP commitment validation regexes, mirroring the server-side validation
+// rules of the commitments API. Keep in sync when those rules change.
+var (
+	gcpCUDTypeRegex             = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+	gcpUppercaseStatusRegex     = regexp.MustCompile(`^[A-Z][A-Z_]*$`)
+	gcpReservationSelfLinkRegex = regexp.MustCompile(`^https://www\.googleapis\.com/compute/v1/projects/[^/]+/zones/[^/]+/reservations/[^/]+$`)
+)
 
 // commitmentTypeToDetailsField maps the commitment type enum to the details
 // attribute that must be set for that type.
@@ -364,9 +373,12 @@ func (r *genericCommitmentResource) Schema(_ context.Context, _ resource.SchemaR
 						Required:      true,
 						Description:   "CUD ID from GCP.",
 						PlanModifiers: requiresReplaceString(),
+						Validators: []validator.String{
+							stringvalidator.LengthAtLeast(1),
+						},
 					},
 					"plan": schema.StringAttribute{
-						Optional:    true,
+						Required:    true,
 						Description: "CUD plan. One of: TWELVE_MONTH, THIRTY_SIX_MONTH.",
 						Validators: []validator.String{
 							stringvalidator.OneOf(
@@ -376,20 +388,32 @@ func (r *genericCommitmentResource) Schema(_ context.Context, _ resource.SchemaR
 						},
 					},
 					"type": schema.StringAttribute{
-						Optional:    true,
+						Required:    true,
 						Description: "GCP commitment type (e.g. COMPUTE_OPTIMIZED_C2D).",
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(gcpCUDTypeRegex, "commitment type must be the GCP API enum value with underscores (e.g. GENERAL_PURPOSE_E2, GENERAL_PURPOSE_N2, COMPUTE_OPTIMIZED)"),
+						},
 					},
 					"memory_mb": schema.Int64Attribute{
 						Optional:    true,
 						Description: "Committed memory in MB.",
+						Validators: []validator.Int64{
+							int64validator.AtLeast(0),
+						},
 					},
 					"cpu": schema.Int64Attribute{
 						Optional:    true,
 						Description: "Committed CPU count.",
+						Validators: []validator.Int64{
+							int64validator.AtLeast(0),
+						},
 					},
 					"status": schema.StringAttribute{
-						Optional:    true,
-						Description: "Commitment status (e.g. ACTIVE).",
+						Required:    true,
+						Description: "Commitment status. Uppercase GCP API value, e.g. ACTIVE, NOT_YET_ACTIVE, EXPIRED, CANCELED.",
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(gcpUppercaseStatusRegex, "commitment status is required and must be the GCP API value in uppercase (e.g. ACTIVE, NOT_YET_ACTIVE, EXPIRED, CANCELED)"),
+						},
 					},
 				},
 			},
@@ -561,6 +585,9 @@ func (r *genericCommitmentResource) Schema(_ context.Context, _ resource.SchemaR
 						Required:      true,
 						Description:   "Line item ID within the order.",
 						PlanModifiers: requiresReplaceString(),
+						Validators: []validator.String{
+							stringvalidator.LengthAtLeast(1),
+						},
 					},
 					"offer": schema.StringAttribute{
 						Optional:    true,
@@ -571,8 +598,11 @@ func (r *genericCommitmentResource) Schema(_ context.Context, _ resource.SchemaR
 						Description: "Region (can be empty for global Flex CUDs).",
 					},
 					"commitment_amount": schema.Float64Attribute{
-						Optional:    true,
+						Required:    true,
 						Description: "Hourly commitment in USD per hour.",
+						Validators: []validator.Float64{
+							float64GreaterThan(0),
+						},
 					},
 					"state": schema.StringAttribute{
 						Optional:    true,
@@ -655,40 +685,67 @@ func (r *genericCommitmentResource) Schema(_ context.Context, _ resource.SchemaR
 						Required:      true,
 						Description:   "Reservation ID.",
 						PlanModifiers: requiresReplaceString(),
+						Validators: []validator.String{
+							stringvalidator.LengthAtLeast(1),
+						},
 					},
 					"self_link": schema.StringAttribute{
-						Optional:    true,
+						Required:    true,
 						Description: "Server-defined URL for the reservation (e.g. https://www.googleapis.com/compute/v1/projects/my-project/zones/us-central1-a/reservations/my-reservation).",
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(gcpReservationSelfLinkRegex, "self link must be the Compute Engine reservation selfLink URL: https://www.googleapis.com/compute/v1/projects/<project>/zones/<zone>/reservations/<name>"),
+						},
 					},
 					"project_id": schema.StringAttribute{
-						Optional:    true,
+						Required:    true,
 						Description: "GCP project ID that owns the reservation.",
+						Validators: []validator.String{
+							stringvalidator.LengthAtLeast(1),
+						},
 					},
 					"zone": schema.StringAttribute{
-						Optional:    true,
-						Description: "GCP zone of the reservation.",
+						Required:    true,
+						Description: "GCP zone of the reservation (e.g. us-central1-a).",
+						Validators: []validator.String{
+							stringvalidator.LengthAtLeast(1),
+						},
 					},
 					"instance_type": schema.StringAttribute{
 						Required:    true,
 						Description: "Instance type covered by the reservation.",
+						Validators: []validator.String{
+							stringvalidator.LengthAtLeast(1),
+						},
 					},
 					"total_instance_count": schema.Int64Attribute{
 						Required:    true,
 						Description: "Total number of instances reserved.",
+						Validators: []validator.Int64{
+							int64validator.AtLeast(1),
+						},
 					},
 					"in_use_instance_count": schema.Int64Attribute{
 						Optional:    true,
 						Computed:    true,
 						Description: "Number of instances currently in use.",
+						Validators: []validator.Int64{
+							int64validator.AtLeast(0),
+						},
 					},
 					"assured_instance_count": schema.Int64Attribute{
 						Optional:    true,
 						Computed:    true,
 						Description: "Assured count for the reservation.",
+						Validators: []validator.Int64{
+							int64validator.AtLeast(0),
+						},
 					},
 					"state": schema.StringAttribute{
-						Optional:    true,
-						Description: "Runtime state of the reservation (e.g. READY).",
+						Required:    true,
+						Description: "Runtime state of the reservation. Raw Compute Engine status: READY, CREATING, UPDATING, DELETING.",
+						Validators: []validator.String{
+							stringvalidator.OneOf("READY", "CREATING", "UPDATING", "DELETING"),
+						},
 					},
 					"specific_reservation_required": schema.BoolAttribute{
 						Required:    true,
@@ -880,6 +937,15 @@ func (r *genericCommitmentResource) ValidateConfig(ctx context.Context, req reso
 			"region is required for this commitment type",
 			fmt.Sprintf("commitment type %q requires a region; it is only optional for SAVINGS_PLAN and FLEX_CUD", config.Type.ValueString()),
 		)
+	}
+	// Mirrors inventory semantic validation (validateGCPResourceCUDCreation):
+	// a GCP resource CUD must reserve CPU or memory.
+	if d := config.GCPResourceCUDDetails; d != nil &&
+		!d.CPU.IsUnknown() && !d.MemoryMb.IsUnknown() &&
+		d.CPU.ValueInt64() <= 0 && d.MemoryMb.ValueInt64() <= 0 {
+		resp.Diagnostics.AddAttributeError(path.Root("gcp_resource_cud_details"),
+			"Invalid GCP resource CUD",
+			"cpu and memory_mb cannot both be zero — set cpu and/or memory_mb to a positive value")
 	}
 }
 
@@ -1463,6 +1529,39 @@ func (r *genericCommitmentResource) ImportState(ctx context.Context, req resourc
 }
 
 // rfc3339Validator validates that a string attribute is a valid RFC3339 timestamp.
+// float64GreaterThan returns a validator that requires a Float64 value to
+// be strictly greater than min. float64validator has no strict greater-than
+// in v0.19.0 (AtLeast is >=), so this mirrors the API's `double.gt = 0`
+// rule.
+func float64GreaterThan(min float64) validator.Float64 {
+	return float64GreaterThanValidator{min: min}
+}
+
+type float64GreaterThanValidator struct {
+	min float64
+}
+
+func (v float64GreaterThanValidator) Description(_ context.Context) string {
+	return fmt.Sprintf("must be greater than %g", v.min)
+}
+
+func (v float64GreaterThanValidator) MarkdownDescription(ctx context.Context) string {
+	return v.Description(ctx)
+}
+
+func (v float64GreaterThanValidator) ValidateFloat64(_ context.Context, req validator.Float64Request, resp *validator.Float64Response) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() {
+		return
+	}
+	if req.ConfigValue.ValueFloat64() <= v.min {
+		resp.Diagnostics.AddAttributeError(
+			req.Path,
+			"Invalid value",
+			fmt.Sprintf("must be greater than %g, got %g", v.min, req.ConfigValue.ValueFloat64()),
+		)
+	}
+}
+
 type rfc3339Validator struct{}
 
 func (v rfc3339Validator) Description(_ context.Context) string {

@@ -9,6 +9,8 @@ import (
 
 	"github.com/golang/mock/gomock"
 	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -1042,4 +1044,244 @@ resource "castai_commitment" "test" {
   }
 }
 `, name, cudID, organizationID, clusterID)
+}
+
+// ---------------------------------------------------------------------------
+// GCP commitment validation parity with the commitments API.
+// ---------------------------------------------------------------------------
+
+// commitmentNestedAttr returns the schema attribute at block.attr of
+// castai_commitment (e.g. "gcp_resource_cud_details", "plan").
+func commitmentNestedAttr(t *testing.T, block, attr string) schema.Attribute {
+	t.Helper()
+
+	ctx := context.Background()
+	r := newCommitmentResource().(*genericCommitmentResource)
+	schemaResp := fwresource.SchemaResponse{}
+	r.Schema(ctx, fwresource.SchemaRequest{}, &schemaResp)
+
+	nested, ok := schemaResp.Schema.Attributes[block].(schema.SingleNestedAttribute)
+	require.True(t, ok, "%s must be a single nested attribute", block)
+	a, ok := nested.Attributes[attr]
+	require.True(t, ok, "%s.%s must be declared", block, attr)
+	return a
+}
+
+func TestCommitmentSchema_GCPRequiredAttributes(t *testing.T) {
+	t.Parallel()
+
+	required := map[string][]string{
+		"gcp_resource_cud_details": {
+			"cud_id", "plan", "type", "status",
+		},
+		"gcp_capacity_reservation_details": {
+			"id", "self_link", "project_id", "zone", "instance_type",
+			"total_instance_count", "state",
+		},
+		"gcp_flex_cud_details": {
+			"line_item_id", "commitment_amount",
+		},
+	}
+	for block, attrs := range required {
+		for _, attr := range attrs {
+			t.Run(block+"."+attr, func(t *testing.T) {
+				require.True(t, commitmentNestedAttr(t, block, attr).IsRequired(),
+					"%s.%s must be Required", block, attr)
+			})
+		}
+	}
+
+	// Resource amounts stay optional at the attribute level: the API only
+	// requires that cpu and memory are not both zero, checked cross-field in
+	// ValidateConfig.
+	optional := map[string][]string{
+		"gcp_resource_cud_details":         {"cpu", "memory_mb"},
+		"gcp_capacity_reservation_details": {"in_use_instance_count", "assured_instance_count"},
+	}
+	for block, attrs := range optional {
+		for _, attr := range attrs {
+			t.Run(block+"."+attr, func(t *testing.T) {
+				require.True(t, commitmentNestedAttr(t, block, attr).IsOptional(),
+					"%s.%s must stay Optional", block, attr)
+			})
+		}
+	}
+}
+
+func TestCommitmentSchema_GCPFieldValidators(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+
+	cases := []struct {
+		block   string
+		attr    string
+		kind    string // "string" | "int64" | "float64"
+		value   any
+		wantErr bool
+	}{
+		// plan: OneOf of the two defined values (Required covers the
+		// unspecified case; OneOf covers undefined enum values).
+		{"gcp_resource_cud_details", "plan", "string", "TWELVE_MONTH", false},
+		{"gcp_resource_cud_details", "plan", "string", "THIRTY_SIX_MONTH", false},
+		{"gcp_resource_cud_details", "plan", "string", "THIRTY_SIX_MONTHS", true},
+		{"gcp_resource_cud_details", "plan", "string", "CUD_PLAN_UNSPECIFIED", true},
+		// type: GCP API enum value with underscores.
+		{"gcp_resource_cud_details", "type", "string", "GENERAL_PURPOSE_E2", false},
+		{"gcp_resource_cud_details", "type", "string", "COMPUTE_OPTIMIZED_C2D", false},
+		{"gcp_resource_cud_details", "type", "string", "GENERAL PURPOSE E2", true},
+		{"gcp_resource_cud_details", "type", "string", "general_purpose_e2", true},
+		{"gcp_resource_cud_details", "type", "string", "", true},
+		// status: uppercase GCP API value.
+		{"gcp_resource_cud_details", "status", "string", "ACTIVE", false},
+		{"gcp_resource_cud_details", "status", "string", "NOT_YET_ACTIVE", false},
+		{"gcp_resource_cud_details", "status", "string", "Active", true},
+		{"gcp_resource_cud_details", "status", "string", "", true},
+		// cpu / memory_mb: non-negative.
+		{"gcp_resource_cud_details", "cpu", "int64", int64(-1), true},
+		{"gcp_resource_cud_details", "cpu", "int64", int64(0), false},
+		{"gcp_resource_cud_details", "memory_mb", "int64", int64(-1), true},
+		{"gcp_resource_cud_details", "memory_mb", "int64", int64(0), false},
+		// reservation state: raw Compute Engine status.
+		{"gcp_capacity_reservation_details", "state", "string", "READY", false},
+		{"gcp_capacity_reservation_details", "state", "string", "DELETING", false},
+		{"gcp_capacity_reservation_details", "state", "string", "ready", true},
+		{"gcp_capacity_reservation_details", "state", "string", "ACTIVE", true},
+		{"gcp_capacity_reservation_details", "state", "string", "", true},
+		// self_link: Compute Engine reservation selfLink URL.
+		{"gcp_capacity_reservation_details", "self_link", "string",
+			"https://www.googleapis.com/compute/v1/projects/my-project/zones/us-central1-a/reservations/my-reservation", false},
+		{"gcp_capacity_reservation_details", "self_link", "string", "", true},
+		{"gcp_capacity_reservation_details", "self_link", "string", "https://example.com/reservations/r", true},
+		{"gcp_capacity_reservation_details", "self_link", "string",
+			"https://compute.googleapis.com/compute/v1/projects/p/zones/z/reservations/r", true},
+		{"gcp_capacity_reservation_details", "self_link", "string",
+			"https://www.googleapis.com/compute/v1/projects/p/regions/us-central1/reservations/r", true},
+		// identifier strings: non-empty.
+		{"gcp_resource_cud_details", "cud_id", "string", "", true},
+		{"gcp_resource_cud_details", "cud_id", "string", "x", false},
+		{"gcp_capacity_reservation_details", "id", "string", "", true},
+		{"gcp_capacity_reservation_details", "id", "string", "x", false},
+		{"gcp_flex_cud_details", "line_item_id", "string", "", true},
+		{"gcp_flex_cud_details", "line_item_id", "string", "x", false},
+		{"gcp_capacity_reservation_details", "project_id", "string", "", true},
+		{"gcp_capacity_reservation_details", "project_id", "string", "x", false},
+		{"gcp_capacity_reservation_details", "zone", "string", "", true},
+		{"gcp_capacity_reservation_details", "zone", "string", "x", false},
+		{"gcp_capacity_reservation_details", "instance_type", "string", "", true},
+		{"gcp_capacity_reservation_details", "instance_type", "string", "x", false},
+		// reservation counts.
+		{"gcp_capacity_reservation_details", "total_instance_count", "int64", int64(0), true},
+		{"gcp_capacity_reservation_details", "total_instance_count", "int64", int64(1), false},
+		{"gcp_capacity_reservation_details", "in_use_instance_count", "int64", int64(-1), true},
+		{"gcp_capacity_reservation_details", "in_use_instance_count", "int64", int64(0), false},
+		{"gcp_capacity_reservation_details", "assured_instance_count", "int64", int64(-1), true},
+		{"gcp_capacity_reservation_details", "assured_instance_count", "int64", int64(0), false},
+		// flex commitment amount: strictly positive.
+		{"gcp_flex_cud_details", "commitment_amount", "float64", float64(0), true},
+		{"gcp_flex_cud_details", "commitment_amount", "float64", float64(-1), true},
+		{"gcp_flex_cud_details", "commitment_amount", "float64", 0.01, false},
+	}
+
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("%s.%s = %v", tc.block, tc.attr, tc.value), func(t *testing.T) {
+			a := commitmentNestedAttr(t, tc.block, tc.attr)
+			var gotErr bool
+			switch tc.kind {
+			case "string":
+				sa, ok := a.(schema.StringAttribute)
+				require.True(t, ok, "expected StringAttribute")
+				resp := &validator.StringResponse{}
+				for _, v := range sa.Validators {
+					v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue(tc.value.(string))}, resp)
+				}
+				gotErr = resp.Diagnostics.HasError()
+			case "int64":
+				ia, ok := a.(schema.Int64Attribute)
+				require.True(t, ok, "expected Int64Attribute")
+				resp := &validator.Int64Response{}
+				for _, v := range ia.Validators {
+					v.ValidateInt64(ctx, validator.Int64Request{ConfigValue: types.Int64Value(tc.value.(int64))}, resp)
+				}
+				gotErr = resp.Diagnostics.HasError()
+			case "float64":
+				fa, ok := a.(schema.Float64Attribute)
+				require.True(t, ok, "expected Float64Attribute")
+				resp := &validator.Float64Response{}
+				for _, v := range fa.Validators {
+					v.ValidateFloat64(ctx, validator.Float64Request{ConfigValue: types.Float64Value(tc.value.(float64))}, resp)
+				}
+				gotErr = resp.Diagnostics.HasError()
+			default:
+				t.Fatalf("unknown kind %q", tc.kind)
+			}
+			require.Equal(t, tc.wantErr, gotErr, "%s.%s = %v", tc.block, tc.attr, tc.value)
+		})
+	}
+}
+
+func TestFloat64GreaterThanValidator(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	v := float64GreaterThan(0)
+
+	t.Run("null value is skipped", func(t *testing.T) {
+		resp := &validator.Float64Response{}
+		v.ValidateFloat64(ctx, validator.Float64Request{ConfigValue: types.Float64Null()}, resp)
+		require.False(t, resp.Diagnostics.HasError())
+	})
+
+	t.Run("unknown value is skipped", func(t *testing.T) {
+		resp := &validator.Float64Response{}
+		v.ValidateFloat64(ctx, validator.Float64Request{ConfigValue: types.Float64Unknown()}, resp)
+		require.False(t, resp.Diagnostics.HasError())
+	})
+
+	t.Run("zero is rejected", func(t *testing.T) {
+		resp := &validator.Float64Response{}
+		v.ValidateFloat64(ctx, validator.Float64Request{ConfigValue: types.Float64Value(0)}, resp)
+		require.True(t, resp.Diagnostics.HasError())
+	})
+}
+
+func TestValidateConfig_GCPResourceCUDReservesCPUOrMemory(t *testing.T) {
+	ctx := context.Background()
+
+	newModel := func(cpu, memory basetypes.Int64Value) commitmentModel {
+		return commitmentModel{
+			Name:      types.StringValue("test-cud"),
+			Cloud:     types.StringValue("GCP"),
+			Region:    types.StringValue("us-central1"),
+			Type:      types.StringValue(string(pricing.CommitmentTypeRESOURCECUD)),
+			StartTime: types.StringValue("2026-01-01T00:00:00Z"),
+			GCPResourceCUDDetails: &gcpResourceCUDDetailsModel{
+				CUDID:    types.StringValue("123456789"),
+				Plan:     types.StringValue("TWELVE_MONTH"),
+				Type:     types.StringValue("GENERAL_PURPOSE_E2"),
+				Status:   types.StringValue("ACTIVE"),
+				CPU:      cpu,
+				MemoryMb: memory,
+			},
+		}
+	}
+
+	tests := []struct {
+		name        string
+		commitment  commitmentModel
+		expectError bool
+	}{
+		{"both zero is rejected", newModel(types.Int64Value(0), types.Int64Value(0)), true},
+		{"both null is rejected", newModel(types.Int64Null(), types.Int64Null()), true},
+		{"cpu only is accepted", newModel(types.Int64Value(32), types.Int64Null()), false},
+		{"memory only is accepted", newModel(types.Int64Null(), types.Int64Value(131072)), false},
+		{"cpu unknown is skipped", newModel(types.Int64Unknown(), types.Int64Value(0)), false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			hasError := validateConfigForTest(t, ctx, tt.commitment)
+			require.Equal(t, tt.expectError, hasError)
+		})
+	}
 }
