@@ -298,7 +298,7 @@ resource "castai_commitment" "bulk_gcp_cuds" {
 - `end_time` (String) End time of the commitment (RFC3339).
 - `gcp_capacity_reservation_details` (Attributes) GCP capacity reservation details. Required when type is ON_DEMAND_CAPACITY_RESERVATION on GCP. (see [below for nested schema](#nestedatt--gcp_capacity_reservation_details))
 - `gcp_flex_cud_details` (Attributes) GCP Flex CUD details. Required when type is FLEX_CUD. (see [below for nested schema](#nestedatt--gcp_flex_cud_details))
-- `gcp_resource_cud_details` (Attributes) GCP Resource CUD details. Required when type is RESOURCE_CUD. (see [below for nested schema](#nestedatt--gcp_resource_cud_details))
+- `gcp_resource_cud_details` (Attributes) GCP Resource CUD details. Required when type is RESOURCE_CUD. At least one of cpu or memory_mb must be positive. (see [below for nested schema](#nestedatt--gcp_resource_cud_details))
 - `organization_id` (String) CAST AI organization ID. If not provided, the organization from the provider configuration is used.
 - `prioritization` (Boolean) If enabled, resources used by lower-priority clusters are ignored.
 - `region` (String) Region where the commitment is applicable. Not required for region-agnostic commitment types such as Compute Savings Plans.
@@ -447,8 +447,12 @@ Required:
 
 - `id` (String) Reservation ID.
 - `instance_type` (String) Instance type covered by the reservation.
+- `project_id` (String) GCP project ID that owns the reservation.
+- `self_link` (String) Server-defined URL for the reservation (e.g. https://www.googleapis.com/compute/v1/projects/my-project/zones/us-central1-a/reservations/my-reservation).
 - `specific_reservation_required` (Boolean) Whether the reservation requires specific reservation affinity. Set to true for targeted reservations, false for automatic (open) reservations.
+- `state` (String) Runtime state of the reservation. Raw Compute Engine status: READY, CREATING, UPDATING, DELETING.
 - `total_instance_count` (Number) Total number of instances reserved.
+- `zone` (String) GCP zone of the reservation (e.g. us-central1-a).
 
 Optional:
 
@@ -457,11 +461,7 @@ Optional:
 - `in_use_instance_count` (Number) Number of instances currently in use.
 - `local_ssds` (Attributes List) Local SSD disks reserved VMs must match exactly. (see [below for nested schema](#nestedatt--gcp_capacity_reservation_details--local_ssds))
 - `min_cpu_platform` (String) Minimum CPU platform the reserved VMs require (e.g. Intel Cascade Lake).
-- `project_id` (String) GCP project ID that owns the reservation.
-- `self_link` (String) Server-defined URL for the reservation (e.g. https://www.googleapis.com/compute/v1/projects/my-project/zones/us-central1-a/reservations/my-reservation).
 - `share_settings` (Attributes) Reservation sharing settings. (see [below for nested schema](#nestedatt--gcp_capacity_reservation_details--share_settings))
-- `state` (String) Runtime state of the reservation (e.g. READY).
-- `zone` (String) GCP zone of the reservation.
 
 <a id="nestedatt--gcp_capacity_reservation_details--accelerators"></a>
 ### Nested Schema for `gcp_capacity_reservation_details.accelerators`
@@ -499,11 +499,11 @@ Optional:
 
 Required:
 
+- `commitment_amount` (Number) Hourly commitment in USD per hour.
 - `line_item_id` (String) Line item ID within the order.
 
 Optional:
 
-- `commitment_amount` (Number) Hourly commitment in USD per hour.
 - `display_name` (String) User-specified display name.
 - `offer` (String) Offer identifier.
 - `order_name` (String) Resource name of the order.
@@ -518,14 +518,14 @@ Optional:
 Required:
 
 - `cud_id` (String) CUD ID from GCP.
+- `plan` (String) CUD plan. One of: TWELVE_MONTH, THIRTY_SIX_MONTH.
+- `status` (String) Commitment status. Uppercase GCP API value, e.g. ACTIVE, NOT_YET_ACTIVE, EXPIRED, CANCELED.
+- `type` (String) GCP commitment type (e.g. COMPUTE_OPTIMIZED_C2D).
 
 Optional:
 
 - `cpu` (Number) Committed CPU count.
 - `memory_mb` (Number) Committed memory in MB.
-- `plan` (String) CUD plan. One of: TWELVE_MONTH, THIRTY_SIX_MONTH.
-- `status` (String) Commitment status (e.g. ACTIVE).
-- `type` (String) GCP commitment type (e.g. COMPUTE_OPTIMIZED_C2D).
 
 ## Import
 
