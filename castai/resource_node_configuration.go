@@ -610,7 +610,12 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 						"secure_boot": {
 							Type:        schema.TypeBool,
 							Optional:    true,
-							Description: "Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. Defaults to mirroring cast-pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))",
+							Description: "Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))",
+						},
+						"enable_private_nodes": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.",
 						},
 						"zones": {
 							Type:     schema.TypeList,
@@ -1775,6 +1780,9 @@ func clearGKEFieldsAbsentFromConfig(cfg *sdk.NodeconfigV1GKEConfig, rawConfig ct
 	if !rawConfigHasField(rawConfig, FieldNodeConfigurationGKE, "secure_boot") {
 		cfg.SecureBoot = nil
 	}
+	if !rawConfigHasField(rawConfig, FieldNodeConfigurationGKE, "enable_private_nodes") {
+		cfg.EnablePrivateNodes = nil
+	}
 }
 
 func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
@@ -1803,6 +1811,9 @@ func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 	}
 	if v, ok := obj["secure_boot"].(bool); ok {
 		out.SecureBoot = toPtr(v)
+	}
+	if v, ok := obj["enable_private_nodes"].(bool); ok {
+		out.EnablePrivateNodes = toPtr(v)
 	}
 	if v, ok := obj["zones"].([]interface{}); ok {
 		out.Zones = toPtr(toStringList(v))
@@ -1946,6 +1957,9 @@ func flattenGKEConfig(config *sdk.NodeconfigV1GKEConfig) []map[string]interface{
 	}
 	if v := config.SecureBoot; v != nil {
 		m["secure_boot"] = *v
+	}
+	if v := config.EnablePrivateNodes; v != nil {
+		m["enable_private_nodes"] = *v
 	}
 	if v := config.Zones; v != nil {
 		m["zones"] = *v
