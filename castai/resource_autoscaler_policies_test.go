@@ -8,6 +8,7 @@ import (
 	"os"
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -75,9 +76,10 @@ func expectUpdateCapture(t *testing.T, mockClient *mock_cluster_autoscaler_v2.Mo
 
 func testAutoscalerPoliciesV2() *cluster_autoscaler_v2.PoliciesV2 {
 	return &cluster_autoscaler_v2.PoliciesV2{
-		Enabled:    lo.ToPtr(true),
-		ScopedMode: lo.ToPtr(true),
-		Version:    lo.ToPtr("v5"),
+		Enabled:                           lo.ToPtr(true),
+		ScopedMode:                        lo.ToPtr(true),
+		SoftZonalTopologySpreadingEnabled: lo.ToPtr(false),
+		Version:                           lo.ToPtr("v5"),
 		ClusterLimits: &cluster_autoscaler_v2.ClusterLimitsPolicy{
 			Enabled: lo.ToPtr(true),
 			Cpu: &cluster_autoscaler_v2.ClusterLimitsCpu{
@@ -182,9 +184,14 @@ func TestResourceAutoscalerPolicies_Create(t *testing.T) {
 	r := newAutoscalerPoliciesResourceWithMock(mockClient)
 	schemaResp := autoscalerPoliciesTestSchema(t, r)
 
+	// Mirrors the framework's create-time plan value for an Optional+Computed
+	// attribute without a default: unknown, not null.
+	planModel := testAutoscalerPoliciesPlanModel(clusterID)
+	planModel.SoftZonalTopologySpreadingEnabled = types.BoolUnknown()
+
 	req := resource.CreateRequest{
 		Plan: tfsdk.Plan{
-			Raw:    autoscalerPoliciesPlanValue(t, schemaResp, testAutoscalerPoliciesPlanModel(clusterID)),
+			Raw:    autoscalerPoliciesPlanValue(t, schemaResp, planModel),
 			Schema: schemaResp.Schema,
 		},
 	}
@@ -204,6 +211,9 @@ func TestResourceAutoscalerPolicies_Create(t *testing.T) {
 	require.NotNil(t, capturedBody.Version)
 	require.Equal(t, "v5", *capturedBody.Version)
 
+	// soft_zonal_topology_spreading_enabled is unconfigured; it must stay out of the payload.
+	require.Nil(t, capturedBody.SoftZonalTopologySpreadingEnabled)
+
 	// Field-level expand and flatten coverage lives in the policiesFromModel
 	// and Read tests; this asserts the create plumbing.
 	var state autoscalerPoliciesModel
@@ -216,6 +226,11 @@ func TestResourceAutoscalerPolicies_Create(t *testing.T) {
 	require.Len(t, state.ClusterLimits, 1)
 	require.Len(t, state.NodeDownscaler, 1)
 	require.Len(t, state.UnschedulablePods, 1)
+
+	// The server materializes its default (false) even though the payload
+	// omitted the field.
+	require.False(t, state.SoftZonalTopologySpreadingEnabled.IsNull())
+	require.False(t, state.SoftZonalTopologySpreadingEnabled.ValueBool())
 }
 
 func TestResourceAutoscalerPolicies_Create_NoExistingPolicies(t *testing.T) {
@@ -667,6 +682,256 @@ func TestResourceAutoscalerPolicies_policiesFromModel_SectionWithNullFields(t *t
 	r.Nil(policies.NodeDownscaler.EmptyNodesDelay)
 }
 
+// Omitted API values default to false on refresh and post-apply paths so
+// the Optional+Computed attribute does not recur as an unknown plan value.
+func TestResourceAutoscalerPolicies_Read_SoftZonalTopologySpreadingOmitted(t *testing.T) {
+	t.Parallel()
+
+	clusterID := autoscalerPoliciesTestClusterID
+
+	tests := []struct {
+		name       string
+		inResponse *bool
+	}{
+		{name: "omitted in response", inResponse: nil},
+		{name: "true in response", inResponse: lo.ToPtr(true)},
+		{name: "false in response", inResponse: lo.ToPtr(false)},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			policies := &cluster_autoscaler_v2.PoliciesV2{
+				Enabled:                           lo.ToPtr(true),
+				SoftZonalTopologySpreadingEnabled: tt.inResponse,
+				Version:                           lo.ToPtr("v5"),
+			}
+
+			prior := autoscalerPoliciesModel{
+				ID:        types.StringValue(clusterID),
+				ClusterID: types.StringValue(clusterID),
+				Enabled:   types.BoolValue(true),
+			}
+			refreshed := refreshedState(clusterID, policies, prior)
+			stateAfterWrite := stateFromResponse(clusterID, policies, autoscalerPoliciesModel{})
+
+			r := require.New(t)
+			if tt.inResponse == nil {
+				r.False(refreshed.SoftZonalTopologySpreadingEnabled.IsNull())
+				r.False(refreshed.SoftZonalTopologySpreadingEnabled.ValueBool())
+				r.False(stateAfterWrite.SoftZonalTopologySpreadingEnabled.IsNull())
+				r.False(stateAfterWrite.SoftZonalTopologySpreadingEnabled.ValueBool())
+				return
+			}
+			r.False(refreshed.SoftZonalTopologySpreadingEnabled.IsNull())
+			r.Equal(*tt.inResponse, refreshed.SoftZonalTopologySpreadingEnabled.ValueBool())
+			r.False(stateAfterWrite.SoftZonalTopologySpreadingEnabled.IsNull())
+			r.Equal(*tt.inResponse, stateAfterWrite.SoftZonalTopologySpreadingEnabled.ValueBool())
+		})
+	}
+}
+
+// Soft zonal topology spreading update behaviors: the configured value
+// lands in the payload and state, and the persistence guard holds.
+func TestResourceAutoscalerPolicies_Update_SoftZonalTopologySpreading(t *testing.T) {
+	t.Parallel()
+
+	clusterID := autoscalerPoliciesTestClusterID
+
+	t.Run("persistence guard", func(t *testing.T) {
+		tests := []struct {
+			name         string
+			updateResp   *cluster_autoscaler_v2.PoliciesV2
+			readBackResp *cluster_autoscaler_v2.PoliciesV2
+			expectErr    bool
+		}{
+			{
+				// The update response omits the field; the read-back confirms
+				// the sent value while deliberately differing in the
+				// PATCH-authoritative fields so whole-response substitution
+				// fails the assertions below.
+				name: "read-back confirms an omitted response",
+				updateResp: func() *cluster_autoscaler_v2.PoliciesV2 {
+					resp := testAutoscalerPoliciesV2()
+					resp.SoftZonalTopologySpreadingEnabled = nil // pre-deploy backends omit the field
+					return resp
+				}(),
+				readBackResp: func() *cluster_autoscaler_v2.PoliciesV2 {
+					resp := testAutoscalerPoliciesV2()
+					resp.Enabled = lo.ToPtr(false)
+					resp.Version = lo.ToPtr("v99")
+					resp.SoftZonalTopologySpreadingEnabled = lo.ToPtr(true)
+					return resp
+				}(),
+			},
+			{
+				// The update response disagrees (false vs the sent true) and
+				// the read-back omits the field entirely.
+				name:       "read-back that omits or disagrees fails the apply",
+				updateResp: testAutoscalerPoliciesV2(),
+				readBackResp: func() *cluster_autoscaler_v2.PoliciesV2 {
+					resp := testAutoscalerPoliciesV2()
+					resp.SoftZonalTopologySpreadingEnabled = nil
+					return resp
+				}(),
+				expectErr: true,
+			},
+		}
+
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+				capturedBody := expectUpdateCapture(t, mockClient, tt.updateResp)
+				mockClient.EXPECT().
+					PoliciesV2APIGetClusterPoliciesWithResponse(mock.Anything, clusterID).
+					Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
+						HTTPResponse: okHTTPResponse(),
+						JSON200:      tt.readBackResp,
+					}, nil)
+
+				r := newAutoscalerPoliciesResourceWithMock(mockClient)
+
+				plan := autoscalerPoliciesModel{
+					ClusterID:                         types.StringValue(clusterID),
+					Enabled:                           types.BoolValue(true),
+					SoftZonalTopologySpreadingEnabled: types.BoolValue(true),
+					Version:                           types.StringValue("v5"),
+				}
+				policies, diags := r.upsert(context.Background(), clusterID, &plan)
+
+				req := require.New(t)
+				req.NotNil(capturedBody.SoftZonalTopologySpreadingEnabled)
+
+				if !tt.expectErr {
+					req.False(diags.HasError())
+					req.NotNil(policies.SoftZonalTopologySpreadingEnabled)
+					req.True(*policies.SoftZonalTopologySpreadingEnabled)
+					// Only the guarded field is adopted from the read-back.
+					req.True(*policies.Enabled)
+					req.Equal("v5", *policies.Version)
+					return
+				}
+
+				req.True(diags.HasError())
+				persisted := false
+				for _, d := range diags.Errors() {
+					if d.Summary() == "Failed to update autoscaler policies" && strings.Contains(d.Detail(), "soft_zonal_topology_spreading_enabled") {
+						persisted = true
+					}
+				}
+				req.True(persisted, "expected a diagnostic naming soft_zonal_topology_spreading_enabled, got: %v", diags.Errors())
+			})
+		}
+	})
+
+	t.Run("config omits the attribute", func(t *testing.T) {
+		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+		stored := testAutoscalerPoliciesV2()
+		stored.SoftZonalTopologySpreadingEnabled = lo.ToPtr(true)
+		capturedBody := expectUpdateCapture(t, mockClient, stored)
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+		schemaResp := autoscalerPoliciesTestSchema(t, r)
+
+		// UseStateForUnknown mirrors the real update plan shape: the config
+		// omits the attribute, the prior state holds the stored value.
+		planModel := testAutoscalerPoliciesPlanModel(clusterID)
+		planModel.ID = types.StringValue(clusterID)
+		planModel.Version = types.StringValue("v5")
+		planModel.SoftZonalTopologySpreadingEnabled = types.BoolValue(true)
+
+		configModel := testAutoscalerPoliciesPlanModel(clusterID)
+		configModel.ID = types.StringValue(clusterID)
+		configModel.Version = types.StringValue("v5")
+		configModel.SoftZonalTopologySpreadingEnabled = types.BoolNull()
+
+		updateReq := resource.UpdateRequest{
+			Config: tfsdk.Config{Raw: autoscalerPoliciesPlanValue(t, schemaResp, configModel), Schema: schemaResp.Schema},
+			Plan:   tfsdk.Plan{Raw: autoscalerPoliciesPlanValue(t, schemaResp, planModel), Schema: schemaResp.Schema},
+			State:  tfsdk.State{Raw: autoscalerPoliciesPlanValue(t, schemaResp, planModel), Schema: schemaResp.Schema},
+		}
+		resp := resource.UpdateResponse{
+			State: tfsdk.State{Raw: autoscalerPoliciesNullValue(t, schemaResp), Schema: schemaResp.Schema},
+		}
+
+		r.Update(context.Background(), updateReq, &resp)
+
+		req := require.New(t)
+		req.False(resp.Diagnostics.HasError(), "update diagnostics: %v", resp.Diagnostics)
+		req.Nil(capturedBody.SoftZonalTopologySpreadingEnabled)
+	})
+
+	t.Run("config sets the attribute", func(t *testing.T) {
+		mockClient := mock_cluster_autoscaler_v2.NewMockClientWithResponsesInterface(t)
+		stored := testAutoscalerPoliciesV2()
+		stored.SoftZonalTopologySpreadingEnabled = lo.ToPtr(true)
+		capturedBody := expectUpdateCapture(t, mockClient, stored)
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+		schemaResp := autoscalerPoliciesTestSchema(t, r)
+
+		planModel := testAutoscalerPoliciesPlanModel(clusterID)
+		planModel.ID = types.StringValue(clusterID)
+		planModel.Version = types.StringValue("v5")
+		planModel.SoftZonalTopologySpreadingEnabled = types.BoolValue(true)
+
+		configModel := testAutoscalerPoliciesPlanModel(clusterID)
+		configModel.ID = types.StringValue(clusterID)
+		configModel.Version = types.StringValue("v5")
+		configModel.SoftZonalTopologySpreadingEnabled = types.BoolValue(true)
+
+		updateReq := resource.UpdateRequest{
+			Config: tfsdk.Config{Raw: autoscalerPoliciesPlanValue(t, schemaResp, configModel), Schema: schemaResp.Schema},
+			Plan:   tfsdk.Plan{Raw: autoscalerPoliciesPlanValue(t, schemaResp, planModel), Schema: schemaResp.Schema},
+			State:  tfsdk.State{Raw: autoscalerPoliciesPlanValue(t, schemaResp, planModel), Schema: schemaResp.Schema},
+		}
+		resp := resource.UpdateResponse{
+			State: tfsdk.State{Raw: autoscalerPoliciesNullValue(t, schemaResp), Schema: schemaResp.Schema},
+		}
+
+		r.Update(context.Background(), updateReq, &resp)
+
+		req := require.New(t)
+		req.False(resp.Diagnostics.HasError(), "update diagnostics: %v", resp.Diagnostics)
+		req.NotNil(capturedBody.SoftZonalTopologySpreadingEnabled)
+		req.True(*capturedBody.SoftZonalTopologySpreadingEnabled)
+
+		var state autoscalerPoliciesModel
+		stateDiags := resp.State.Get(context.Background(), &state)
+		req.False(stateDiags.HasError(), "state decode diagnostics: %v", stateDiags)
+		// The configured value lands in state.
+		req.False(state.SoftZonalTopologySpreadingEnabled.IsNull())
+		req.True(state.SoftZonalTopologySpreadingEnabled.ValueBool())
+	})
+}
+
+// Hand-patched pending regeneration; pin the wire key so a regen that
+// renames or drops the field fails here first.
+func TestPoliciesV2_SoftZonalTopologySpreadingWireKey(t *testing.T) {
+	tests := []struct {
+		name     string
+		value    *bool
+		expected string
+	}{
+		{name: "true marshals under the wire key", value: lo.ToPtr(true), expected: `{"softZonalTopologySpreadingEnabled":true}`},
+		{name: "false marshals under the wire key", value: lo.ToPtr(false), expected: `{"softZonalTopologySpreadingEnabled":false}`},
+		{name: "absent stays out of the payload", value: nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			payload, err := json.Marshal(cluster_autoscaler_v2.PoliciesV2{SoftZonalTopologySpreadingEnabled: tt.value})
+
+			r := require.New(t)
+			r.NoError(err)
+			if tt.expected == "" {
+				r.NotContains(string(payload), "softZonalTopologySpreadingEnabled")
+				return
+			}
+			r.JSONEq(tt.expected, string(payload))
+		})
+	}
+}
+
 // autoscalerPoliciesNestedAttr returns the attribute at blocks.../attr.
 func autoscalerPoliciesNestedAttr(t *testing.T, path ...string) schema.Attribute {
 	t.Helper()
@@ -806,6 +1071,30 @@ func TestResourceAutoscalerPolicies_ModifyPlan_SettlesVersionWhenConverged(t *te
 		req := resource.ModifyPlanRequest{
 			Plan:  tfsdk.Plan{Raw: autoscalerPoliciesPlanValue(t, schemaResp, plan), Schema: schemaResp.Schema},
 			State: tfsdk.State{Raw: autoscalerPoliciesPlanValue(t, schemaResp, state), Schema: schemaResp.Schema},
+		}
+		resp := resource.ModifyPlanResponse{Plan: req.Plan}
+
+		r.ModifyPlan(context.Background(), req, &resp)
+
+		require.False(t, resp.Diagnostics.HasError(), "modify plan diagnostics: %v", resp.Diagnostics)
+
+		var modified autoscalerPoliciesModel
+		diags := resp.Plan.Get(context.Background(), &modified)
+		require.False(t, diags.HasError(), "plan decode diagnostics: %v", diags)
+		require.True(t, modified.Version.IsUnknown())
+	})
+
+	t.Run("keeps the version unknown when soft_zonal_topology_spreading_enabled changed", func(t *testing.T) {
+		plan := state
+		plan.Version = types.StringUnknown()
+		plan.SoftZonalTopologySpreadingEnabled = types.BoolValue(true)
+
+		prior := state
+		prior.SoftZonalTopologySpreadingEnabled = types.BoolNull()
+
+		req := resource.ModifyPlanRequest{
+			Plan:  tfsdk.Plan{Raw: autoscalerPoliciesPlanValue(t, schemaResp, plan), Schema: schemaResp.Schema},
+			State: tfsdk.State{Raw: autoscalerPoliciesPlanValue(t, schemaResp, prior), Schema: schemaResp.Schema},
 		}
 		resp := resource.ModifyPlanResponse{Plan: req.Plan}
 
@@ -1162,16 +1451,17 @@ func TestResourceAutoscalerPolicies_Read_AfterImport(t *testing.T) {
 // autoscalerPoliciesAccSettings holds the knobs for the V2 policies acceptance
 // test configs.
 type autoscalerPoliciesAccSettings struct {
-	Enabled                  bool
-	ScopedMode               bool
-	ClusterLimitsEnabled     bool
-	MinCores                 int
-	MaxCores                 int
-	EmptyNodesEnabled        bool
-	EmptyNodesDelay          string
-	UnschedulablePodsEnabled bool
-	PartialTemplateMatching  bool
-	PodPinnerEnabled         bool
+	Enabled                    bool
+	ScopedMode                 bool
+	SoftZonalTopologySpreading *bool
+	ClusterLimitsEnabled       bool
+	MinCores                   int
+	MaxCores                   int
+	EmptyNodesEnabled          bool
+	EmptyNodesDelay            string
+	UnschedulablePodsEnabled   bool
+	PartialTemplateMatching    bool
+	PodPinnerEnabled           bool
 }
 
 // TestAccEKS_ResourceAutoscalerPolicies_basic covers the V2 autoscaler policies
@@ -1290,6 +1580,63 @@ func TestAccEKS_ResourceAutoscalerPolicies_omittedDefaults(t *testing.T) {
 	})
 }
 
+// TestAccEKS_ResourceAutoscalerPolicies_softZonalTopologySpreading covers the tri-state
+// contract end-to-end; the sticky field leaves the shared cluster set to false.
+func TestAccEKS_ResourceAutoscalerPolicies_softZonalTopologySpreading(t *testing.T) {
+	rName := fmt.Sprintf("%v-policies-softzonal-%v", ResourcePrefix, acctest.RandString(8))
+	clusterName, _ := lo.Coalesce(os.Getenv("CLUSTER_NAME"), "core-tf-acc-21-08-2025")
+
+	enabled := autoscalerPoliciesAccSettings{
+		Enabled:                    true,
+		SoftZonalTopologySpreading: lo.ToPtr(true),
+		ClusterLimitsEnabled:       true,
+		MinCores:                   1,
+		MaxCores:                   100,
+		EmptyNodesEnabled:          true,
+		EmptyNodesDelay:            "120s",
+		UnschedulablePodsEnabled:   true,
+		PartialTemplateMatching:    true,
+		PodPinnerEnabled:           false,
+	}
+	unset := enabled
+	unset.SoftZonalTopologySpreading = nil
+	unset.ScopedMode = true
+	disabled := enabled
+	disabled.SoftZonalTopologySpreading = lo.ToPtr(false)
+
+	tfresource.Test(t, tfresource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		ExternalProviders: map[string]tfresource.ExternalProvider{
+			"aws": {
+				Source:            "hashicorp/aws",
+				VersionConstraint: "~> 5.0",
+			},
+		},
+		Steps: []tfresource.TestStep{
+			// Step 1: set the field explicitly; it round-trips through the API.
+			{
+				Config: testAccAutoscalerPoliciesConfig(rName, clusterName, enabled),
+				Check:  testAccCheckAutoscalerPolicies(enabled),
+			},
+			// Step 2: omit the field and change scoped_mode to force a PATCH;
+			// the payload omits the field and the server keeps the stored value.
+			{
+				Config: testAccAutoscalerPoliciesConfig(rName, clusterName, unset),
+				Check: tfresource.ComposeTestCheckFunc(
+					tfresource.TestCheckResourceAttr("castai_autoscaler_policies.test", "scoped_mode", "true"),
+					tfresource.TestCheckResourceAttr("castai_autoscaler_policies.test", "soft_zonal_topology_spreading_enabled", "true"),
+				),
+			},
+			// Step 3: an explicit false replaces the stored true.
+			{
+				Config: testAccAutoscalerPoliciesConfig(rName, clusterName, disabled),
+				Check:  testAccCheckAutoscalerPolicies(disabled),
+			},
+		},
+	})
+}
+
 // Invalid configs fail at validate time, before Configure: no cluster or credentials needed.
 func TestAccEKS_ResourceAutoscalerPolicies_invalidConfig(t *testing.T) {
 	steps := []struct {
@@ -1329,12 +1676,16 @@ resource "castai_autoscaler_policies" "test" {
 }
 
 func testAccAutoscalerPoliciesConfig(rName, clusterName string, s autoscalerPoliciesAccSettings) string {
+	softZonalLine := ""
+	if s.SoftZonalTopologySpreading != nil {
+		softZonalLine = fmt.Sprintf("\n  soft_zonal_topology_spreading_enabled = %t", *s.SoftZonalTopologySpreading)
+	}
 	return ConfigCompose(testAccEKSClusterConfig(rName, clusterName), fmt.Sprintf(`
 resource "castai_autoscaler_policies" "test" {
   cluster_id = castai_eks_cluster.test.id
 
   enabled     = %t
-  scoped_mode = %t
+  scoped_mode = %t%s
 
   cluster_limits {
     enabled = %t
@@ -1359,7 +1710,7 @@ resource "castai_autoscaler_policies" "test" {
     }
   }
 }
-`, s.Enabled, s.ScopedMode, s.ClusterLimitsEnabled, s.MaxCores, s.MinCores,
+`, s.Enabled, s.ScopedMode, softZonalLine, s.ClusterLimitsEnabled, s.MaxCores, s.MinCores,
 		s.EmptyNodesEnabled, s.EmptyNodesDelay, s.UnschedulablePodsEnabled, s.PartialTemplateMatching, s.PodPinnerEnabled))
 }
 
@@ -1397,7 +1748,7 @@ resource "castai_autoscaler_policies" "test" {
 func testAccCheckAutoscalerPolicies(s autoscalerPoliciesAccSettings) tfresource.TestCheckFunc {
 	resourceName := "castai_autoscaler_policies.test"
 
-	return tfresource.ComposeTestCheckFunc(
+	checks := []tfresource.TestCheckFunc{
 		tfresource.TestCheckResourceAttrSet(resourceName, "cluster_id"),
 		tfresource.TestCheckResourceAttrSet(resourceName, "id"),
 		tfresource.TestCheckResourceAttrSet(resourceName, "version"),
@@ -1411,5 +1762,9 @@ func testAccCheckAutoscalerPolicies(s autoscalerPoliciesAccSettings) tfresource.
 		tfresource.TestCheckResourceAttr(resourceName, "unschedulable_pods.0.enabled", strconv.FormatBool(s.UnschedulablePodsEnabled)),
 		tfresource.TestCheckResourceAttr(resourceName, "unschedulable_pods.0.partial_template_matching_enabled", strconv.FormatBool(s.PartialTemplateMatching)),
 		tfresource.TestCheckResourceAttr(resourceName, "unschedulable_pods.0.pod_pinner.0.enabled", strconv.FormatBool(s.PodPinnerEnabled)),
-	)
+	}
+	if s.SoftZonalTopologySpreading != nil {
+		checks = append(checks, tfresource.TestCheckResourceAttr(resourceName, "soft_zonal_topology_spreading_enabled", strconv.FormatBool(*s.SoftZonalTopologySpreading)))
+	}
+	return tfresource.ComposeTestCheckFunc(checks...)
 }

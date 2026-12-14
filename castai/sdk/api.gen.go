@@ -59,6 +59,13 @@ const (
 	CastaiInventoryV1beta1AttachableGPUDeviceManufacturerUNKNOWN CastaiInventoryV1beta1AttachableGPUDeviceManufacturer = "UNKNOWN"
 )
 
+// Defines values for CastaiInventoryV1beta1AzureCapacityReservationType.
+const (
+	CastaiInventoryV1beta1AzureCapacityReservationTypeAZURECAPACITYRESERVATIONTYPEOPEN        CastaiInventoryV1beta1AzureCapacityReservationType = "AZURE_CAPACITY_RESERVATION_TYPE_OPEN"
+	CastaiInventoryV1beta1AzureCapacityReservationTypeAZURECAPACITYRESERVATIONTYPETARGETED    CastaiInventoryV1beta1AzureCapacityReservationType = "AZURE_CAPACITY_RESERVATION_TYPE_TARGETED"
+	CastaiInventoryV1beta1AzureCapacityReservationTypeAZURECAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1AzureCapacityReservationType = "AZURE_CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
+)
+
 // Defines values for CastaiInventoryV1beta1AzureReservationInstanceFlexibility.
 const (
 	CastaiInventoryV1beta1AzureReservationInstanceFlexibilityOFF CastaiInventoryV1beta1AzureReservationInstanceFlexibility = "OFF"
@@ -805,32 +812,33 @@ const (
 
 // Defines values for WorkloadoptimizationV1EventType.
 const (
-	WorkloadoptimizationV1EventTypeEVENTTYPECONFIGURATIONCHANGEDV2        WorkloadoptimizationV1EventType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
-	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURE                   WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE"
-	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURERESOLVED           WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEFAILEDHELMTESTHOOK            WorkloadoptimizationV1EventType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
-	WorkloadoptimizationV1EventTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED WorkloadoptimizationV1EventType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEHPAALMOSTMAXEDOUT             WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
-	WorkloadoptimizationV1EventTypeEVENTTYPEHPAMAXEDOUT                   WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_MAXED_OUT"
-	WorkloadoptimizationV1EventTypeEVENTTYPEINVALID                       WorkloadoptimizationV1EventType = "EVENT_TYPE_INVALID"
-	WorkloadoptimizationV1EventTypeEVENTTYPEMEMORYPRESSUREEVICTION        WorkloadoptimizationV1EventType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
-	WorkloadoptimizationV1EventTypeEVENTTYPENATIVEVPASTATECHANGED         WorkloadoptimizationV1EventType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEOOMKILL                       WorkloadoptimizationV1EventType = "EVENT_TYPE_OOM_KILL"
-	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED    WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED    WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYASSIGNED         WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYCREATED          WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_CREATED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYDELETED          WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_DELETED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYORDERUPDATED     WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYUPDATED          WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESTARTUPFAILURE                WorkloadoptimizationV1EventType = "EVENT_TYPE_STARTUP_FAILURE"
-	WorkloadoptimizationV1EventTypeEVENTTYPESURGE                         WorkloadoptimizationV1EventType = "EVENT_TYPE_SURGE"
-	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDERESET           WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
-	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDETRIGGERED       WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEUNBOUNDMEMORYGROWTH           WorkloadoptimizationV1EventType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
-	WorkloadoptimizationV1EventTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION   WorkloadoptimizationV1EventType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
-	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED   WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
+	WorkloadoptimizationV1EventTypeEVENTTYPECONFIGURATIONCHANGEDV2                WorkloadoptimizationV1EventType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
+	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURE                           WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE"
+	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURERESOLVED                   WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEFAILEDHELMTESTHOOK                    WorkloadoptimizationV1EventType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
+	WorkloadoptimizationV1EventTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED         WorkloadoptimizationV1EventType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEHPAALMOSTMAXEDOUT                     WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
+	WorkloadoptimizationV1EventTypeEVENTTYPEHPAMAXEDOUT                           WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_MAXED_OUT"
+	WorkloadoptimizationV1EventTypeEVENTTYPEINVALID                               WorkloadoptimizationV1EventType = "EVENT_TYPE_INVALID"
+	WorkloadoptimizationV1EventTypeEVENTTYPEMEMORYPRESSUREEVICTION                WorkloadoptimizationV1EventType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
+	WorkloadoptimizationV1EventTypeEVENTTYPENATIVEVPASTATECHANGED                 WorkloadoptimizationV1EventType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEOOMKILL                               WorkloadoptimizationV1EventType = "EVENT_TYPE_OOM_KILL"
+	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_CREATED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_DELETED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYORDERUPDATED             WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYUPDATED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESTARTUPFAILURE                        WorkloadoptimizationV1EventType = "EVENT_TYPE_STARTUP_FAILURE"
+	WorkloadoptimizationV1EventTypeEVENTTYPESURGE                                 WorkloadoptimizationV1EventType = "EVENT_TYPE_SURGE"
+	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDERESET                   WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
+	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDETRIGGERED               WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEUNBOUNDMEMORYGROWTH                   WorkloadoptimizationV1EventType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
+	WorkloadoptimizationV1EventTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION           WorkloadoptimizationV1EventType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERHEALTHSTATUSCHANGED WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_HEALTH_STATUS_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED           WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED         WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
 )
 
 // Defines values for WorkloadoptimizationV1GetAgentStatusResponseAgentStatus.
@@ -1172,6 +1180,13 @@ const (
 	WorkloadoptimizationV1SystemOverrideTargetSYSTEMOVERRIDETARGETVERTICALOPTIMIZATION WorkloadoptimizationV1SystemOverrideTarget = "SYSTEM_OVERRIDE_TARGET_VERTICAL_OPTIMIZATION"
 )
 
+// Defines values for WorkloadoptimizationV1UnqualifiedResourceAction.
+const (
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONNOTOPTIMIZED       WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED"
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONPAUSEDOPTIMIZATION WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION"
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONUNSPECIFIED        WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED"
+)
+
 // Defines values for WorkloadoptimizationV1UnqualifiedResourceReason.
 const (
 	WorkloadoptimizationV1UnqualifiedResourceReasonUNQUALIFIEDRESOURCEREASONJVMMETRICSDEGRADED WorkloadoptimizationV1UnqualifiedResourceReason = "UNQUALIFIED_RESOURCE_REASON_JVM_METRICS_DEGRADED"
@@ -1183,6 +1198,12 @@ const (
 const (
 	WorkloadoptimizationV1UnqualifiedResourceTypeUNQUALIFIEDRESOURCETYPEMEMORY      WorkloadoptimizationV1UnqualifiedResourceType = "UNQUALIFIED_RESOURCE_TYPE_MEMORY"
 	WorkloadoptimizationV1UnqualifiedResourceTypeUNQUALIFIEDRESOURCETYPEUNSPECIFIED WorkloadoptimizationV1UnqualifiedResourceType = "UNQUALIFIED_RESOURCE_TYPE_UNSPECIFIED"
+)
+
+// Defines values for WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType.
+const (
+	WorkloadoptimizationV1WorkloadAutoscalerHealthStatusTypeTYPEUNSPECIFIED    WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType = "TYPE_UNSPECIFIED"
+	WorkloadoptimizationV1WorkloadAutoscalerHealthStatusTypeTYPEWEBHOOKHEALTHY WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType = "TYPE_WEBHOOK_HEALTHY"
 )
 
 // Defines values for RbacServiceAPIListPermissionGroupsParamsProduct.
@@ -1497,62 +1518,64 @@ const (
 
 // Defines values for WorkloadOptimizationAPIListWorkloadEventsParamsType.
 const (
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2        WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURE                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURERESOLVED           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEFAILEDHELMTESTHOOK            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT             WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAMAXEDOUT                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEINVALID                       WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_INVALID"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION        WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPENATIVEVPASTATECHANGED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEOOMKILL                       WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_OOM_KILL"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED    WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED    WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYASSIGNED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYCREATED          WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYDELETED          WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED     WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYUPDATED          WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESTARTUPFAILURE                WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_STARTUP_FAILURE"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESURGE                         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SURGE"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDERESET           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED       WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2                WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURE                           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURERESOLVED                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEFAILEDHELMTESTHOOK                    WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT                     WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAMAXEDOUT                           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEINVALID                               WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_INVALID"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION                WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPENATIVEVPASTATECHANGED                 WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEOOMKILL                               WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_OOM_KILL"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED             WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYUPDATED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESTARTUPFAILURE                        WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_STARTUP_FAILURE"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESURGE                                 WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SURGE"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDERESET                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED               WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERHEALTHSTATUSCHANGED WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_HEALTH_STATUS_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
 )
 
 // Defines values for WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType.
 const (
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2        WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURE                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURERESOLVED           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEFAILEDHELMTESTHOOK            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT             WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAMAXEDOUT                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEINVALID                       WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_INVALID"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION        WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPENATIVEVPASTATECHANGED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEOOMKILL                       WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_OOM_KILL"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED    WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED    WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYASSIGNED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYCREATED          WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYDELETED          WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED     WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYUPDATED          WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESTARTUPFAILURE                WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_STARTUP_FAILURE"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESURGE                         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SURGE"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDERESET           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED       WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2                WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURE                           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURERESOLVED                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEFAILEDHELMTESTHOOK                    WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT                     WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAMAXEDOUT                           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEINVALID                               WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_INVALID"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION                WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPENATIVEVPASTATECHANGED                 WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEOOMKILL                               WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_OOM_KILL"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED             WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYUPDATED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESTARTUPFAILURE                        WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_STARTUP_FAILURE"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESURGE                                 WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SURGE"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDERESET                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED               WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERHEALTHSTATUSCHANGED WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_HEALTH_STATUS_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
 )
 
 // Defines values for WorkloadOptimizationAPIListWorkloadsParamsManagementOptions.
@@ -1613,6 +1636,17 @@ const (
 	WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationTypeMIN                                    WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationType = "MIN"
 	WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationTypePERCENTILE                             WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationType = "PERCENTILE"
 )
+
+// AuthTokenAPIRotateAuthTokenRequest defines model for AuthTokenAPI_RotateAuthToken_request.
+type AuthTokenAPIRotateAuthTokenRequest struct {
+	// ExpiresAt Expiration time of the new auth token.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GracePeriodSeconds How long the old auth token keeps working after the rotation, in seconds. 0 or omitted means the old token
+	// stops working immediately; at most 604800 (7 days). An old token that expires earlier keeps its earlier
+	// expiration.
+	GracePeriodSeconds *int32 `json:"gracePeriodSeconds,omitempty"`
+}
 
 // CommitmentsAPIBatchDeleteCommitmentsRequest defines model for CommitmentsAPI_BatchDeleteCommitments_request.
 type CommitmentsAPIBatchDeleteCommitmentsRequest struct {
@@ -1696,6 +1730,17 @@ type SSOAPISetSyncForSSOConnectionRequest struct {
 type ServiceAccountsAPICreateServiceAccountKeyRequest struct {
 	// Key Key is the key to create.
 	Key CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey `json:"key"`
+}
+
+// ServiceAccountsAPIRotateServiceAccountKeyRequest RotateServiceAccountKeyRequest is the request for rotating a service account key.
+type ServiceAccountsAPIRotateServiceAccountKeyRequest struct {
+	// ExpiresAt ExpiresAt is the expiration time of the new key. It must be in the future, at most 366 days ahead.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GracePeriodSeconds GracePeriodSeconds is how long the old key keeps working after the rotation, in seconds. 0 or omitted means the
+	// old key stops working immediately; at most 604800 (7 days). An old key that expires earlier keeps its earlier
+	// expiration.
+	GracePeriodSeconds *int32 `json:"gracePeriodSeconds,omitempty"`
 }
 
 // ServiceAccountsAPIUpdateServiceAccountRequest UpdateServiceAccountRequest is the request for updating a service account.
@@ -2207,6 +2252,72 @@ type CastaiInventoryV1beta1AttachableGPUDevice struct {
 // CastaiInventoryV1beta1AttachableGPUDeviceManufacturer GPU manufacturer.
 type CastaiInventoryV1beta1AttachableGPUDeviceManufacturer string
 
+// CastaiInventoryV1beta1AzureCapacityReservationContext AzureCapacityReservationContext is the context of an Azure on-demand
+// capacity reservation (ODCR) commitment. It carries the reservation's
+// fields together with the fields of its containing capacity reservation
+// group.
+type CastaiInventoryV1beta1AzureCapacityReservationContext struct {
+	// EffectiveCount Effective instance count is the adjusted original commitment count based only on the portion remaining after out-of-cluster usage.
+	EffectiveCount *string `json:"effectiveCount,omitempty"`
+
+	// EffectiveCpu Effective CPU is the remaining CPU capacity after out-of-cluster usage (committed CPU - external usage CPU).
+	EffectiveCpu *string `json:"effectiveCpu,omitempty"`
+
+	// EffectiveMemoryMib Effective memory in MiB is the remaining memory capacity after out-of-cluster usage (committed memory - external usage memory).
+	EffectiveMemoryMib *string `json:"effectiveMemoryMib,omitempty"`
+
+	// GroupId Capacity reservation group ARM resource ID (the association target).
+	GroupId *string `json:"groupId,omitempty"`
+
+	// GroupName Capacity reservation group name.
+	GroupName *string `json:"groupName,omitempty"`
+
+	// Id Reservation ID (platform reservationId GUID, stable for the resource lifetime).
+	Id *string `json:"id,omitempty"`
+
+	// InstanceType VM size (sku.name).
+	InstanceType          *string                                       `json:"instanceType,omitempty"`
+	InstanceTypeCpu       *string                                       `json:"instanceTypeCpu,omitempty"`
+	InstanceTypeMemoryMib *string                                       `json:"instanceTypeMemoryMib,omitempty"`
+	InstanceTypesUsage    *CastaiInventoryV1beta1InstanceTypeBasedUsage `json:"instanceTypesUsage,omitempty"`
+
+	// PlatformFaultDomainCount Fault domain count the reservation supports; a consuming VMSS must not
+	// exceed it.
+	PlatformFaultDomainCount *int32 `json:"platformFaultDomainCount,omitempty"`
+
+	// ReservationType Consumption mode of an Azure capacity reservation group.
+	//
+	//  - AZURE_CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Unspecified reservation type.
+	//  - AZURE_CAPACITY_RESERVATION_TYPE_TARGETED: Targeted: consumed only by VMs/VMSSs that explicitly associate the group.
+	//  - AZURE_CAPACITY_RESERVATION_TYPE_OPEN: Open: implicitly consumed by any eligible VM of matching size and zone.
+	ReservationType *CastaiInventoryV1beta1AzureCapacityReservationType `json:"reservationType,omitempty"`
+
+	// ResourceId Reservation ARM resource ID.
+	ResourceId *string `json:"resourceId,omitempty"`
+
+	// SharedSubscriptionIds Subscriptions the group is shared with (from the group sharingProfile).
+	SharedSubscriptionIds *[]string `json:"sharedSubscriptionIds,omitempty"`
+
+	// State Provisioning state, e.g. "Succeeded", "Creating", "Deleting".
+	State *string `json:"state,omitempty"`
+
+	// SubscriptionId Subscription the group lives in.
+	SubscriptionId *string `json:"subscriptionId,omitempty"`
+
+	// TotalInstanceCount Total number of reserved instances (sku.capacity).
+	TotalInstanceCount *string `json:"totalInstanceCount,omitempty"`
+
+	// Zone Single zone of the reservation, or empty for regional.
+	Zone *string `json:"zone,omitempty"`
+}
+
+// CastaiInventoryV1beta1AzureCapacityReservationType Consumption mode of an Azure capacity reservation group.
+//
+//   - AZURE_CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Unspecified reservation type.
+//   - AZURE_CAPACITY_RESERVATION_TYPE_TARGETED: Targeted: consumed only by VMs/VMSSs that explicitly associate the group.
+//   - AZURE_CAPACITY_RESERVATION_TYPE_OPEN: Open: implicitly consumed by any eligible VM of matching size and zone.
+type CastaiInventoryV1beta1AzureCapacityReservationType string
+
 // CastaiInventoryV1beta1AzureReservation defines model for castai.inventory.v1beta1.AzureReservation.
 type CastaiInventoryV1beta1AzureReservation struct {
 	Count *int32 `json:"count,omitempty"`
@@ -2396,21 +2507,27 @@ type CastaiInventoryV1beta1Commitment struct {
 	AllowedUsage *float32 `json:"allowedUsage,omitempty"`
 
 	// AutoAssignment Assign commitment to all existing and future clusters that fall within the region of this commitment.
-	AutoAssignment                *bool                                                `json:"autoAssignment,omitempty"`
-	AwsCapacityBlockContext       *CastaiInventoryV1beta1AWSCapacityBlockContext       `json:"awsCapacityBlockContext,omitempty"`
-	AwsOdcrContext                *CastaiInventoryV1beta1AWSODCRContext                `json:"awsOdcrContext,omitempty"`
-	AwsReservedInstancesContext   *CastaiInventoryV1beta1AWSReservedInstancesContext   `json:"awsReservedInstancesContext,omitempty"`
-	AwsSavingsPlanContext         *CastaiInventoryV1beta1AWSSavingsPlan                `json:"awsSavingsPlanContext,omitempty"`
-	AzureReservationContext       *CastaiInventoryV1beta1AzureReservation              `json:"azureReservationContext,omitempty"`
-	AzureSavingsPlanContext       *CastaiInventoryV1beta1AzureSavingsPlanContext       `json:"azureSavingsPlanContext,omitempty"`
-	EndDate                       *time.Time                                           `json:"endDate"`
-	GcpCapacityReservationContext *CastaiInventoryV1beta1GCPCapacityReservationContext `json:"gcpCapacityReservationContext,omitempty"`
-	GcpFlexCudContext             *CastaiInventoryV1beta1GCPFlexCUD                    `json:"gcpFlexCudContext,omitempty"`
-	GcpResourceCudContext         *CastaiInventoryV1beta1GCPResourceCUD                `json:"gcpResourceCudContext,omitempty"`
-	Id                            *string                                              `json:"id,omitempty"`
-	Name                          *string                                              `json:"name,omitempty"`
-	Prioritization                *bool                                                `json:"prioritization,omitempty"`
-	Region                        *string                                              `json:"region,omitempty"`
+	AutoAssignment              *bool                                              `json:"autoAssignment,omitempty"`
+	AwsCapacityBlockContext     *CastaiInventoryV1beta1AWSCapacityBlockContext     `json:"awsCapacityBlockContext,omitempty"`
+	AwsOdcrContext              *CastaiInventoryV1beta1AWSODCRContext              `json:"awsOdcrContext,omitempty"`
+	AwsReservedInstancesContext *CastaiInventoryV1beta1AWSReservedInstancesContext `json:"awsReservedInstancesContext,omitempty"`
+	AwsSavingsPlanContext       *CastaiInventoryV1beta1AWSSavingsPlan              `json:"awsSavingsPlanContext,omitempty"`
+
+	// AzureCapacityReservationContext AzureCapacityReservationContext is the context of an Azure on-demand
+	// capacity reservation (ODCR) commitment. It carries the reservation's
+	// fields together with the fields of its containing capacity reservation
+	// group.
+	AzureCapacityReservationContext *CastaiInventoryV1beta1AzureCapacityReservationContext `json:"azureCapacityReservationContext,omitempty"`
+	AzureReservationContext         *CastaiInventoryV1beta1AzureReservation                `json:"azureReservationContext,omitempty"`
+	AzureSavingsPlanContext         *CastaiInventoryV1beta1AzureSavingsPlanContext         `json:"azureSavingsPlanContext,omitempty"`
+	EndDate                         *time.Time                                             `json:"endDate"`
+	GcpCapacityReservationContext   *CastaiInventoryV1beta1GCPCapacityReservationContext   `json:"gcpCapacityReservationContext,omitempty"`
+	GcpFlexCudContext               *CastaiInventoryV1beta1GCPFlexCUD                      `json:"gcpFlexCudContext,omitempty"`
+	GcpResourceCudContext           *CastaiInventoryV1beta1GCPResourceCUD                  `json:"gcpResourceCudContext,omitempty"`
+	Id                              *string                                                `json:"id,omitempty"`
+	Name                            *string                                                `json:"name,omitempty"`
+	Prioritization                  *bool                                                  `json:"prioritization,omitempty"`
+	Region                          *string                                                `json:"region,omitempty"`
 
 	// ScalingStrategy Scaling strategy specifies how to use commitment by autoscaler.
 	//
@@ -3882,7 +3999,7 @@ type CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey struct {
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
-	// A null value means that the key will never expire.
+	// Required: it must be set to a time in the future, at most 366 days ahead.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Name Name is the name of the service account key.
@@ -3901,6 +4018,7 @@ type CastaiServiceaccountsV1beta1CreateServiceAccountKeyResponse struct {
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4036,6 +4154,7 @@ type CastaiServiceaccountsV1beta1ListOrganizationServiceAccountKeysResponseKey s
 	CreatedBy *CastaiServiceaccountsV1beta1ServiceAccountAuthor `json:"createdBy,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4100,6 +4219,30 @@ type CastaiServiceaccountsV1beta1ListServiceAccountsResponse struct {
 
 	// TotalCount TotalCount is the total number of service accounts in the dataset.
 	TotalCount *string `json:"totalCount,omitempty"`
+}
+
+// CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse RotateServiceAccountKeyResponse is the response for rotating a service account key: the new key.
+type CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse struct {
+	// Active Active determines if the new key is active.
+	Active *bool `json:"active,omitempty"`
+
+	// CreatedAt CreatedAt is the creation time of the new key.
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+	// ExpiresAt ExpiresAt is the expiration time of the new key.
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
+	// Id ID is the unique identifier of the new key.
+	Id *string `json:"id,omitempty"`
+
+	// Name Name is the name of the new key.
+	Name *string `json:"name,omitempty"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
+
+	// Token Token is the full secret of the new key.
+	Token *string `json:"token,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1ScopeKind ScopeKind identifies the type of target to which access applies.
@@ -4176,6 +4319,7 @@ type CastaiServiceaccountsV1beta1ServiceAccountKey struct {
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4200,6 +4344,7 @@ type CastaiServiceaccountsV1beta1UpdateServiceAccountKeyResponse struct {
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -5424,6 +5569,21 @@ type ExternalclusterV1AnywhereClusterParams struct {
 	KubeSystemNamespaceId string `json:"kubeSystemNamespaceId"`
 }
 
+// ExternalclusterV1AzureNodeConfig AzureNodeConfig holds Azure-specific configuration for node provisioning.
+type ExternalclusterV1AzureNodeConfig struct {
+	CapacityReservationGroup *ExternalclusterV1AzureNodeConfigCapacityReservationGroup `json:"capacityReservationGroup,omitempty"`
+}
+
+// ExternalclusterV1AzureNodeConfigCapacityReservationGroup defines model for externalcluster.v1.AzureNodeConfig.CapacityReservationGroup.
+type ExternalclusterV1AzureNodeConfigCapacityReservationGroup struct {
+	GroupId *string `json:"groupId,omitempty"`
+
+	// PlatformFaultDomainCount Upper bound for the fault domain count of the provisioned VMSS. Must not exceed the
+	// platform fault domain count of the reservation the VMSS consumes. Only applicable to
+	// non-zonal nodes; zonal VMSS keep the default fault domain count of 1.
+	PlatformFaultDomainCount *int32 `json:"platformFaultDomainCount"`
+}
+
 // ExternalclusterV1CACertConfig CACertConfig holds CA certificates to add to the node's trust store.
 type ExternalclusterV1CACertConfig struct {
 	// CaCerts Base64-encoded CA certificates.
@@ -6112,6 +6272,9 @@ type ExternalclusterV1NodeBatchConfig struct {
 	// Aws AWSNodeConfig holds AWS-specific configuration for node provisioning.
 	Aws *ExternalclusterV1AWSNodeConfig `json:"aws,omitempty"`
 
+	// Azure AzureNodeConfig holds Azure-specific configuration for node provisioning.
+	Azure *ExternalclusterV1AzureNodeConfig `json:"azure,omitempty"`
+
 	// ConfigurationId ID reference of Node configuration (template) to be used for node creation.
 	ConfigurationId *string `json:"configurationId"`
 
@@ -6176,6 +6339,9 @@ type ExternalclusterV1NodeBatchSpec struct {
 type ExternalclusterV1NodeConfig struct {
 	// Aws AWSNodeConfig holds AWS-specific configuration for node provisioning.
 	Aws *ExternalclusterV1AWSNodeConfig `json:"aws,omitempty"`
+
+	// Azure AzureNodeConfig holds Azure-specific configuration for node provisioning.
+	Azure *ExternalclusterV1AzureNodeConfig `json:"azure,omitempty"`
 
 	// ConfigurationId ID reference of Node configuration (template) to be used for node creation. Supersedes Configuration Name.
 	ConfigurationId *string `json:"configurationId"`
@@ -6987,6 +7153,11 @@ type NodeconfigV1GKEConfig struct {
 	// DiskType Type of boot disk attached to the node. For available types please read official GCP docs(https://cloud.google.com/compute/docs/disks#pdspecs).
 	DiskType *string `json:"diskType"`
 
+	// EnablePrivateNodes Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP).
+	// Set to false to always give CAST-created nodes an ephemeral external IP.
+	// When unset, the setting is derived from Cast's nodepool.
+	EnablePrivateNodes *bool `json:"enablePrivateNodes"`
+
 	// FallbackConfiguration Contains the configuration of fallback node pools.
 	FallbackConfiguration *NodeconfigV1FallbackConfiguration `json:"fallbackConfiguration,omitempty"`
 
@@ -7048,6 +7219,12 @@ type NodeconfigV1GKEConfig struct {
 	// SecondaryBootDisks Secondary boot disks to be attached to provisioned nodes.
 	SecondaryBootDisks *[]NodeconfigV1SecondaryBootDisk `json:"secondaryBootDisks,omitempty"`
 	SecondaryIpRange   *NodeconfigV1SecondaryIPRange    `json:"secondaryIpRange,omitempty"`
+
+	// SecureBoot Enables verification of all boot components' signatures,
+	// ensuring only software signed with authentic and expected keys is allowed to run.
+	//
+	// See https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot for details.
+	SecureBoot *bool `json:"secureBoot"`
 
 	// UseEphemeralStorageLocalSsd Flag indicating whether to use local SSD storage for the node. Defaults to false.
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty"`
@@ -7986,6 +8163,9 @@ type PoliciesV1Evictor struct {
 
 	// CleanupKarpenterNodes If enabled, Evictor will delete Karpenter NodeClaims after draining Karpenter-managed nodes,
 	// triggering Karpenter's termination controller for fast instance cleanup.
+	// Deprecated: use EvictorAPI forceDisableKarpenterMode instead (inverse meaning).
+	// Reads derive this field from it; writes apply to it. Last write wins.
+	// Deprecated:
 	CleanupKarpenterNodes *bool `json:"cleanupKarpenterNodes"`
 
 	// CycleInterval Configure the interval duration between Evictor operations. This property can be used to lower or raise the
@@ -9031,7 +9211,8 @@ type WorkloadoptimizationV1Container struct {
 	// memory when JVM metrics are missing). Always exposed — anomaly windows included;
 	// the shipping state is inferable from the recommendation itself. Absent/empty when
 	// nothing is unqualified.
-	UnqualifiedResources *[]WorkloadoptimizationV1UnqualifiedResource `json:"unqualifiedResources,omitempty"`
+	UnqualifiedResources   *[]WorkloadoptimizationV1UnqualifiedResource `json:"unqualifiedResources,omitempty"`
+	WeightedRecommendation *WorkloadoptimizationV1Resources             `json:"weightedRecommendation,omitempty"`
 }
 
 // WorkloadoptimizationV1ContainerConfig ContainerConfig defines configuration settings for a specific container within a workload.
@@ -9388,11 +9569,12 @@ type WorkloadoptimizationV1Event struct {
 	SystemOverrideReset *WorkloadoptimizationV1SystemOverrideResetEvent `json:"systemOverrideReset,omitempty"`
 
 	// SystemOverrideTriggered SystemOverrideTriggeredEvent is emitted when CAST AI activates a system override on a workload.
-	SystemOverrideTriggered       *WorkloadoptimizationV1SystemOverrideTriggeredEvent       `json:"systemOverrideTriggered,omitempty"`
-	UnboundMemoryGrowth           *WorkloadoptimizationV1UnboundMemoryGrowthEvent           `json:"unboundMemoryGrowth,omitempty"`
-	UnschedulableRecommendation   *WorkloadoptimizationV1UnschedulableRecommendationEvent   `json:"unschedulableRecommendation,omitempty"`
-	WorkloadAutoscalerInstalled   *WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent   `json:"workloadAutoscalerInstalled,omitempty"`
-	WorkloadAutoscalerUninstalled *WorkloadoptimizationV1WorkloadAutoscalerUninstalledEvent `json:"workloadAutoscalerUninstalled,omitempty"`
+	SystemOverrideTriggered               *WorkloadoptimizationV1SystemOverrideTriggeredEvent               `json:"systemOverrideTriggered,omitempty"`
+	UnboundMemoryGrowth                   *WorkloadoptimizationV1UnboundMemoryGrowthEvent                   `json:"unboundMemoryGrowth,omitempty"`
+	UnschedulableRecommendation           *WorkloadoptimizationV1UnschedulableRecommendationEvent           `json:"unschedulableRecommendation,omitempty"`
+	WorkloadAutoscalerHealthStatusChanged *WorkloadoptimizationV1WorkloadAutoscalerHealthStatusChangedEvent `json:"workloadAutoscalerHealthStatusChanged,omitempty"`
+	WorkloadAutoscalerInstalled           *WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent           `json:"workloadAutoscalerInstalled,omitempty"`
+	WorkloadAutoscalerUninstalled         *WorkloadoptimizationV1WorkloadAutoscalerUninstalledEvent         `json:"workloadAutoscalerUninstalled,omitempty"`
 }
 
 // WorkloadoptimizationV1EventContainer defines model for workloadoptimization.v1.EventContainer.
@@ -11685,9 +11867,27 @@ type WorkloadoptimizationV1TwoPhaseRecommendations struct {
 type WorkloadoptimizationV1UnboundMemoryGrowthEvent = map[string]interface{}
 
 // WorkloadoptimizationV1UnqualifiedResource A per-container runtime condition that marks one resource of the recommendation
-// as unqualified for optimization, hint not a final decision.
-// Containers with nothing unqualified carry an absent/empty list.
+// as unqualified for optimization. All markers are retained with their own reason,
+// action, and condition start; list order carries no priority.
+//
+// Clients deriving an effective disposition for a resource must apply this
+// order-independent precedence: any NOT_OPTIMIZED marker wins; otherwise any
+// PAUSED_OPTIMIZATION marker wins; otherwise the resource is generically
+// unqualified/unknown. When displaying a duration, use the earliest since among
+// markers with the winning action, without merging timestamps across actions.
 type WorkloadoptimizationV1UnqualifiedResource struct {
+	// Action The server-owned optimization disposition of an unqualified resource, not a UI
+	// command or an input to optimization execution. Unrecognized future values must
+	// receive the same conservative handling as UNSPECIFIED.
+	//
+	//  - UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED: No disposition is known. Treat this as generic unqualified, never as active
+	// optimization, and do not infer a recommendation value from it.
+	//  - UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED: Optimization is unsupported for this resource in the current workload role/design.
+	//  - UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION: Optimization is temporarily stopped because required evidence is degraded or absent.
+	// No new recommendation for this resource is emitted while paused, but optimization
+	// can resume after the condition recovers.
+	Action *WorkloadoptimizationV1UnqualifiedResourceAction `json:"action,omitempty"`
+
 	// Reason Why a resource of the recommendation is unqualified for optimization.
 	//
 	//  - UNQUALIFIED_RESOURCE_REASON_JVM_METRICS_DEGRADED: JVM metrics are degraded (missing or insufficient for sizing)
@@ -11699,9 +11899,25 @@ type WorkloadoptimizationV1UnqualifiedResource struct {
 	//  - UNQUALIFIED_RESOURCE_TYPE_MEMORY: The memory resource is unqualified for optimization.
 	Resource *WorkloadoptimizationV1UnqualifiedResourceType `json:"resource,omitempty"`
 
-	// Since Generation time.
+	// Since First time this exact resource/reason condition was observed. Preserved while
+	// that condition persists and restarted after recovery; not a generation or
+	// action-onset timestamp.
 	Since *time.Time `json:"since,omitempty"`
 }
+
+// WorkloadoptimizationV1UnqualifiedResourceAction The server-owned optimization disposition of an unqualified resource, not a UI
+// command or an input to optimization execution. Unrecognized future values must
+// receive the same conservative handling as UNSPECIFIED.
+//
+//   - UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED: No disposition is known. Treat this as generic unqualified, never as active
+//
+// optimization, and do not infer a recommendation value from it.
+//   - UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED: Optimization is unsupported for this resource in the current workload role/design.
+//   - UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION: Optimization is temporarily stopped because required evidence is degraded or absent.
+//
+// No new recommendation for this resource is emitted while paused, but optimization
+// can resume after the condition recovers.
+type WorkloadoptimizationV1UnqualifiedResourceAction string
 
 // WorkloadoptimizationV1UnqualifiedResourceReason Why a resource of the recommendation is unqualified for optimization.
 //
@@ -11949,6 +12165,25 @@ type WorkloadoptimizationV1Workload struct {
 	WorkloadConfigV2         WorkloadoptimizationV1WorkloadConfigV2   `json:"workloadConfigV2"`
 	WorkloadOverrides        *WorkloadoptimizationV1WorkloadOverrides `json:"workloadOverrides,omitempty"`
 }
+
+// WorkloadoptimizationV1WorkloadAutoscalerHealthStatus defines model for workloadoptimization.v1.WorkloadAutoscalerHealthStatus.
+type WorkloadoptimizationV1WorkloadAutoscalerHealthStatus struct {
+	Healthy  bool      `json:"healthy"`
+	Message  *string   `json:"message"`
+	ProbedAt time.Time `json:"probedAt"`
+	Reason   *string   `json:"reason"`
+
+	// Type WorkloadAutoscalerHealthStatusType names the health signal an entry reports.
+	Type WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType `json:"type"`
+}
+
+// WorkloadoptimizationV1WorkloadAutoscalerHealthStatusChangedEvent defines model for workloadoptimization.v1.WorkloadAutoscalerHealthStatusChangedEvent.
+type WorkloadoptimizationV1WorkloadAutoscalerHealthStatusChangedEvent struct {
+	Statuses []WorkloadoptimizationV1WorkloadAutoscalerHealthStatus `json:"statuses"`
+}
+
+// WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType WorkloadAutoscalerHealthStatusType names the health signal an entry reports.
+type WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType string
 
 // WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent defines model for workloadoptimization.v1.WorkloadAutoscalerInstalledEvent.
 type WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent struct {
@@ -13504,6 +13739,9 @@ type AuthTokenAPICreateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthToke
 // AuthTokenAPIUpdateAuthTokenJSONRequestBody defines body for AuthTokenAPIUpdateAuthToken for application/json ContentType.
 type AuthTokenAPIUpdateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthTokenUpdate
 
+// AuthTokenAPIRotateAuthTokenJSONRequestBody defines body for AuthTokenAPIRotateAuthToken for application/json ContentType.
+type AuthTokenAPIRotateAuthTokenJSONRequestBody = AuthTokenAPIRotateAuthTokenRequest
+
 // AllocationGroupAPICreateAllocationGroupJSONRequestBody defines body for AllocationGroupAPICreateAllocationGroup for application/json ContentType.
 type AllocationGroupAPICreateAllocationGroupJSONRequestBody = CostreportV1beta1AllocationGroupDetails
 
@@ -13626,6 +13864,9 @@ type ServiceAccountsAPICreateServiceAccountKeyJSONRequestBody = ServiceAccountsA
 
 // ServiceAccountsAPIUpdateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsAPIUpdateServiceAccountKey for application/json ContentType.
 type ServiceAccountsAPIUpdateServiceAccountKeyJSONRequestBody = KeyIsTheServiceAccountKeyToUpdate
+
+// ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsAPIRotateServiceAccountKey for application/json ContentType.
+type ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody = ServiceAccountsAPIRotateServiceAccountKeyRequest
 
 // UsersAPIAddUserToOrganizationJSONRequestBody defines body for UsersAPIAddUserToOrganization for application/json ContentType.
 type UsersAPIAddUserToOrganizationJSONRequestBody = CastaiUsersV1beta1NewMembership

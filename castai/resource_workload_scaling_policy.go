@@ -83,6 +83,8 @@ const (
 	FieldAssignmentRules                                  = "assignment_rules"
 	FieldAnomalyDetection                                 = "anomaly_detection"
 	FieldAnomalyDetectionCpuPressure                      = "cpu_pressure"
+	FieldAnomalyDetectionInfiniteMemoryScaling            = "infinite_memory_scaling"
+	FieldInfiniteMemoryScalingEnabled                     = "enabled"
 	FieldCpuStallThresholdPercentage                      = "cpu_stall_threshold_percentage"
 	FieldMinPressuredPodPercentage                        = "min_pressured_pod_percentage"
 	FieldConstraints                                      = "constraints"
@@ -462,6 +464,23 @@ It can be either:
 										Required:         true,
 										Description:      "Percentage (0-100) of pods that must be experiencing pressure for the detector to trigger.",
 										ValidateDiagFunc: validation.ToDiagFunc(validation.FloatBetween(0, 100)),
+									},
+								},
+							},
+						},
+						FieldAnomalyDetectionInfiniteMemoryScaling: {
+							Type:             schema.TypeList,
+							Optional:         true,
+							MaxItems:         1,
+							Description:      "Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly.",
+							DiffSuppressFunc: suppressInfiniteMemoryScalingRemovalDiff,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									FieldInfiniteMemoryScalingEnabled: {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Default:     true,
+										Description: "Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.",
 									},
 								},
 							},
@@ -1480,6 +1499,17 @@ func suppressAnomalyDetectionDefaultValueDiff(oldValue, newValue string, d *sche
 	return oldValue == newValue
 }
 
+// suppressInfiniteMemoryScalingRemovalDiff hides the diff produced when the
+// infinite_memory_scaling block is not configured. The API fills a default for
+// every policy, so without this a policy with the block unconfigured would show
+// the block being removed on every plan.
+func suppressInfiniteMemoryScalingRemovalDiff(_, _, newValue string, d *schema.ResourceData) bool {
+	if d != nil && rawConfigHasField(d.GetRawConfig(), FieldAnomalyDetection, FieldAnomalyDetectionInfiniteMemoryScaling) {
+		return false
+	}
+	return isEmpty(newValue)
+}
+
 func isEmpty(value string) bool {
 	return value == "" || value == "0"
 }
@@ -2108,6 +2138,11 @@ func toAnomalyDetection(m map[string]any) *sdk.WorkloadoptimizationV1AnomalyDete
 			MinPressuredPodPercentage:   cpuPressure[FieldMinPressuredPodPercentage].(float64),
 		}
 	}
+	if ims := getFirstElem(m, FieldAnomalyDetectionInfiniteMemoryScaling); ims != nil {
+		result.InfiniteMemoryScaling = &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+			Enabled: ims[FieldInfiniteMemoryScalingEnabled].(bool),
+		}
+	}
 	return result
 }
 
@@ -2121,6 +2156,13 @@ func toAnomalyDetectionMap(s *sdk.WorkloadoptimizationV1AnomalyDetectionSettings
 			{
 				FieldCpuStallThresholdPercentage: s.CpuPressure.CpuStallThresholdPercentage,
 				FieldMinPressuredPodPercentage:   s.CpuPressure.MinPressuredPodPercentage,
+			},
+		}
+	}
+	if s.InfiniteMemoryScaling != nil {
+		m[FieldAnomalyDetectionInfiniteMemoryScaling] = []map[string]any{
+			{
+				FieldInfiniteMemoryScalingEnabled: s.InfiniteMemoryScaling.Enabled,
 			},
 		}
 	}

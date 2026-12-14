@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -146,6 +147,7 @@ func TestAccGKE_ResourceWorkloadScalingPolicy(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "jvm.0.memory.0.optimization", "true"),
 					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.cpu_pressure.0.cpu_stall_threshold_percentage", "50"),
 					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.cpu_pressure.0.min_pressured_pod_percentage", "30"),
+					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.infinite_memory_scaling.0.enabled", "false"),
 					resource.TestCheckResourceAttr(resourceName, "hpa_converters.0.type", FieldHpaConverterTypeAverageValueFromOriginalRequests),
 				),
 			},
@@ -447,6 +449,9 @@ func scalingPolicyConfigUpdated(clusterName, projectID, name string) string {
 			cpu_pressure {
 				cpu_stall_threshold_percentage = 50
 				min_pressured_pod_percentage   = 30
+			}
+			infinite_memory_scaling {
+				enabled = false
 			}
 		}
 		jvm {
@@ -1558,6 +1563,58 @@ func Test_toAnomalyDetection(t *testing.T) {
 				},
 			},
 		},
+		"should return anomaly detection settings with infinite_memory_scaling enabled": {
+			args: map[string]any{
+				FieldAnomalyDetectionInfiniteMemoryScaling: []any{
+					map[string]any{
+						FieldInfiniteMemoryScalingEnabled: true,
+					},
+				},
+			},
+			exp: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: true,
+				},
+			},
+		},
+		"should return anomaly detection settings with infinite_memory_scaling disabled": {
+			args: map[string]any{
+				FieldAnomalyDetectionInfiniteMemoryScaling: []any{
+					map[string]any{
+						FieldInfiniteMemoryScalingEnabled: false,
+					},
+				},
+			},
+			exp: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+		},
+		"should return anomaly detection settings with both cpu_pressure and infinite_memory_scaling": {
+			args: map[string]any{
+				FieldAnomalyDetectionCpuPressure: []any{
+					map[string]any{
+						FieldCpuStallThresholdPercentage: float64(50),
+						FieldMinPressuredPodPercentage:   float64(30),
+					},
+				},
+				FieldAnomalyDetectionInfiniteMemoryScaling: []any{
+					map[string]any{
+						FieldInfiniteMemoryScalingEnabled: false,
+					},
+				},
+			},
+			exp: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: 50,
+					MinPressuredPodPercentage:   30,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+		},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -1595,6 +1652,64 @@ func Test_toAnomalyDetectionMap(t *testing.T) {
 				},
 			},
 		},
+		"should return anomaly detection map with infinite_memory_scaling enabled": {
+			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: true,
+				},
+			},
+			exp: []map[string]any{
+				{
+					FieldAnomalyDetectionInfiniteMemoryScaling: []map[string]any{
+						{
+							FieldInfiniteMemoryScalingEnabled: true,
+						},
+					},
+				},
+			},
+		},
+		"should return anomaly detection map with infinite_memory_scaling disabled": {
+			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+			exp: []map[string]any{
+				{
+					FieldAnomalyDetectionInfiniteMemoryScaling: []map[string]any{
+						{
+							FieldInfiniteMemoryScalingEnabled: false,
+						},
+					},
+				},
+			},
+		},
+		"should return anomaly detection map with both cpu_pressure and infinite_memory_scaling": {
+			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: 50,
+					MinPressuredPodPercentage:   30,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+			exp: []map[string]any{
+				{
+					FieldAnomalyDetectionCpuPressure: []map[string]any{
+						{
+							FieldCpuStallThresholdPercentage: float64(50),
+							FieldMinPressuredPodPercentage:   float64(30),
+						},
+					},
+					FieldAnomalyDetectionInfiniteMemoryScaling: []map[string]any{
+						{
+							FieldInfiniteMemoryScalingEnabled: false,
+						},
+					},
+				},
+			},
+		},
 		"should return nil for empty settings": {
 			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{},
 			exp:  nil,
@@ -1606,6 +1721,131 @@ func Test_toAnomalyDetectionMap(t *testing.T) {
 			got := toAnomalyDetectionMap(tt.args)
 			r.Equal(tt.exp, got)
 		})
+	}
+}
+
+func Test_suppressInfiniteMemoryScalingRemovalDiff(t *testing.T) {
+	resource := &schema.Resource{Schema: infiniteMemoryScalingConfigSchema()}
+	configured := resource.Data(&sdkterraform.InstanceState{
+		RawConfig: cty.ObjectVal(map[string]cty.Value{
+			FieldAnomalyDetection: cty.ListVal([]cty.Value{
+				cty.ObjectVal(map[string]cty.Value{
+					FieldAnomalyDetectionInfiniteMemoryScaling: cty.ListVal([]cty.Value{
+						cty.ObjectVal(map[string]cty.Value{
+							FieldInfiniteMemoryScalingEnabled: cty.True,
+						}),
+					}),
+				}),
+			}),
+		}),
+	})
+	unconfigured := resource.Data(&sdkterraform.InstanceState{})
+
+	tests := map[string]struct {
+		d        *schema.ResourceData
+		oldValue string
+		newValue string
+		exp      bool
+	}{
+		"should suppress when the block is removed": {
+			oldValue: "1",
+			newValue: "0",
+			exp:      true,
+		},
+		"should suppress when enabled is dropped": {
+			oldValue: "true",
+			newValue: "",
+			exp:      true,
+		},
+		"should not suppress when enabled is set to false": {
+			oldValue: "true",
+			newValue: "false",
+			exp:      false,
+		},
+		"should not suppress when the block is added": {
+			oldValue: "0",
+			newValue: "1",
+			exp:      false,
+		},
+		"should suppress when the block is absent from the config": {
+			d:        unconfigured,
+			oldValue: "1",
+			newValue: "0",
+			exp:      true,
+		},
+		"should not suppress when the block is present in the config": {
+			d:        configured,
+			oldValue: "1",
+			newValue: "0",
+			exp:      false,
+		},
+		"should not suppress a configured value change": {
+			d:        configured,
+			oldValue: "true",
+			newValue: "false",
+			exp:      false,
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			r := require.New(t)
+			r.Equal(tt.exp, suppressInfiniteMemoryScalingRemovalDiff("", tt.oldValue, tt.newValue, tt.d))
+		})
+	}
+}
+
+func Test_infiniteMemoryScalingBlockRemovalProducesNoDiff(t *testing.T) {
+	sch := infiniteMemoryScalingConfigSchema()
+	sch[FieldAnomalyDetection].Elem.(*schema.Resource).Schema[FieldAnomalyDetectionInfiniteMemoryScaling].DiffSuppressFunc = suppressInfiniteMemoryScalingRemovalDiff
+
+	blockPath := FieldAnomalyDetection + ".0." + FieldAnomalyDetectionInfiniteMemoryScaling
+	state := &sdkterraform.InstanceState{
+		ID: "policy-id",
+		Attributes: map[string]string{
+			FieldAnomalyDetection + ".#":                          "1",
+			blockPath + ".#":                                      "1",
+			blockPath + ".0." + FieldInfiniteMemoryScalingEnabled: "true",
+		},
+	}
+	// The configuration no longer contains the anomaly_detection block at all.
+	config := sdkterraform.NewResourceConfigRaw(map[string]any{})
+
+	diff, err := schema.InternalMap(sch).Diff(context.Background(), state, config, nil, nil, false)
+	r := require.New(t)
+	r.NoError(err)
+	// The parent block removal is still planned; only the nested IMS entries must be suppressed.
+	r.Contains(diff.Attributes, FieldAnomalyDetection+".#")
+	for k := range diff.Attributes {
+		r.NotContains(k, FieldAnomalyDetectionInfiniteMemoryScaling,
+			"nested infinite_memory_scaling diff was not suppressed: %s", k)
+	}
+}
+
+func infiniteMemoryScalingConfigSchema() map[string]*schema.Schema {
+	return map[string]*schema.Schema{
+		FieldAnomalyDetection: {
+			Type:     schema.TypeList,
+			Optional: true,
+			MaxItems: 1,
+			Elem: &schema.Resource{
+				Schema: map[string]*schema.Schema{
+					FieldAnomalyDetectionInfiniteMemoryScaling: {
+						Type:     schema.TypeList,
+						Optional: true,
+						MaxItems: 1,
+						Elem: &schema.Resource{
+							Schema: map[string]*schema.Schema{
+								FieldInfiniteMemoryScalingEnabled: {
+									Type:     schema.TypeBool,
+									Optional: true,
+									Default:  true,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 	}
 }
 
