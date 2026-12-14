@@ -53,6 +53,9 @@ workflows:
     '.github/workflows/terraform-fmt.yml':
         - 'actions/checkout@v6.1.0'
         - 'hashicorp/setup-terraform@v4.0.1'
+    '.github/workflows/verify-actions-lock.yml':
+        - 'actions/checkout@v6.1.0'
+        - 'github/gh-actions-lock@verify/v0.5.1'
 dependencies:
     'actions/cache@v5.1.0':
         ref: 'v5.1.0'
@@ -94,6 +97,11 @@ dependencies:
         commit: 'sha1-ff70fe9fe17cbd2040648f1c45e8ec4e4884dcf3'
         owner_id: 9543448
         repo_id: 348537092
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'golangci/golangci-lint-action@v9.3.0':
         ref: 'v9.3.0'
         commit: 'sha1-ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a'
