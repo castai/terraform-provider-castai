@@ -3122,11 +3122,16 @@ type CastaiInventoryV1beta1InstanceZone struct {
 	// Id ID of the instance zone.
 	Id                *string    `json:"id,omitempty"`
 	LastUnavailableAt *time.Time `json:"lastUnavailableAt,omitempty"`
-	Price             *string    `json:"price,omitempty"`
-	RamPrice          *string    `json:"ramPrice,omitempty"`
-	Spot              *bool      `json:"spot,omitempty"`
-	SpotReliability   *float32   `json:"spotReliability"`
-	Unavailable       *bool      `json:"unavailable,omitempty"`
+
+	// LocalStoragePrice LocalStoragePrice represents $/GiB hour of local storage capacity.
+	// Bundled disks are already included in the zone price; configurable
+	// disks are priced on top of it at this rate.
+	LocalStoragePrice *string  `json:"localStoragePrice"`
+	Price             *string  `json:"price,omitempty"`
+	RamPrice          *string  `json:"ramPrice,omitempty"`
+	Spot              *bool    `json:"spot,omitempty"`
+	SpotReliability   *float32 `json:"spotReliability"`
+	Unavailable       *bool    `json:"unavailable,omitempty"`
 }
 
 // CastaiInventoryV1beta1InstanceZoneAttachableDisk defines model for castai.inventory.v1beta1.InstanceZone.AttachableDisk.
@@ -3335,6 +3340,9 @@ type CastaiInventoryV1beta1StorageInfo struct {
 	// EphemeralOsDisksInfo EphemeralOSDisksInfo holds information about ephemeral OS disks. Currently only supported for Azure.
 	EphemeralOsDisksInfo *CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfo `json:"ephemeralOsDisksInfo,omitempty"`
 
+	// LocalDisks Local disks available on the instance type.
+	LocalDisks *[]CastaiInventoryV1beta1StorageInfoLocalDisk `json:"localDisks,omitempty"`
+
 	// TotalSizeGib TotalSizeGiB is a sum of all storage devices' size.
 	TotalSizeGib *int32 `json:"totalSizeGib,omitempty"`
 }
@@ -3393,6 +3401,21 @@ type CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfoPlacementInfo struct {
 	//  - CACHE_DISK: Cache disk placement.
 	//  - NVME_DISK: NVMe disk placement.
 	Placement *CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfoPlacement `json:"placement,omitempty"`
+}
+
+// CastaiInventoryV1beta1StorageInfoLocalDisk LocalDisk describes a local disk shape and the counts it supports.
+type CastaiInventoryV1beta1StorageInfoLocalDisk struct {
+	// Bundled Bundled is true when the disk cost is already included in the zone price.
+	// Unset when the pricing treatment is unknown.
+	Bundled *bool `json:"bundled"`
+
+	// Counts Counts lists the disk counts accepted for this disk shape in ascending
+	// order. A single element means the count is fixed or is the only accepted
+	// configurable count.
+	Counts *[]int32 `json:"counts,omitempty"`
+
+	// Disk Device is a local storage block device available on the instance type.
+	Disk *CastaiInventoryV1beta1StorageInfoDevice `json:"disk,omitempty"`
 }
 
 // CastaiInventoryV1beta1TPUDevice defines model for castai.inventory.v1beta1.TPUDevice.
