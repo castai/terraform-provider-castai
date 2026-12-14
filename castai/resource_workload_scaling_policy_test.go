@@ -2436,10 +2436,9 @@ func Test_updateScalingPolicy_scope(t *testing.T) {
 					r.Equal(policyId, pID)
 
 					return toResponse(r, policy, http.StatusOK)
-				})
+				}).Times(2)
 
-			_, err = updateScalingPolicy(t.Context(), data, provider)
-			r.NoError(err)
+			r.Empty(scalingPolicyResource.UpdateContext(t.Context(), data, provider))
 		})
 	}
 }
