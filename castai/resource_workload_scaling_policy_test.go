@@ -89,6 +89,8 @@ func TestAccGKE_ResourceWorkloadScalingPolicy(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "assignment_rules.0.rules.1.workload.0.labels_expressions.1.key", "helm.sh/chart"),
 					resource.TestCheckResourceAttr(resourceName, "assignment_rules.0.rules.1.workload.0.labels_expressions.1.operator", "Exists"),
 					resource.TestCheckResourceAttr(resourceName, "hpa_converters.0.type", FieldHpaConverterTypeAverageValueFromOriginalRequests),
+					resource.TestCheckResourceAttr(resourceName, "scope.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "scope.0.preset", "SCOPE_PRESET_INSTANCE_TYPE"),
 				),
 			},
 			{
@@ -149,6 +151,8 @@ func TestAccGKE_ResourceWorkloadScalingPolicy(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.cpu_pressure.0.min_pressured_pod_percentage", "30"),
 					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.infinite_memory_scaling.0.enabled", "false"),
 					resource.TestCheckResourceAttr(resourceName, "hpa_converters.0.type", FieldHpaConverterTypeAverageValueFromOriginalRequests),
+					// scope was set in the previous step and is absent from this config: the update must clear it server-side.
+					resource.TestCheckResourceAttr(resourceName, "scope.#", "0"),
 				),
 			},
 			// Final step: verify legacy fields still work by creating a new policy
@@ -288,6 +292,9 @@ func scalingPolicyConfig(clusterName, projectID, name string) string {
 		excluded_containers = ["a", "b"]
 		hpa_converters {
 			type = "AVERAGE_VALUE_FROM_ORIGINAL_REQUESTS"
+		}
+		scope {
+			preset = "SCOPE_PRESET_INSTANCE_TYPE"
 		}
 		confidence {
 			threshold = 0.4
