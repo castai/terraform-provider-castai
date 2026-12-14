@@ -11,9 +11,9 @@ jobs:
       validate-examples: ${{ steps.changes.outputs.validate-examples }}
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
       - name: Check for file changes
-        uses: dorny/paths-filter@v2
+        uses: dorny/paths-filter@v2.11.1
         id: changes
         with:
           token: ${{ github.token }}
@@ -28,10 +28,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@v4.0.1
         with:
           terraform_version: "latest"
 
@@ -39,7 +39,7 @@ jobs:
         run: terraform version
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v6.5.0
         with:
           go-version: '1.25.8'
           cache: true
@@ -48,13 +48,13 @@ jobs:
         run: go build .
 
       - name: Authenticate to onyx
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: projects/883821977796/locations/global/workloadIdentityPools/onyx-github-pool/providers/onyx-github-terraform-provider
           project_id: onyx-fyvd
 
       - name: Read secrets from onyx
-        uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
+        uses: google-github-actions/get-secretmanager-secrets@v3.0.0
         with:
           export_to_environment: true
           secrets: |-
@@ -65,7 +65,7 @@ jobs:
         run: make validate-terraform-examples
       
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::038471709730:role/terraform-provider-acc-github
           aws-region: eu-central-1
@@ -81,7 +81,7 @@ jobs:
         run: make plan-terraform-example EXAMPLE_DIR=examples/eks/eks_clusters
 
       - name: Authenticate to GCP
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: projects/1021023109524/locations/global/workloadIdentityPools/github-tf-acc/providers/github
           service_account: terraform-provider-acc@end2end-w1p4.iam.gserviceaccount.com
