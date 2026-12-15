@@ -679,3 +679,16 @@ func TestCustomizeNodeConfigurationDiffGKEBlock(t *testing.T) {
 		})
 	}
 }
+
+func TestGKEConfigMinCpuPlatform(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{"min_cpu_platform": "Intel Ice Lake"})
+	require.NotNil(t, cfg.MinCpuPlatform)
+	require.Equal(t, "Intel Ice Lake", *cfg.MinCpuPlatform)
+
+	flat := flattenGKEConfig(cfg)
+	require.Equal(t, "Intel Ice Lake", flat[0]["min_cpu_platform"])
+
+	empty := toGKEConfig(map[string]any{})
+	require.Nil(t, empty.MinCpuPlatform)
+	require.NotContains(t, flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})[0], "min_cpu_platform")
+}
