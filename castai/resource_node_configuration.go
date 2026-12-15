@@ -683,7 +683,7 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 						"min_cpu_platform": {
 							Type:        schema.TypeString,
 							Optional:    true,
-							Description: "Minimum CPU platform for the node, e.g. `Intel Ice Lake` or `AMD Milan`.",
+							Description: "Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.",
 						},
 						FieldNodeConfigurationLoadbalancers: {
 							Type:        schema.TypeList,

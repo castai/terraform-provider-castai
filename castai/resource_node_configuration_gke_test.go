@@ -2,6 +2,7 @@ package castai
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"testing"
@@ -692,4 +693,9 @@ func TestGKEConfigMinCpuPlatform(t *testing.T) {
 	require.Nil(t, empty.MinCpuPlatform)
 	require.NotContains(t, flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})[0], "min_cpu_platform")
 	require.NotContains(t, flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{MinCpuPlatform: toPtr("")})[0], "min_cpu_platform")
+
+	// An unset value is sent as an explicit null, not omitted, so removing the attribute clears it on update.
+	body, err := json.Marshal(empty)
+	require.NoError(t, err)
+	require.Contains(t, string(body), `"minCpuPlatform":null`)
 }
