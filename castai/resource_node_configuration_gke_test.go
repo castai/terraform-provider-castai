@@ -691,4 +691,5 @@ func TestGKEConfigMinCpuPlatform(t *testing.T) {
 	empty := toGKEConfig(map[string]any{})
 	require.Nil(t, empty.MinCpuPlatform)
 	require.NotContains(t, flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})[0], "min_cpu_platform")
+	require.NotContains(t, flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{MinCpuPlatform: toPtr("")})[0], "min_cpu_platform")
 }
