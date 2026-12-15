@@ -1837,11 +1837,13 @@ func Test_suppressInfiniteMemoryScalingRemovalDiff(t *testing.T) {
 			exp:      true,
 		},
 		"should not suppress when enabled is set to false": {
+			d:        configured,
 			oldValue: "true",
 			newValue: "false",
 			exp:      false,
 		},
 		"should not suppress when the block is added": {
+			d:        configured,
 			oldValue: "0",
 			newValue: "1",
 			exp:      false,
@@ -1850,6 +1852,12 @@ func Test_suppressInfiniteMemoryScalingRemovalDiff(t *testing.T) {
 			d:        unconfigured,
 			oldValue: "1",
 			newValue: "0",
+			exp:      true,
+		},
+		"should suppress when the block is absent from the config and the planned value is materialized by the schema default": {
+			d:        unconfigured,
+			oldValue: "false",
+			newValue: "true",
 			exp:      true,
 		},
 		"should not suppress when the block is present in the config": {
@@ -1878,25 +1886,39 @@ func Test_infiniteMemoryScalingBlockRemovalProducesNoDiff(t *testing.T) {
 	sch[FieldAnomalyDetection].Elem.(*schema.Resource).Schema[FieldAnomalyDetectionInfiniteMemoryScaling].DiffSuppressFunc = suppressInfiniteMemoryScalingRemovalDiff
 
 	blockPath := FieldAnomalyDetection + ".0." + FieldAnomalyDetectionInfiniteMemoryScaling
-	state := &sdkterraform.InstanceState{
-		ID: "policy-id",
-		Attributes: map[string]string{
-			FieldAnomalyDetection + ".#":                          "1",
-			blockPath + ".#":                                      "1",
-			blockPath + ".0." + FieldInfiniteMemoryScalingEnabled: "true",
-		},
-	}
-	// The configuration no longer contains the anomaly_detection block at all.
 	config := sdkterraform.NewResourceConfigRaw(map[string]any{})
 
-	diff, err := schema.InternalMap(sch).Diff(context.Background(), state, config, nil, nil, false)
-	r := require.New(t)
-	r.NoError(err)
-	// The parent block removal is still planned; only the nested IMS entries must be suppressed.
-	r.Contains(diff.Attributes, FieldAnomalyDetection+".#")
-	for k := range diff.Attributes {
-		r.NotContains(k, FieldAnomalyDetectionInfiniteMemoryScaling,
-			"nested infinite_memory_scaling diff was not suppressed: %s", k)
+	tests := map[string]struct {
+		stateEnabled string
+	}{
+		"should not plan a diff for an unconfigured block when the API reports the detector enabled": {
+			stateEnabled: "true",
+		},
+		"should not plan a diff for an unconfigured block when the API reports the detector disabled": {
+			stateEnabled: "false",
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			state := &sdkterraform.InstanceState{
+				ID: "policy-id",
+				Attributes: map[string]string{
+					FieldAnomalyDetection + ".#":                          "1",
+					blockPath + ".#":                                      "1",
+					blockPath + ".0." + FieldInfiniteMemoryScalingEnabled: tt.stateEnabled,
+				},
+			}
+
+			diff, err := schema.InternalMap(sch).Diff(context.Background(), state, config, nil, nil, false)
+			r := require.New(t)
+			r.NoError(err)
+			r.Contains(diff.Attributes, FieldAnomalyDetection+".#")
+			for k := range diff.Attributes {
+				r.NotContains(k, FieldAnomalyDetectionInfiniteMemoryScaling,
+					"nested infinite_memory_scaling diff was not suppressed: %s", k)
+			}
+		})
 	}
 }
 
