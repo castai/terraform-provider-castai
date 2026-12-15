@@ -2117,6 +2117,305 @@ func TestResourceAutoscalerPolicies_refreshedState_StuckPodResizeReconciliation(
 	})
 }
 
+func TestResourceAutoscalerPolicies_Read_StuckPodResizeReconciliationDrift(t *testing.T) {
+	t.Parallel()
+
+	clusterID := autoscalerPoliciesTestClusterID
+
+	readState := func(t *testing.T, stored *cluster_autoscaler_v2.PoliciesV2, prior autoscalerPoliciesModel) autoscalerPoliciesModel {
+		t.Helper()
+
+		mockClient := mock.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		mockClient.EXPECT().
+			PoliciesV2APIGetClusterPoliciesWithResponse(gomock.Any(), clusterID).
+			Return(&cluster_autoscaler_v2.PoliciesV2APIGetClusterPoliciesResponse{
+				HTTPResponse: okHTTPResponse(),
+				JSON200:      stored,
+			}, nil)
+
+		r := newAutoscalerPoliciesResourceWithMock(mockClient)
+		schemaResp := autoscalerPoliciesTestSchema(t, r)
+
+		req := resource.ReadRequest{
+			State: tfsdk.State{
+				Raw:    autoscalerPoliciesPlanValue(t, schemaResp, prior),
+				Schema: schemaResp.Schema,
+			},
+		}
+		resp := resource.ReadResponse{
+			State: tfsdk.State{
+				Raw:    autoscalerPoliciesNullValue(t, schemaResp),
+				Schema: schemaResp.Schema,
+			},
+		}
+
+		r.Read(context.Background(), req, &resp)
+		require.False(t, resp.Diagnostics.HasError(), "read diagnostics: %v", resp.Diagnostics)
+
+		var state autoscalerPoliciesModel
+		diags := resp.State.Get(context.Background(), &state)
+		require.False(t, diags.HasError(), "state decode diagnostics: %v", diags)
+
+		return state
+	}
+
+	prior := autoscalerPoliciesModel{
+		ID:                           types.StringValue(clusterID),
+		ClusterID:                    types.StringValue(clusterID),
+		Enabled:                      types.BoolValue(true),
+		StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("600s", "3600s", 2)),
+	}
+
+	t.Run("declared fields adopt out-of-band changes", func(t *testing.T) {
+		t.Parallel()
+
+		state := readState(t, &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(false),
+				MaxNodesPerCycle:     lo.ToPtr(int32(7)),
+				Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+					InitialDelay: lo.ToPtr("120s"),
+					MaxDelay:     lo.ToPtr("1800s"),
+					Factor:       lo.ToPtr(3.0),
+				},
+			},
+		}, prior)
+
+		require.Len(t, state.StuckPodResizeReconciliation, 1)
+		section := state.StuckPodResizeReconciliation[0]
+		require.False(t, section.DisallowNodeCreation.ValueBool())
+		require.Equal(t, int64(7), section.MaxNodesPerCycle.ValueInt64())
+		require.Len(t, section.Backoff, 1)
+		require.Equal(t, "120s", section.Backoff[0].InitialDelay.ValueString())
+		require.Equal(t, "1800s", section.Backoff[0].MaxDelay.ValueString())
+		require.Equal(t, 3.0, section.Backoff[0].Factor.ValueFloat64())
+	})
+
+	t.Run("server materialized backoff stays out of state when undeclared", func(t *testing.T) {
+		t.Parallel()
+
+		priorWithoutBackoff := prior
+		priorWithoutBackoff.StuckPodResizeReconciliation = testStuckPodResizeReconciliation(true, 5, nil)
+
+		state := readState(t, &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(true),
+				MaxNodesPerCycle:     lo.ToPtr(int32(5)),
+				Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+					InitialDelay: lo.ToPtr("90s"),
+				},
+			},
+		}, priorWithoutBackoff)
+
+		require.Len(t, state.StuckPodResizeReconciliation, 1)
+		require.Empty(t, state.StuckPodResizeReconciliation[0].Backoff)
+	})
+
+	t.Run("declared section missing from response is retained", func(t *testing.T) {
+		t.Parallel()
+
+		state := readState(t, &cluster_autoscaler_v2.PoliciesV2{}, prior)
+
+		require.Equal(t, prior.StuckPodResizeReconciliation, state.StuckPodResizeReconciliation)
+	})
+
+	t.Run("declared backoff missing from response is retained", func(t *testing.T) {
+		t.Parallel()
+
+		state := readState(t, &cluster_autoscaler_v2.PoliciesV2{
+			StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+				DisallowNodeCreation: lo.ToPtr(true),
+				MaxNodesPerCycle:     lo.ToPtr(int32(5)),
+			},
+		}, prior)
+
+		require.Len(t, state.StuckPodResizeReconciliation, 1)
+		require.Len(t, state.StuckPodResizeReconciliation[0].Backoff, 1)
+		require.Equal(t, "600s", state.StuckPodResizeReconciliation[0].Backoff[0].InitialDelay.ValueString())
+		require.Equal(t, "3600s", state.StuckPodResizeReconciliation[0].Backoff[0].MaxDelay.ValueString())
+		require.Equal(t, 2.0, state.StuckPodResizeReconciliation[0].Backoff[0].Factor.ValueFloat64())
+	})
+}
+
+func TestResourceAutoscalerPolicies_StateFromResponse_StuckPodResizeReconciliation(t *testing.T) {
+	t.Parallel()
+
+	clusterID := autoscalerPoliciesTestClusterID
+	plan := autoscalerPoliciesModel{
+		ID:                           types.StringValue(clusterID),
+		ClusterID:                    types.StringValue(clusterID),
+		Enabled:                      types.BoolValue(true),
+		StuckPodResizeReconciliation: testStuckPodResizeReconciliation(true, 5, testStuckPodResizeBackoff("600s", "3600s", 2)),
+		Version:                      types.StringValue("v5"),
+	}
+	stored := &cluster_autoscaler_v2.PoliciesV2{
+		Enabled: lo.ToPtr(true),
+		Version: lo.ToPtr("v6"),
+		StuckPodResizeReconciliation: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{
+			DisallowNodeCreation: lo.ToPtr(false),
+			MaxNodesPerCycle:     lo.ToPtr(int32(7)),
+			Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("120s"),
+				MaxDelay:     lo.ToPtr("1800s"),
+				Factor:       lo.ToPtr(3.0),
+			},
+		},
+	}
+
+	afterApply := stateFromResponse(clusterID, stored, plan)
+	require.Equal(t, plan.StuckPodResizeReconciliation, afterApply.StuckPodResizeReconciliation)
+
+	afterRead := refreshedState(clusterID, stored, afterApply)
+	require.Len(t, afterRead.StuckPodResizeReconciliation, 1)
+	section := afterRead.StuckPodResizeReconciliation[0]
+	require.False(t, section.DisallowNodeCreation.ValueBool())
+	require.Equal(t, int64(7), section.MaxNodesPerCycle.ValueInt64())
+	require.Len(t, section.Backoff, 1)
+	require.Equal(t, "120s", section.Backoff[0].InitialDelay.ValueString())
+	require.Equal(t, "1800s", section.Backoff[0].MaxDelay.ValueString())
+	require.Equal(t, 3.0, section.Backoff[0].Factor.ValueFloat64())
+}
+
+func TestResourceAutoscalerPolicies_StuckPodResizeReconciliationMismatch(t *testing.T) {
+	t.Parallel()
+
+	tests := map[string]struct {
+		sent   *cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy
+		echoed *cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy
+		want   string
+	}{
+		"unmanaged section": {
+			sent:   nil,
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{DisallowNodeCreation: lo.ToPtr(true)},
+			want:   "",
+		},
+		"missing echoed section": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			echoed: nil,
+			want:   FieldAutoscalerPoliciesStuckPodResizeReconciliation,
+		},
+		"empty section": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			want:   "",
+		},
+		"disallow matches": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{DisallowNodeCreation: lo.ToPtr(true)},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{DisallowNodeCreation: lo.ToPtr(true)},
+			want:   "",
+		},
+		"disallow differs": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{DisallowNodeCreation: lo.ToPtr(true)},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{DisallowNodeCreation: lo.ToPtr(false)},
+			want:   FieldStuckPodResizeDisallowNodeCreation,
+		},
+		"disallow omitted by server": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{DisallowNodeCreation: lo.ToPtr(true)},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			want:   FieldStuckPodResizeDisallowNodeCreation,
+		},
+		"undeclared disallow ignores echo": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{DisallowNodeCreation: lo.ToPtr(true)},
+			want:   "",
+		},
+		"max nodes matches": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(5))},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(5))},
+			want:   "",
+		},
+		"max nodes differs": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(5))},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(7))},
+			want:   FieldStuckPodResizeMaxNodesPerCycle,
+		},
+		"max nodes omitted by server": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(5))},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			want:   FieldStuckPodResizeMaxNodesPerCycle,
+		},
+		"explicit zero matches omitted": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(0))},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			want:   "",
+		},
+		"explicit zero differs from value": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(0))},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{MaxNodesPerCycle: lo.ToPtr(int32(5))},
+			want:   FieldStuckPodResizeMaxNodesPerCycle,
+		},
+		"backoff missing": {
+			sent:   &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{}},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{},
+			want:   FieldStuckPodResizeBackoff,
+		},
+		"backoff fields match": {
+			sent: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("600s"),
+				MaxDelay:     lo.ToPtr("3600s"),
+				Factor:       lo.ToPtr(2.0),
+			}},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("600s"),
+				MaxDelay:     lo.ToPtr("3600s"),
+				Factor:       lo.ToPtr(2.0),
+			}},
+			want: "",
+		},
+		"initial delay differs": {
+			sent: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("600s"),
+			}},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("120s"),
+			}},
+			want: FieldStuckPodResizeBackoff + "." + FieldStuckPodResizeBackoffInitialDelay,
+		},
+		"initial delay omitted by server": {
+			sent: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("600s"),
+			}},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{}},
+			want:   FieldStuckPodResizeBackoff + "." + FieldStuckPodResizeBackoffInitialDelay,
+		},
+		"max delay differs": {
+			sent: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				MaxDelay: lo.ToPtr("3600s"),
+			}},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				MaxDelay: lo.ToPtr("1800s"),
+			}},
+			want: FieldStuckPodResizeBackoff + "." + FieldStuckPodResizeBackoffMaxDelay,
+		},
+		"factor differs": {
+			sent: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				Factor: lo.ToPtr(2.0),
+			}},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				Factor: lo.ToPtr(3.0),
+			}},
+			want: FieldStuckPodResizeBackoff + "." + FieldStuckPodResizeBackoffFactor,
+		},
+		"undeclared backoff fields ignore echo": {
+			sent: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{}},
+			echoed: &cluster_autoscaler_v2.StuckPodResizeReconciliationPolicy{Backoff: &cluster_autoscaler_v2.StuckPodResizeBackoffPolicy{
+				InitialDelay: lo.ToPtr("120s"),
+				MaxDelay:     lo.ToPtr("1800s"),
+				Factor:       lo.ToPtr(3.0),
+			}},
+			want: "",
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			require.Equal(t, tt.want, stuckPodResizeReconciliationMismatch(tt.sent, tt.echoed))
+		})
+	}
+}
+
 func TestResourceAutoscalerPolicies_upsert_PersistenceGuard_StuckPodResizeReconciliation(t *testing.T) {
 	t.Parallel()
 
