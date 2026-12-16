@@ -212,6 +212,12 @@ const (
 	CastaiInventoryV1beta1NodeUsageAWSCapacityReservationTypeONDEMANDCAPACITYRESERVATION        CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
 )
 
+// Defines values for CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType.
+const (
+	CastaiInventoryV1beta1NodeUsageAzureCapacityReservationTypeCAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
+	CastaiInventoryV1beta1NodeUsageAzureCapacityReservationTypeONDEMANDCAPACITYRESERVATION        CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
+)
+
 // Defines values for CastaiInventoryV1beta1NodeUsageGCPCapacityReservationType.
 const (
 	CastaiInventoryV1beta1NodeUsageGCPCapacityReservationTypeCAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1NodeUsageGCPCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
@@ -3197,6 +3203,7 @@ type CastaiInventoryV1beta1NeuronInfo struct {
 // CastaiInventoryV1beta1NodeUsage defines model for castai.inventory.v1beta1.NodeUsage.
 type CastaiInventoryV1beta1NodeUsage struct {
 	Aws               *CastaiInventoryV1beta1NodeUsageAWS      `json:"aws,omitempty"`
+	Azure             *CastaiInventoryV1beta1NodeUsageAzure    `json:"azure,omitempty"`
 	Gcp               *CastaiInventoryV1beta1NodeUsageGCP      `json:"gcp,omitempty"`
 	NodeId            *string                                  `json:"nodeId,omitempty"`
 	UsageDistribution *CastaiInventoryV1beta1UsageDistribution `json:"usageDistribution,omitempty"`
@@ -3216,6 +3223,19 @@ type CastaiInventoryV1beta1NodeUsageAWS struct {
 //   - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
 //   - CAPACITY_BLOCK: Capacity block
 type CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType string
+
+// CastaiInventoryV1beta1NodeUsageAzure defines model for castai.inventory.v1beta1.NodeUsage.Azure.
+type CastaiInventoryV1beta1NodeUsageAzure struct {
+	CapacityReservationId *string `json:"capacityReservationId,omitempty"`
+
+	// CapacityReservationType - CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Capacity reservation type not specified
+	//  - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
+	CapacityReservationType *CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType `json:"capacityReservationType,omitempty"`
+}
+
+// CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType - CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Capacity reservation type not specified
+//   - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
+type CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType string
 
 // CastaiInventoryV1beta1NodeUsageGCP defines model for castai.inventory.v1beta1.NodeUsage.GCP.
 type CastaiInventoryV1beta1NodeUsageGCP struct {
