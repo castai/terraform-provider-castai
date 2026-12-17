@@ -7,7 +7,8 @@ import (
 func testAccAKSNodeConfigurationConfig(rName, clusterName, resourceGroupName string) string {
 	return ConfigCompose(testAccAKSWithFederationIDConfig(clusterName), fmt.Sprintf(`
 provider "azurerm" {
-	features {}		
+	features {}
+	skip_provider_registration = true
 }
 data "azurerm_subnet" "internal" {
   name                 =  "internal"
@@ -29,18 +30,14 @@ resource "castai_node_configuration" "test" {
     aks_image_family = "ubuntu"
   }
 }
-
-resource "castai_node_configuration_default" "test" {
-  cluster_id       = castai_aks_cluster.test.id
-  configuration_id = castai_node_configuration.test.id
-}
 `, rName, resourceGroupName))
 }
 
 func testAccAKSNodeConfigurationUpdated(rName, clusterName, resourceGroupName string) string {
 	return ConfigCompose(testAccAKSWithFederationIDConfig(clusterName), fmt.Sprintf(`
 provider "azurerm" {
-	features {}		
+	features {}
+	skip_provider_registration = true
 }
 data "azurerm_subnet" "internal" {
   name                 =  "internal"
@@ -87,7 +84,8 @@ resource "castai_node_configuration" "test" {
 func testAccAKSNodeConfigurationConfigWithEphemeral(rName, clusterName, resourceGroupName string) string {
 	return ConfigCompose(testAccAKSWithFederationIDConfig(clusterName), fmt.Sprintf(`
 provider "azurerm" {
-	features {}		
+	features {}
+	skip_provider_registration = true
 }
 data "azurerm_subnet" "internal" {
   name                 =  "internal"
@@ -111,18 +109,14 @@ resource "castai_node_configuration" "test" {
 		}
   }
 }
-
-resource "castai_node_configuration_default" "test" {
-  cluster_id       = castai_aks_cluster.test.id
-  configuration_id = castai_node_configuration.test.id
-}
 `, rName, resourceGroupName))
 }
 
 func testAccAKSNodeConfigurationConfigWithEphemeralNVME(rName, clusterName, resourceGroupName string) string {
 	return ConfigCompose(testAccAKSWithFederationIDConfig(clusterName), fmt.Sprintf(`
 provider "azurerm" {
-	features {}		
+	features {}
+	skip_provider_registration = true
 }
 data "azurerm_subnet" "internal" {
   name                 =  "internal"
@@ -146,11 +140,6 @@ resource "castai_node_configuration" "test" {
 			placement = "nvmeDisk"
 		}
   }
-}
-
-resource "castai_node_configuration_default" "test" {
-  cluster_id       = castai_aks_cluster.test.id
-  configuration_id = castai_node_configuration.test.id
 }
 `, rName, resourceGroupName))
 }

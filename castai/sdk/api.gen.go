@@ -59,6 +59,13 @@ const (
 	CastaiInventoryV1beta1AttachableGPUDeviceManufacturerUNKNOWN CastaiInventoryV1beta1AttachableGPUDeviceManufacturer = "UNKNOWN"
 )
 
+// Defines values for CastaiInventoryV1beta1AzureCapacityReservationType.
+const (
+	CastaiInventoryV1beta1AzureCapacityReservationTypeAZURECAPACITYRESERVATIONTYPEOPEN        CastaiInventoryV1beta1AzureCapacityReservationType = "AZURE_CAPACITY_RESERVATION_TYPE_OPEN"
+	CastaiInventoryV1beta1AzureCapacityReservationTypeAZURECAPACITYRESERVATIONTYPETARGETED    CastaiInventoryV1beta1AzureCapacityReservationType = "AZURE_CAPACITY_RESERVATION_TYPE_TARGETED"
+	CastaiInventoryV1beta1AzureCapacityReservationTypeAZURECAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1AzureCapacityReservationType = "AZURE_CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
+)
+
 // Defines values for CastaiInventoryV1beta1AzureReservationInstanceFlexibility.
 const (
 	CastaiInventoryV1beta1AzureReservationInstanceFlexibilityOFF CastaiInventoryV1beta1AzureReservationInstanceFlexibility = "OFF"
@@ -138,6 +145,13 @@ const (
 	CastaiInventoryV1beta1GCPFlexCUDCUDPlanTWELVEMONTH    CastaiInventoryV1beta1GCPFlexCUDCUDPlan = "TWELVE_MONTH"
 )
 
+// Defines values for CastaiInventoryV1beta1GCPReservationDeploymentType.
+const (
+	CastaiInventoryV1beta1GCPReservationDeploymentTypeGCPRESERVATIONDEPLOYMENTTYPEDENSE       CastaiInventoryV1beta1GCPReservationDeploymentType = "GCP_RESERVATION_DEPLOYMENT_TYPE_DENSE"
+	CastaiInventoryV1beta1GCPReservationDeploymentTypeGCPRESERVATIONDEPLOYMENTTYPEFLEXIBLE    CastaiInventoryV1beta1GCPReservationDeploymentType = "GCP_RESERVATION_DEPLOYMENT_TYPE_FLEXIBLE"
+	CastaiInventoryV1beta1GCPReservationDeploymentTypeGCPRESERVATIONDEPLOYMENTTYPEUNSPECIFIED CastaiInventoryV1beta1GCPReservationDeploymentType = "GCP_RESERVATION_DEPLOYMENT_TYPE_UNSPECIFIED"
+)
+
 // Defines values for CastaiInventoryV1beta1GCPReservationLocalSsdInterface.
 const (
 	CastaiInventoryV1beta1GCPReservationLocalSsdInterfaceGCPRESERVATIONLOCALSSDINTERFACENVME        CastaiInventoryV1beta1GCPReservationLocalSsdInterface = "GCP_RESERVATION_LOCAL_SSD_INTERFACE_NVME"
@@ -196,6 +210,12 @@ const (
 	CastaiInventoryV1beta1NodeUsageAWSCapacityReservationTypeCAPACITYBLOCK                      CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType = "CAPACITY_BLOCK"
 	CastaiInventoryV1beta1NodeUsageAWSCapacityReservationTypeCAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
 	CastaiInventoryV1beta1NodeUsageAWSCapacityReservationTypeONDEMANDCAPACITYRESERVATION        CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
+)
+
+// Defines values for CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType.
+const (
+	CastaiInventoryV1beta1NodeUsageAzureCapacityReservationTypeCAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
+	CastaiInventoryV1beta1NodeUsageAzureCapacityReservationTypeONDEMANDCAPACITYRESERVATION        CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
 )
 
 // Defines values for CastaiInventoryV1beta1NodeUsageGCPCapacityReservationType.
@@ -269,9 +289,9 @@ const (
 
 // Defines values for CastaiRbacV1beta1ProductType.
 const (
-	CastaiRbacV1beta1ProductTypePRODUCTTYPEBOTH        CastaiRbacV1beta1ProductType = "PRODUCT_TYPE_BOTH"
 	CastaiRbacV1beta1ProductTypePRODUCTTYPECASTAI      CastaiRbacV1beta1ProductType = "PRODUCT_TYPE_CASTAI"
 	CastaiRbacV1beta1ProductTypePRODUCTTYPEKIMCHI      CastaiRbacV1beta1ProductType = "PRODUCT_TYPE_KIMCHI"
+	CastaiRbacV1beta1ProductTypePRODUCTTYPEPLATFORM    CastaiRbacV1beta1ProductType = "PRODUCT_TYPE_PLATFORM"
 	CastaiRbacV1beta1ProductTypePRODUCTTYPEUNSPECIFIED CastaiRbacV1beta1ProductType = "PRODUCT_TYPE_UNSPECIFIED"
 )
 
@@ -279,6 +299,21 @@ const (
 const (
 	CastaiRbacV1beta1ScopeTypeCLUSTER      CastaiRbacV1beta1ScopeType = "CLUSTER"
 	CastaiRbacV1beta1ScopeTypeORGANIZATION CastaiRbacV1beta1ScopeType = "ORGANIZATION"
+)
+
+// Defines values for CastaiServiceaccountsV1beta1AccessModel.
+const (
+	CastaiServiceaccountsV1beta1AccessModelACCESSMODELFINEGRAINED CastaiServiceaccountsV1beta1AccessModel = "ACCESS_MODEL_FINE_GRAINED"
+	CastaiServiceaccountsV1beta1AccessModelACCESSMODELROLEBASED   CastaiServiceaccountsV1beta1AccessModel = "ACCESS_MODEL_ROLE_BASED"
+	CastaiServiceaccountsV1beta1AccessModelACCESSMODELUNSPECIFIED CastaiServiceaccountsV1beta1AccessModel = "ACCESS_MODEL_UNSPECIFIED"
+)
+
+// Defines values for CastaiServiceaccountsV1beta1ScopeKind.
+const (
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDCLUSTER      CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_CLUSTER"
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDENTERPRISE   CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_ENTERPRISE"
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDORGANIZATION CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_ORGANIZATION"
+	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDUNSPECIFIED  CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_UNSPECIFIED"
 )
 
 // Defines values for CastaiSsoV1beta1OIDCType.
@@ -296,25 +331,30 @@ const (
 	CastaiSsoV1beta1SSOConnectionStatusSTATUSUNKNOWN  CastaiSsoV1beta1SSOConnectionStatus = "STATUS_UNKNOWN"
 )
 
+// Defines values for CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome.
+const (
+	CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMELOOKUPFAILED      CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_LOOKUP_FAILED"
+	CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMESECRETMISMATCH    CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_SECRET_MISMATCH"
+	CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMETXTRECORDNOTFOUND CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_TXT_RECORD_NOT_FOUND"
+	CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMEUNSPECIFIED       CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_UNSPECIFIED"
+	CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcomeSSOEMAILDOMAINCHECKOUTCOMEVERIFIED          CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome = "SSO_EMAIL_DOMAIN_CHECK_OUTCOME_VERIFIED"
+)
+
+// Defines values for CastaiSsoV1beta1SSOEmailDomainValidationStatus.
+const (
+	CastaiSsoV1beta1SSOEmailDomainValidationStatusSTATUSDENIED   CastaiSsoV1beta1SSOEmailDomainValidationStatus = "STATUS_DENIED"
+	CastaiSsoV1beta1SSOEmailDomainValidationStatusSTATUSERROR    CastaiSsoV1beta1SSOEmailDomainValidationStatus = "STATUS_ERROR"
+	CastaiSsoV1beta1SSOEmailDomainValidationStatusSTATUSEXPIRED  CastaiSsoV1beta1SSOEmailDomainValidationStatus = "STATUS_EXPIRED"
+	CastaiSsoV1beta1SSOEmailDomainValidationStatusSTATUSPENDING  CastaiSsoV1beta1SSOEmailDomainValidationStatus = "STATUS_PENDING"
+	CastaiSsoV1beta1SSOEmailDomainValidationStatusSTATUSUNKNOWN  CastaiSsoV1beta1SSOEmailDomainValidationStatus = "STATUS_UNKNOWN"
+	CastaiSsoV1beta1SSOEmailDomainValidationStatusSTATUSVERIFIED CastaiSsoV1beta1SSOEmailDomainValidationStatus = "STATUS_VERIFIED"
+)
+
 // Defines values for CastaiUsersV1beta1OrganizationType.
 const (
 	CastaiUsersV1beta1OrganizationTypeORGANIZATIONTYPECHILD      CastaiUsersV1beta1OrganizationType = "ORGANIZATION_TYPE_CHILD"
 	CastaiUsersV1beta1OrganizationTypeORGANIZATIONTYPEDEFAULT    CastaiUsersV1beta1OrganizationType = "ORGANIZATION_TYPE_DEFAULT"
 	CastaiUsersV1beta1OrganizationTypeORGANIZATIONTYPEENTERPRISE CastaiUsersV1beta1OrganizationType = "ORGANIZATION_TYPE_ENTERPRISE"
-)
-
-// Defines values for CastaiV1Cloud.
-const (
-	CastaiV1CloudAWS     CastaiV1Cloud = "AWS"
-	CastaiV1CloudAZURE   CastaiV1Cloud = "AZURE"
-	CastaiV1CloudAws     CastaiV1Cloud = "aws"
-	CastaiV1CloudAzure   CastaiV1Cloud = "azure"
-	CastaiV1CloudGCP     CastaiV1Cloud = "GCP"
-	CastaiV1CloudGcp     CastaiV1Cloud = "gcp"
-	CastaiV1CloudINVALID CastaiV1Cloud = "INVALID"
-	CastaiV1CloudInvalid CastaiV1Cloud = "invalid"
-	CastaiV1CloudUNKNOWN CastaiV1Cloud = "UNKNOWN"
-	CastaiV1CloudUnknown CastaiV1Cloud = "unknown"
 )
 
 // Defines values for CostreportV1beta1AllocationGroupFilterLabelValueOperator.
@@ -336,95 +376,6 @@ const (
 	CostreportV1beta1NoDataReasonAgentOutdated   CostreportV1beta1NoDataReason = "AgentOutdated"
 	CostreportV1beta1NoDataReasonNoMetricsServer CostreportV1beta1NoDataReason = "NoMetricsServer"
 	CostreportV1beta1NoDataReasonUnknown         CostreportV1beta1NoDataReason = "Unknown"
-)
-
-// Defines values for DboV1CacheGroupProtocolType.
-const (
-	DboV1CacheGroupProtocolTypeMySQL       DboV1CacheGroupProtocolType = "MySQL"
-	DboV1CacheGroupProtocolTypePostgreSQL  DboV1CacheGroupProtocolType = "PostgreSQL"
-	DboV1CacheGroupProtocolTypeUnspecified DboV1CacheGroupProtocolType = "Unspecified"
-)
-
-// Defines values for DboV1CacheStatus.
-const (
-	DboV1CacheStatusActive     DboV1CacheStatus = "Active"
-	DboV1CacheStatusError      DboV1CacheStatus = "Error"
-	DboV1CacheStatusPending    DboV1CacheStatus = "Pending"
-	DboV1CacheStatusReady      DboV1CacheStatus = "Ready"
-	DboV1CacheStatusUndeployed DboV1CacheStatus = "Undeployed"
-)
-
-// Defines values for DboV1DatabaseClusterType.
-const (
-	DboV1DatabaseClusterTypeAurora  DboV1DatabaseClusterType = "Aurora"
-	DboV1DatabaseClusterTypeUnknown DboV1DatabaseClusterType = "Unknown"
-)
-
-// Defines values for DboV1DatabaseType.
-const (
-	DboV1DatabaseTypeAuroraPostgreSQL DboV1DatabaseType = "AuroraPostgreSQL"
-	DboV1DatabaseTypeMariaDB          DboV1DatabaseType = "MariaDB"
-	DboV1DatabaseTypeMongoDB          DboV1DatabaseType = "MongoDB"
-	DboV1DatabaseTypeMySQL            DboV1DatabaseType = "MySQL"
-	DboV1DatabaseTypePostgreSQL       DboV1DatabaseType = "PostgreSQL"
-)
-
-// Defines values for DboV1EventType.
-const (
-	DboV1EventTypeDIRECTMODEDISABLED   DboV1EventType = "DIRECT_MODE_DISABLED"
-	DboV1EventTypeDIRECTMODEENABLED    DboV1EventType = "DIRECT_MODE_ENABLED"
-	DboV1EventTypeEVENTTYPEUNSPECIFIED DboV1EventType = "EVENT_TYPE_UNSPECIFIED"
-)
-
-// Defines values for DboV1ProxyStateDatabaseConnectionStatus.
-const (
-	DboV1ProxyStateDatabaseConnectionStatusConnectionFailure DboV1ProxyStateDatabaseConnectionStatus = "ConnectionFailure"
-	DboV1ProxyStateDatabaseConnectionStatusDNSFailure        DboV1ProxyStateDatabaseConnectionStatus = "DNSFailure"
-	DboV1ProxyStateDatabaseConnectionStatusSuccess           DboV1ProxyStateDatabaseConnectionStatus = "Success"
-	DboV1ProxyStateDatabaseConnectionStatusUnknown           DboV1ProxyStateDatabaseConnectionStatus = "Unknown"
-)
-
-// Defines values for DboV1RegistrationStatus.
-const (
-	DboV1RegistrationStatusFailure    DboV1RegistrationStatus = "Failure"
-	DboV1RegistrationStatusInProgress DboV1RegistrationStatus = "InProgress"
-	DboV1RegistrationStatusSuccess    DboV1RegistrationStatus = "Success"
-	DboV1RegistrationStatusUnknown    DboV1RegistrationStatus = "Unknown"
-)
-
-// Defines values for DboV1RegistrationType.
-const (
-	DboV1RegistrationTypeDeleteAccount      DboV1RegistrationType = "DeleteAccount"
-	DboV1RegistrationTypeDeployCache        DboV1RegistrationType = "DeployCache"
-	DboV1RegistrationTypeDeployDBAgent      DboV1RegistrationType = "DeployDBAgent"
-	DboV1RegistrationTypeDeployDBO          DboV1RegistrationType = "DeployDBO"
-	DboV1RegistrationTypePhaseOneOnboarding DboV1RegistrationType = "PhaseOneOnboarding"
-	DboV1RegistrationTypeUninstallCache     DboV1RegistrationType = "UninstallCache"
-	DboV1RegistrationTypeUninstallDBAgent   DboV1RegistrationType = "UninstallDBAgent"
-	DboV1RegistrationTypeUninstallDBO       DboV1RegistrationType = "UninstallDBO"
-	DboV1RegistrationTypeUpgradeDBO         DboV1RegistrationType = "UpgradeDBO"
-)
-
-// Defines values for DboV1RuleType.
-const (
-	DboV1RuleTypeQuery DboV1RuleType = "Query"
-	DboV1RuleTypeTable DboV1RuleType = "Table"
-)
-
-// Defines values for DboV1TTLMode.
-const (
-	DboV1TTLModeAuto      DboV1TTLMode = "Auto"
-	DboV1TTLModeDontCache DboV1TTLMode = "DontCache"
-	DboV1TTLModeManual    DboV1TTLMode = "Manual"
-)
-
-// Defines values for DboV1TrafficInsightsType.
-const (
-	DboV1TrafficInsightsTypeListenNotify                 DboV1TrafficInsightsType = "ListenNotify"
-	DboV1TrafficInsightsTypePoolingIncompatibleFunctions DboV1TrafficInsightsType = "PoolingIncompatibleFunctions"
-	DboV1TrafficInsightsTypeSessionLocks                 DboV1TrafficInsightsType = "SessionLocks"
-	DboV1TrafficInsightsTypeSimpleProtocolPrepares       DboV1TrafficInsightsType = "SimpleProtocolPrepares"
-	DboV1TrafficInsightsTypeUndefined                    DboV1TrafficInsightsType = "Undefined"
 )
 
 // Defines values for ExternalclusterV1AWSNodeConfigCapacityReservationType.
@@ -477,6 +428,7 @@ const (
 
 // Defines values for ExternalclusterV1KarpenterControllerMode.
 const (
+	ExternalclusterV1KarpenterControllerModeCASTMANAGED                        ExternalclusterV1KarpenterControllerMode = "CAST_MANAGED"
 	ExternalclusterV1KarpenterControllerModeKARPENTERCONTROLLERMODEUNSPECIFIED ExternalclusterV1KarpenterControllerMode = "KARPENTER_CONTROLLER_MODE_UNSPECIFIED"
 	ExternalclusterV1KarpenterControllerModeMANAGEDOUTOFBAND                   ExternalclusterV1KarpenterControllerMode = "MANAGED_OUT_OF_BAND"
 	ExternalclusterV1KarpenterControllerModeSELFHOSTED                         ExternalclusterV1KarpenterControllerMode = "SELF_HOSTED"
@@ -508,6 +460,12 @@ const (
 	ExternalclusterV1OperationModeOPERATIONMODEDEFAULT     ExternalclusterV1OperationMode = "OPERATION_MODE_DEFAULT"
 	ExternalclusterV1OperationModeOPERATIONMODEDRYRUN      ExternalclusterV1OperationMode = "OPERATION_MODE_DRY_RUN"
 	ExternalclusterV1OperationModeOPERATIONMODEUNSPECIFIED ExternalclusterV1OperationMode = "OPERATION_MODE_UNSPECIFIED"
+)
+
+// Defines values for ExternalclusterV1TokenType.
+const (
+	ExternalclusterV1TokenTypeCONFIGSYNC ExternalclusterV1TokenType = "CONFIG_SYNC"
+	ExternalclusterV1TokenTypeDEFAULT    ExternalclusterV1TokenType = "DEFAULT"
 )
 
 // Defines values for K8sSelectorV1Operator.
@@ -615,12 +573,27 @@ const (
 	NodeconfigV1EKSConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEUNSPECIFIED NodeconfigV1EKSConfigNestedVirtualisationMode = "NESTED_VIRTUALISATION_MODE_UNSPECIFIED"
 )
 
+// Defines values for NodeconfigV1GKEConfigImageFamily.
+const (
+	NodeconfigV1GKEConfigImageFamilyFAMILYCOSCONTAINERD    NodeconfigV1GKEConfigImageFamily = "FAMILY_COS_CONTAINERD"
+	NodeconfigV1GKEConfigImageFamilyFAMILYUBUNTUCONTAINERD NodeconfigV1GKEConfigImageFamily = "FAMILY_UBUNTU_CONTAINERD"
+	NodeconfigV1GKEConfigImageFamilyFAMILYUNSPECIFIED      NodeconfigV1GKEConfigImageFamily = "FAMILY_UNSPECIFIED"
+)
+
 // Defines values for NodeconfigV1GKEConfigOnHostMaintenance.
 const (
 	NodeconfigV1GKEConfigOnHostMaintenanceMIGRATE   NodeconfigV1GKEConfigOnHostMaintenance = "MIGRATE"
 	NodeconfigV1GKEConfigOnHostMaintenanceMigrate   NodeconfigV1GKEConfigOnHostMaintenance = "migrate"
 	NodeconfigV1GKEConfigOnHostMaintenanceTERMINATE NodeconfigV1GKEConfigOnHostMaintenance = "TERMINATE"
 	NodeconfigV1GKEConfigOnHostMaintenanceTerminate NodeconfigV1GKEConfigOnHostMaintenance = "terminate"
+)
+
+// Defines values for NodeconfigV1GKELocalSSDConfigMode.
+const (
+	NodeconfigV1GKELocalSSDConfigModeBLOCK           NodeconfigV1GKELocalSSDConfigMode = "BLOCK"
+	NodeconfigV1GKELocalSSDConfigModeEPHEMERAL       NodeconfigV1GKELocalSSDConfigMode = "EPHEMERAL"
+	NodeconfigV1GKELocalSSDConfigModeMIXED           NodeconfigV1GKELocalSSDConfigMode = "MIXED"
+	NodeconfigV1GKELocalSSDConfigModeMODEUNSPECIFIED NodeconfigV1GKELocalSSDConfigMode = "MODE_UNSPECIFIED"
 )
 
 // Defines values for NodeconfigV1SecondaryBootDiskMode.
@@ -858,32 +831,33 @@ const (
 
 // Defines values for WorkloadoptimizationV1EventType.
 const (
-	WorkloadoptimizationV1EventTypeEVENTTYPECONFIGURATIONCHANGEDV2        WorkloadoptimizationV1EventType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
-	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURE                   WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE"
-	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURERESOLVED           WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEFAILEDHELMTESTHOOK            WorkloadoptimizationV1EventType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
-	WorkloadoptimizationV1EventTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED WorkloadoptimizationV1EventType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEHPAALMOSTMAXEDOUT             WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
-	WorkloadoptimizationV1EventTypeEVENTTYPEHPAMAXEDOUT                   WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_MAXED_OUT"
-	WorkloadoptimizationV1EventTypeEVENTTYPEINVALID                       WorkloadoptimizationV1EventType = "EVENT_TYPE_INVALID"
-	WorkloadoptimizationV1EventTypeEVENTTYPEMEMORYPRESSUREEVICTION        WorkloadoptimizationV1EventType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
-	WorkloadoptimizationV1EventTypeEVENTTYPENATIVEVPASTATECHANGED         WorkloadoptimizationV1EventType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEOOMKILL                       WorkloadoptimizationV1EventType = "EVENT_TYPE_OOM_KILL"
-	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED    WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED    WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYASSIGNED         WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYCREATED          WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_CREATED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYDELETED          WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_DELETED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYORDERUPDATED     WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYUPDATED          WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
-	WorkloadoptimizationV1EventTypeEVENTTYPESTARTUPFAILURE                WorkloadoptimizationV1EventType = "EVENT_TYPE_STARTUP_FAILURE"
-	WorkloadoptimizationV1EventTypeEVENTTYPESURGE                         WorkloadoptimizationV1EventType = "EVENT_TYPE_SURGE"
-	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDERESET           WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
-	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDETRIGGERED       WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEUNBOUNDMEMORYGROWTH           WorkloadoptimizationV1EventType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
-	WorkloadoptimizationV1EventTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION   WorkloadoptimizationV1EventType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
-	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED   WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
-	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
+	WorkloadoptimizationV1EventTypeEVENTTYPECONFIGURATIONCHANGEDV2                WorkloadoptimizationV1EventType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
+	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURE                           WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE"
+	WorkloadoptimizationV1EventTypeEVENTTYPECPUPRESSURERESOLVED                   WorkloadoptimizationV1EventType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEFAILEDHELMTESTHOOK                    WorkloadoptimizationV1EventType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
+	WorkloadoptimizationV1EventTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED         WorkloadoptimizationV1EventType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEHPAALMOSTMAXEDOUT                     WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
+	WorkloadoptimizationV1EventTypeEVENTTYPEHPAMAXEDOUT                           WorkloadoptimizationV1EventType = "EVENT_TYPE_HPA_MAXED_OUT"
+	WorkloadoptimizationV1EventTypeEVENTTYPEINVALID                               WorkloadoptimizationV1EventType = "EVENT_TYPE_INVALID"
+	WorkloadoptimizationV1EventTypeEVENTTYPEMEMORYPRESSUREEVICTION                WorkloadoptimizationV1EventType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
+	WorkloadoptimizationV1EventTypeEVENTTYPENATIVEVPASTATECHANGED                 WorkloadoptimizationV1EventType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEOOMKILL                               WorkloadoptimizationV1EventType = "EVENT_TYPE_OOM_KILL"
+	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_CREATED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_DELETED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYORDERUPDATED             WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYUPDATED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
+	WorkloadoptimizationV1EventTypeEVENTTYPESTARTUPFAILURE                        WorkloadoptimizationV1EventType = "EVENT_TYPE_STARTUP_FAILURE"
+	WorkloadoptimizationV1EventTypeEVENTTYPESURGE                                 WorkloadoptimizationV1EventType = "EVENT_TYPE_SURGE"
+	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDERESET                   WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
+	WorkloadoptimizationV1EventTypeEVENTTYPESYSTEMOVERRIDETRIGGERED               WorkloadoptimizationV1EventType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEUNBOUNDMEMORYGROWTH                   WorkloadoptimizationV1EventType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
+	WorkloadoptimizationV1EventTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION           WorkloadoptimizationV1EventType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERHEALTHSTATUSCHANGED WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_HEALTH_STATUS_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED           WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
+	WorkloadoptimizationV1EventTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED         WorkloadoptimizationV1EventType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
 )
 
 // Defines values for WorkloadoptimizationV1GetAgentStatusResponseAgentStatus.
@@ -1070,16 +1044,24 @@ const (
 
 // Defines values for WorkloadoptimizationV1RecommendationOrigin.
 const (
-	WorkloadoptimizationV1RecommendationOriginORIGINCONFIGCHANGED             WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_CONFIG_CHANGED"
-	WorkloadoptimizationV1RecommendationOriginORIGINHPAALMOSTMAXEDOUT         WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_HPA_ALMOST_MAXED_OUT"
-	WorkloadoptimizationV1RecommendationOriginORIGINHPAMAXEDOUT               WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_HPA_MAXED_OUT"
-	WorkloadoptimizationV1RecommendationOriginORIGINMEMORYEVENT               WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_MEMORY_EVENT"
-	WorkloadoptimizationV1RecommendationOriginORIGINREADONLYRESOURCECHANGED   WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_READONLY_RESOURCE_CHANGED"
-	WorkloadoptimizationV1RecommendationOriginORIGINSNAPSHOT                  WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_SNAPSHOT"
-	WorkloadoptimizationV1RecommendationOriginORIGINSTARTUPFAILUREEVENT       WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_STARTUP_FAILURE_EVENT"
-	WorkloadoptimizationV1RecommendationOriginORIGINSURGEEVENT                WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_SURGE_EVENT"
-	WorkloadoptimizationV1RecommendationOriginORIGINUNKNOWN                   WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_UNKNOWN"
-	WorkloadoptimizationV1RecommendationOriginORIGINVERTICALMANAGEMENTENABLED WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_VERTICAL_MANAGEMENT_ENABLED"
+	WorkloadoptimizationV1RecommendationOriginORIGINANOMALYDETECTED              WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_ANOMALY_DETECTED"
+	WorkloadoptimizationV1RecommendationOriginORIGINCONFIGCHANGED                WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_CONFIG_CHANGED"
+	WorkloadoptimizationV1RecommendationOriginORIGINHPAALMOSTMAXEDOUT            WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_HPA_ALMOST_MAXED_OUT"
+	WorkloadoptimizationV1RecommendationOriginORIGINHPAMAXEDOUT                  WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_HPA_MAXED_OUT"
+	WorkloadoptimizationV1RecommendationOriginORIGINMEMORYEVENT                  WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_MEMORY_EVENT"
+	WorkloadoptimizationV1RecommendationOriginORIGINNATIVEVPASTATECHANGED        WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_NATIVE_VPA_STATE_CHANGED"
+	WorkloadoptimizationV1RecommendationOriginORIGINPOLICYASSIGNMENTRULESCHANGED WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_POLICY_ASSIGNMENT_RULES_CHANGED"
+	WorkloadoptimizationV1RecommendationOriginORIGINPOLICYCHANGED                WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_POLICY_CHANGED"
+	WorkloadoptimizationV1RecommendationOriginORIGINPSICPUPRESSUREEVENT          WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_PSI_CPU_PRESSURE_EVENT"
+	WorkloadoptimizationV1RecommendationOriginORIGINPSICPUPRESSURERESOLVEDEVENT  WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_PSI_CPU_PRESSURE_RESOLVED_EVENT"
+	WorkloadoptimizationV1RecommendationOriginORIGINREADONLYRESOURCECHANGED      WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_READONLY_RESOURCE_CHANGED"
+	WorkloadoptimizationV1RecommendationOriginORIGINSINGLEWORKLOADCHANGED        WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_SINGLE_WORKLOAD_CHANGED"
+	WorkloadoptimizationV1RecommendationOriginORIGINSNAPSHOT                     WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_SNAPSHOT"
+	WorkloadoptimizationV1RecommendationOriginORIGINSTARTUPFAILUREEVENT          WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_STARTUP_FAILURE_EVENT"
+	WorkloadoptimizationV1RecommendationOriginORIGINSURGEEVENT                   WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_SURGE_EVENT"
+	WorkloadoptimizationV1RecommendationOriginORIGINUNKNOWN                      WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_UNKNOWN"
+	WorkloadoptimizationV1RecommendationOriginORIGINUNSCHEDULABLERECOMMENDATION  WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadoptimizationV1RecommendationOriginORIGINVERTICALMANAGEMENTENABLED    WorkloadoptimizationV1RecommendationOrigin = "ORIGIN_VERTICAL_MANAGEMENT_ENABLED"
 )
 
 // Defines values for WorkloadoptimizationV1RecommendationStatusType.
@@ -1180,6 +1162,12 @@ const (
 	WorkloadoptimizationV1ScalingPolicySelectSCALINGPOLICYSELECTUNSPECIFIED WorkloadoptimizationV1ScalingPolicySelect = "SCALING_POLICY_SELECT_UNSPECIFIED"
 )
 
+// Defines values for WorkloadoptimizationV1ScopePreset.
+const (
+	WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE WorkloadoptimizationV1ScopePreset = "SCOPE_PRESET_INSTANCE_TYPE"
+	WorkloadoptimizationV1ScopePresetSCOPEPRESETUNSPECIFIED  WorkloadoptimizationV1ScopePreset = "SCOPE_PRESET_UNSPECIFIED"
+)
+
 // Defines values for WorkloadoptimizationV1ScopeType.
 const (
 	WorkloadoptimizationV1ScopeTypeSCOPETYPENODELABEL WorkloadoptimizationV1ScopeType = "SCOPE_TYPE_NODE_LABEL"
@@ -1188,32 +1176,73 @@ const (
 
 // Defines values for WorkloadoptimizationV1SystemOverrideOrigin.
 const (
-	WorkloadoptimizationV1SystemOverrideOriginSYSTEMOVERRIDEORIGINCONTINUOUSOOMKILLED WorkloadoptimizationV1SystemOverrideOrigin = "SYSTEM_OVERRIDE_ORIGIN_CONTINUOUS_OOM_KILLED"
-	WorkloadoptimizationV1SystemOverrideOriginSYSTEMOVERRIDEORIGINUNBOUNDMEMORYGROWTH WorkloadoptimizationV1SystemOverrideOrigin = "SYSTEM_OVERRIDE_ORIGIN_UNBOUND_MEMORY_GROWTH"
-	WorkloadoptimizationV1SystemOverrideOriginSYSTEMOVERRIDEORIGINUNSPECIFIED         WorkloadoptimizationV1SystemOverrideOrigin = "SYSTEM_OVERRIDE_ORIGIN_UNSPECIFIED"
+	WorkloadoptimizationV1SystemOverrideOriginSYSTEMOVERRIDEORIGINCONTINUOUSOOMKILLED         WorkloadoptimizationV1SystemOverrideOrigin = "SYSTEM_OVERRIDE_ORIGIN_CONTINUOUS_OOM_KILLED"
+	WorkloadoptimizationV1SystemOverrideOriginSYSTEMOVERRIDEORIGINUNBOUNDMEMORYGROWTH         WorkloadoptimizationV1SystemOverrideOrigin = "SYSTEM_OVERRIDE_ORIGIN_UNBOUND_MEMORY_GROWTH"
+	WorkloadoptimizationV1SystemOverrideOriginSYSTEMOVERRIDEORIGINUNSCHEDULABLERECOMMENDATION WorkloadoptimizationV1SystemOverrideOrigin = "SYSTEM_OVERRIDE_ORIGIN_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadoptimizationV1SystemOverrideOriginSYSTEMOVERRIDEORIGINUNSPECIFIED                 WorkloadoptimizationV1SystemOverrideOrigin = "SYSTEM_OVERRIDE_ORIGIN_UNSPECIFIED"
 )
 
 // Defines values for WorkloadoptimizationV1SystemOverrideResetOrigin.
 const (
-	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINANNOTATIONSOFF WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_ANNOTATIONS_OFF"
-	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINAPICALL        WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_API_CALL"
-	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINEXPIRED        WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_EXPIRED"
-	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINUNSPECIFIED    WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_UNSPECIFIED"
+	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINANNOTATIONSOFF   WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_ANNOTATIONS_OFF"
+	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINAPICALL          WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_API_CALL"
+	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINDETECTORDISABLED WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_DETECTOR_DISABLED"
+	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINEXPIRED          WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_EXPIRED"
+	WorkloadoptimizationV1SystemOverrideResetOriginSYSTEMOVERRIDERESETORIGINUNSPECIFIED      WorkloadoptimizationV1SystemOverrideResetOrigin = "SYSTEM_OVERRIDE_RESET_ORIGIN_UNSPECIFIED"
 )
 
 // Defines values for WorkloadoptimizationV1SystemOverrideTarget.
 const (
 	WorkloadoptimizationV1SystemOverrideTargetSYSTEMOVERRIDETARGETALL                  WorkloadoptimizationV1SystemOverrideTarget = "SYSTEM_OVERRIDE_TARGET_ALL"
+	WorkloadoptimizationV1SystemOverrideTargetSYSTEMOVERRIDETARGETMEMORYCAP            WorkloadoptimizationV1SystemOverrideTarget = "SYSTEM_OVERRIDE_TARGET_MEMORY_CAP"
 	WorkloadoptimizationV1SystemOverrideTargetSYSTEMOVERRIDETARGETUNSPECIFIED          WorkloadoptimizationV1SystemOverrideTarget = "SYSTEM_OVERRIDE_TARGET_UNSPECIFIED"
 	WorkloadoptimizationV1SystemOverrideTargetSYSTEMOVERRIDETARGETVERTICALOPTIMIZATION WorkloadoptimizationV1SystemOverrideTarget = "SYSTEM_OVERRIDE_TARGET_VERTICAL_OPTIMIZATION"
 )
 
+// Defines values for WorkloadoptimizationV1UnqualifiedResourceAction.
+const (
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONNOTOPTIMIZED       WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED"
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONPAUSEDOPTIMIZATION WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION"
+	WorkloadoptimizationV1UnqualifiedResourceActionUNQUALIFIEDRESOURCEACTIONUNSPECIFIED        WorkloadoptimizationV1UnqualifiedResourceAction = "UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED"
+)
+
+// Defines values for WorkloadoptimizationV1UnqualifiedResourceReason.
+const (
+	WorkloadoptimizationV1UnqualifiedResourceReasonUNQUALIFIEDRESOURCEREASONJVMMETRICSDEGRADED WorkloadoptimizationV1UnqualifiedResourceReason = "UNQUALIFIED_RESOURCE_REASON_JVM_METRICS_DEGRADED"
+	WorkloadoptimizationV1UnqualifiedResourceReasonUNQUALIFIEDRESOURCEREASONSPARKDRIVER        WorkloadoptimizationV1UnqualifiedResourceReason = "UNQUALIFIED_RESOURCE_REASON_SPARK_DRIVER"
+	WorkloadoptimizationV1UnqualifiedResourceReasonUNQUALIFIEDRESOURCEREASONUNSPECIFIED        WorkloadoptimizationV1UnqualifiedResourceReason = "UNQUALIFIED_RESOURCE_REASON_UNSPECIFIED"
+)
+
+// Defines values for WorkloadoptimizationV1UnqualifiedResourceType.
+const (
+	WorkloadoptimizationV1UnqualifiedResourceTypeUNQUALIFIEDRESOURCETYPEMEMORY      WorkloadoptimizationV1UnqualifiedResourceType = "UNQUALIFIED_RESOURCE_TYPE_MEMORY"
+	WorkloadoptimizationV1UnqualifiedResourceTypeUNQUALIFIEDRESOURCETYPEUNSPECIFIED WorkloadoptimizationV1UnqualifiedResourceType = "UNQUALIFIED_RESOURCE_TYPE_UNSPECIFIED"
+)
+
+// Defines values for WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType.
+const (
+	WorkloadoptimizationV1WorkloadAutoscalerHealthStatusTypeTYPEUNSPECIFIED    WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType = "TYPE_UNSPECIFIED"
+	WorkloadoptimizationV1WorkloadAutoscalerHealthStatusTypeTYPEWEBHOOKHEALTHY WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType = "TYPE_WEBHOOK_HEALTHY"
+)
+
 // Defines values for RbacServiceAPIListPermissionGroupsParamsProduct.
 const (
-	RbacServiceAPIListPermissionGroupsParamsProductPRODUCTTYPEBOTH        RbacServiceAPIListPermissionGroupsParamsProduct = "PRODUCT_TYPE_BOTH"
 	RbacServiceAPIListPermissionGroupsParamsProductPRODUCTTYPECASTAI      RbacServiceAPIListPermissionGroupsParamsProduct = "PRODUCT_TYPE_CASTAI"
 	RbacServiceAPIListPermissionGroupsParamsProductPRODUCTTYPEKIMCHI      RbacServiceAPIListPermissionGroupsParamsProduct = "PRODUCT_TYPE_KIMCHI"
+	RbacServiceAPIListPermissionGroupsParamsProductPRODUCTTYPEPLATFORM    RbacServiceAPIListPermissionGroupsParamsProduct = "PRODUCT_TYPE_PLATFORM"
 	RbacServiceAPIListPermissionGroupsParamsProductPRODUCTTYPEUNSPECIFIED RbacServiceAPIListPermissionGroupsParamsProduct = "PRODUCT_TYPE_UNSPECIFIED"
+)
+
+// Defines values for RbacServiceAPIListPermissionGroupsParamsScope.
+const (
+	RbacServiceAPIListPermissionGroupsParamsScopeCLUSTER      RbacServiceAPIListPermissionGroupsParamsScope = "CLUSTER"
+	RbacServiceAPIListPermissionGroupsParamsScopeORGANIZATION RbacServiceAPIListPermissionGroupsParamsScope = "ORGANIZATION"
+)
+
+// Defines values for RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind.
+const (
+	RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKindCLUSTER      RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind = "CLUSTER"
+	RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKindORGANIZATION RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind = "ORGANIZATION"
 )
 
 // Defines values for CommitmentsAPIGetCommitmentUsageHistoryParamsAggregationInterval.
@@ -1287,14 +1316,6 @@ const (
 	AllocationGroupAPIGetAllocationGroupWorkloadsEfficiencyParamsSortOrderDesc AllocationGroupAPIGetAllocationGroupWorkloadsEfficiencyParamsSortOrder = "desc"
 )
 
-// Defines values for DboAPIGetCacheQueriesParamsSortOrder.
-const (
-	DboAPIGetCacheQueriesParamsSortOrderASC  DboAPIGetCacheQueriesParamsSortOrder = "ASC"
-	DboAPIGetCacheQueriesParamsSortOrderAsc  DboAPIGetCacheQueriesParamsSortOrder = "asc"
-	DboAPIGetCacheQueriesParamsSortOrderDESC DboAPIGetCacheQueriesParamsSortOrder = "DESC"
-	DboAPIGetCacheQueriesParamsSortOrderDesc DboAPIGetCacheQueriesParamsSortOrder = "desc"
-)
-
 // Defines values for ExternalClusterAPIGetConnectAndEnableCASTAICmdParamsOnboardingPath.
 const (
 	ExternalClusterAPIGetConnectAndEnableCASTAICmdParamsOnboardingPathONBOARDINGPATHCASTCTL     ExternalClusterAPIGetConnectAndEnableCASTAICmdParamsOnboardingPath = "ONBOARDING_PATH_CASTCTL"
@@ -1347,6 +1368,20 @@ const (
 	ExternalClusterAPITriggerResumeClusterParamsModeOPERATIONMODEUNSPECIFIED ExternalClusterAPITriggerResumeClusterParamsMode = "OPERATION_MODE_UNSPECIFIED"
 )
 
+// Defines values for ExternalClusterAPICreateClusterTokenParamsTokenType.
+const (
+	ExternalClusterAPICreateClusterTokenParamsTokenTypeCONFIGSYNC ExternalClusterAPICreateClusterTokenParamsTokenType = "CONFIG_SYNC"
+	ExternalClusterAPICreateClusterTokenParamsTokenTypeDEFAULT    ExternalClusterAPICreateClusterTokenParamsTokenType = "DEFAULT"
+)
+
+// Defines values for UsersAPILeaveOrganizationParamsProduct.
+const (
+	UsersAPILeaveOrganizationParamsProductPRODUCTTYPECASTAI      UsersAPILeaveOrganizationParamsProduct = "PRODUCT_TYPE_CASTAI"
+	UsersAPILeaveOrganizationParamsProductPRODUCTTYPEKIMCHI      UsersAPILeaveOrganizationParamsProduct = "PRODUCT_TYPE_KIMCHI"
+	UsersAPILeaveOrganizationParamsProductPRODUCTTYPEPLATFORM    UsersAPILeaveOrganizationParamsProduct = "PRODUCT_TYPE_PLATFORM"
+	UsersAPILeaveOrganizationParamsProductPRODUCTTYPEUNSPECIFIED UsersAPILeaveOrganizationParamsProduct = "PRODUCT_TYPE_UNSPECIFIED"
+)
+
 // Defines values for RbacServiceAPIListRoleBindingsParamsScopeType.
 const (
 	RbacServiceAPIListRoleBindingsParamsScopeTypeCLUSTER      RbacServiceAPIListRoleBindingsParamsScopeType = "CLUSTER"
@@ -1365,6 +1400,46 @@ const (
 	RbacServiceAPIListRolesParamsTypeALL        RbacServiceAPIListRolesParamsType = "ALL"
 	RbacServiceAPIListRolesParamsTypeDEFAULT    RbacServiceAPIListRolesParamsType = "DEFAULT"
 	RbacServiceAPIListRolesParamsTypeENTERPRISE RbacServiceAPIListRolesParamsType = "ENTERPRISE"
+)
+
+// Defines values for ServiceAccountsAPIListServiceAccountsParamsActions.
+const (
+	ServiceAccountsAPIListServiceAccountsParamsActionsCREATE ServiceAccountsAPIListServiceAccountsParamsActions = "CREATE"
+	ServiceAccountsAPIListServiceAccountsParamsActionsDELETE ServiceAccountsAPIListServiceAccountsParamsActions = "DELETE"
+	ServiceAccountsAPIListServiceAccountsParamsActionsREAD   ServiceAccountsAPIListServiceAccountsParamsActions = "READ"
+	ServiceAccountsAPIListServiceAccountsParamsActionsWRITE  ServiceAccountsAPIListServiceAccountsParamsActions = "WRITE"
+)
+
+// Defines values for ServiceAccountsAPIListServiceAccountsParamsScopeKind.
+const (
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDCLUSTER      ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_CLUSTER"
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDENTERPRISE   ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_ENTERPRISE"
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDORGANIZATION ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_ORGANIZATION"
+	ServiceAccountsAPIListServiceAccountsParamsScopeKindSCOPEKINDUNSPECIFIED  ServiceAccountsAPIListServiceAccountsParamsScopeKind = "SCOPE_KIND_UNSPECIFIED"
+)
+
+// Defines values for UsersAPIRemoveOrganizationUsersParamsProduct.
+const (
+	UsersAPIRemoveOrganizationUsersParamsProductPRODUCTTYPECASTAI      UsersAPIRemoveOrganizationUsersParamsProduct = "PRODUCT_TYPE_CASTAI"
+	UsersAPIRemoveOrganizationUsersParamsProductPRODUCTTYPEKIMCHI      UsersAPIRemoveOrganizationUsersParamsProduct = "PRODUCT_TYPE_KIMCHI"
+	UsersAPIRemoveOrganizationUsersParamsProductPRODUCTTYPEPLATFORM    UsersAPIRemoveOrganizationUsersParamsProduct = "PRODUCT_TYPE_PLATFORM"
+	UsersAPIRemoveOrganizationUsersParamsProductPRODUCTTYPEUNSPECIFIED UsersAPIRemoveOrganizationUsersParamsProduct = "PRODUCT_TYPE_UNSPECIFIED"
+)
+
+// Defines values for UsersAPIListOrganizationUsersParamsProduct.
+const (
+	UsersAPIListOrganizationUsersParamsProductPRODUCTTYPECASTAI      UsersAPIListOrganizationUsersParamsProduct = "PRODUCT_TYPE_CASTAI"
+	UsersAPIListOrganizationUsersParamsProductPRODUCTTYPEKIMCHI      UsersAPIListOrganizationUsersParamsProduct = "PRODUCT_TYPE_KIMCHI"
+	UsersAPIListOrganizationUsersParamsProductPRODUCTTYPEPLATFORM    UsersAPIListOrganizationUsersParamsProduct = "PRODUCT_TYPE_PLATFORM"
+	UsersAPIListOrganizationUsersParamsProductPRODUCTTYPEUNSPECIFIED UsersAPIListOrganizationUsersParamsProduct = "PRODUCT_TYPE_UNSPECIFIED"
+)
+
+// Defines values for UsersAPIRemoveUserFromOrganizationParamsProduct.
+const (
+	UsersAPIRemoveUserFromOrganizationParamsProductPRODUCTTYPECASTAI      UsersAPIRemoveUserFromOrganizationParamsProduct = "PRODUCT_TYPE_CASTAI"
+	UsersAPIRemoveUserFromOrganizationParamsProductPRODUCTTYPEKIMCHI      UsersAPIRemoveUserFromOrganizationParamsProduct = "PRODUCT_TYPE_KIMCHI"
+	UsersAPIRemoveUserFromOrganizationParamsProductPRODUCTTYPEPLATFORM    UsersAPIRemoveUserFromOrganizationParamsProduct = "PRODUCT_TYPE_PLATFORM"
+	UsersAPIRemoveUserFromOrganizationParamsProductPRODUCTTYPEUNSPECIFIED UsersAPIRemoveUserFromOrganizationParamsProduct = "PRODUCT_TYPE_UNSPECIFIED"
 )
 
 // Defines values for CommitmentsAPIImportAzureReservationsParamsBehaviour.
@@ -1462,62 +1537,64 @@ const (
 
 // Defines values for WorkloadOptimizationAPIListWorkloadEventsParamsType.
 const (
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2        WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURE                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURERESOLVED           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEFAILEDHELMTESTHOOK            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT             WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAMAXEDOUT                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEINVALID                       WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_INVALID"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION        WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPENATIVEVPASTATECHANGED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEOOMKILL                       WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_OOM_KILL"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED    WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED    WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYASSIGNED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYCREATED          WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYDELETED          WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED     WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYUPDATED          WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESTARTUPFAILURE                WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_STARTUP_FAILURE"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESURGE                         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SURGE"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDERESET           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED       WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
-	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2                WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURE                           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPECPUPRESSURERESOLVED                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEFAILEDHELMTESTHOOK                    WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT                     WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEHPAMAXEDOUT                           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEINVALID                               WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_INVALID"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION                WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPENATIVEVPASTATECHANGED                 WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEOOMKILL                               WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_OOM_KILL"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED             WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYUPDATED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESTARTUPFAILURE                        WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_STARTUP_FAILURE"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESURGE                                 WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SURGE"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDERESET                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED               WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH                   WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERHEALTHSTATUSCHANGED WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_HEALTH_STATUS_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED           WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED         WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
 )
 
 // Defines values for WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType.
 const (
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2        WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURE                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURERESOLVED           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEFAILEDHELMTESTHOOK            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT             WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAMAXEDOUT                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEINVALID                       WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_INVALID"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION        WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPENATIVEVPASTATECHANGED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEOOMKILL                       WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_OOM_KILL"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED    WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED    WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYASSIGNED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYCREATED          WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYDELETED          WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED     WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYUPDATED          WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESTARTUPFAILURE                WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_STARTUP_FAILURE"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESURGE                         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SURGE"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDERESET           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED       WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
-	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECONFIGURATIONCHANGEDV2                WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CONFIGURATION_CHANGEDV2"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURE                           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPECPUPRESSURERESOLVED                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_CPU_PRESSURE_RESOLVED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEFAILEDHELMTESTHOOK                    WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_FAILED_HELM_TEST_HOOK"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEGPURECOMMENDEDREQUESTSCHANGED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_GPU_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAALMOSTMAXEDOUT                     WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_ALMOST_MAXED_OUT"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEHPAMAXEDOUT                           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_HPA_MAXED_OUT"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEINVALID                               WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_INVALID"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEMEMORYPRESSUREEVICTION                WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_MEMORY_PRESSURE_EVICTION"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPENATIVEVPASTATECHANGED                 WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_NATIVE_VPA_STATE_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEOOMKILL                               WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_OOM_KILL"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYORDERUPDATED             WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ORDER_UPDATED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYUPDATED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_UPDATED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESTARTUPFAILURE                        WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_STARTUP_FAILURE"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESURGE                                 WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SURGE"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDERESET                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_RESET"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESYSTEMOVERRIDETRIGGERED               WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SYSTEM_OVERRIDE_TRIGGERED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNBOUNDMEMORYGROWTH                   WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNBOUND_MEMORY_GROWTH"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEUNSCHEDULABLERECOMMENDATION           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_UNSCHEDULABLE_RECOMMENDATION"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERHEALTHSTATUSCHANGED WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_HEALTH_STATUS_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERINSTALLED           WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_INSTALLED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEWORKLOADAUTOSCALERUNINSTALLED         WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_WORKLOAD_AUTOSCALER_UNINSTALLED"
 )
 
 // Defines values for WorkloadOptimizationAPIListWorkloadsParamsManagementOptions.
@@ -1578,6 +1655,17 @@ const (
 	WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationTypeMIN                                    WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationType = "MIN"
 	WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationTypePERCENTILE                             WorkloadOptimizationAPIGetAggregatedWorkloadCustomMetricsV1BetaParamsAggregationType = "PERCENTILE"
 )
+
+// AuthTokenAPIRotateAuthTokenRequest defines model for AuthTokenAPI_RotateAuthToken_request.
+type AuthTokenAPIRotateAuthTokenRequest struct {
+	// ExpiresAt Expiration time of the new auth token.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GracePeriodSeconds How long the old auth token keeps working after the rotation, in seconds. 0 or omitted means the old token
+	// stops working immediately; at most 604800 (7 days). An old token that expires earlier keeps its earlier
+	// expiration.
+	GracePeriodSeconds *int32 `json:"gracePeriodSeconds,omitempty"`
+}
 
 // CommitmentsAPIBatchDeleteCommitmentsRequest defines model for CommitmentsAPI_BatchDeleteCommitments_request.
 type CommitmentsAPIBatchDeleteCommitmentsRequest struct {
@@ -1663,6 +1751,17 @@ type ServiceAccountsAPICreateServiceAccountKeyRequest struct {
 	Key CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey `json:"key"`
 }
 
+// ServiceAccountsAPIRotateServiceAccountKeyRequest RotateServiceAccountKeyRequest is the request for rotating a service account key.
+type ServiceAccountsAPIRotateServiceAccountKeyRequest struct {
+	// ExpiresAt ExpiresAt is the expiration time of the new key. It must be in the future, at most 366 days ahead.
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// GracePeriodSeconds GracePeriodSeconds is how long the old key keeps working after the rotation, in seconds. 0 or omitted means the
+	// old key stops working immediately; at most 604800 (7 days). An old key that expires earlier keeps its earlier
+	// expiration.
+	GracePeriodSeconds *int32 `json:"gracePeriodSeconds,omitempty"`
+}
+
 // ServiceAccountsAPIUpdateServiceAccountRequest UpdateServiceAccountRequest is the request for updating a service account.
 type ServiceAccountsAPIUpdateServiceAccountRequest struct {
 	// ServiceAccount ServiceAccount is the service account to be updated.
@@ -1672,6 +1771,12 @@ type ServiceAccountsAPIUpdateServiceAccountRequest struct {
 // WorkloadOptimizationAPIAssignScalingPolicyWorkloadsRequest defines model for WorkloadOptimizationAPI_AssignScalingPolicyWorkloads_request.
 type WorkloadOptimizationAPIAssignScalingPolicyWorkloadsRequest struct {
 	WorkloadIds *[]string `json:"workloadIds,omitempty"`
+}
+
+// WorkloadOptimizationAPIPatchWorkloadScalingPolicyRequest defines model for WorkloadOptimizationAPI_PatchWorkloadScalingPolicy_request.
+type WorkloadOptimizationAPIPatchWorkloadScalingPolicyRequest struct {
+	Policy     *WorkloadoptimizationV1PatchWorkloadScalingPolicy `json:"policy,omitempty"`
+	UpdateMask string                                            `json:"updateMask"`
 }
 
 // WorkloadOptimizationAPIPatchWorkloadV2Request defines model for WorkloadOptimizationAPI_PatchWorkloadV2_request.
@@ -1733,7 +1838,9 @@ type CastaiAuthtokenV1beta1AuthToken struct {
 	CreatedBy *string `json:"createdBy"`
 
 	// ExpiresAt Time when the token will expire (unix timestamp in nanoseconds).
-	// A null value means that the key will never expire.
+	// When creating a token, it must be set to a time in the future, at most 366 days ahead.
+	// When reading a token, a null value means the token never expires. Such tokens are legacy:
+	// new tokens without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id (read only) ID of the token.
@@ -1748,9 +1855,13 @@ type CastaiAuthtokenV1beta1AuthToken struct {
 	// OrganizationId organization_id is the id of the organization this token belongs to.
 	OrganizationId *string `json:"organizationId,omitempty"`
 
-	// Readonly TODO: we need to think how to migrate away from this flag.
-	// whether token has readonly permissions.
-	Readonly bool `json:"readonly"`
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
+
+	// Readonly Deprecated: not used anymore. Authorization is evaluated from the subject's RBAC
+	// policies; this flag is ignored. Scheduled for removal.
+	// Deprecated:
+	Readonly *bool `json:"readonly,omitempty"`
 
 	// Token (read only, visible once on creation) actual token used to authenticate via api.
 	Token *string `json:"token"`
@@ -1847,7 +1958,7 @@ type CastaiAutoscalerV1beta1RebalancingOptions struct {
 	// Deprecated:
 	KeepDrainTimeoutNodes *bool `json:"keepDrainTimeoutNodes"`
 
-	// MaxSimultaneousDrains Number of nodes to drain simultaniously.
+	// MaxSimultaneousDrains Number of nodes to drain simultaneously.
 	// when unspecified, defaults to unlimited.
 	MaxSimultaneousDrains *int32 `json:"maxSimultaneousDrains"`
 
@@ -1865,19 +1976,26 @@ type CastaiAutoscalerV1beta1RebalancingOptions struct {
 	SplitNodesInBatchesOf *int32 `json:"splitNodesInBatchesOf"`
 }
 
-// CastaiEvictorV1AdvancedConfig AdvancedConfig the evictor advanced configuration.
+// CastaiEvictorV1AdvancedConfig AdvancedConfig the evictor advanced configuration. Rules are evaluated
+// first-match-wins: only the first rule matching a given pod or node applies,
+// so overlapping selectors are resolved by order and duplicated selectors are
+// rejected by the API.
 type CastaiEvictorV1AdvancedConfig struct {
 	EvictionConfig []CastaiEvictorV1EvictionConfig `json:"evictionConfig"`
 }
 
 // CastaiEvictorV1EvictionConfig EvictionConfig used to specify more granular settings per node/pod filters.
 type CastaiEvictorV1EvictionConfig struct {
-	NodeSelector *CastaiEvictorV1NodeSelector    `json:"nodeSelector,omitempty"`
-	PodSelector  *CastaiEvictorV1PodSelector     `json:"podSelector,omitempty"`
-	Settings     CastaiEvictorV1EvictionSettings `json:"settings"`
+	NodeSelector *CastaiEvictorV1NodeSelector `json:"nodeSelector,omitempty"`
+	PodSelector  *CastaiEvictorV1PodSelector  `json:"podSelector,omitempty"`
+
+	// Settings EvictionSettings defines eviction settings. Each setting is independent:
+	// a rule may enable any combination of them.
+	Settings CastaiEvictorV1EvictionSettings `json:"settings"`
 }
 
-// CastaiEvictorV1EvictionSettings defines model for castai.evictor.v1.EvictionSettings.
+// CastaiEvictorV1EvictionSettings EvictionSettings defines eviction settings. Each setting is independent:
+// a rule may enable any combination of them.
 type CastaiEvictorV1EvictionSettings struct {
 	Aggressive      *CastaiEvictorV1EvictionSettingsSettingEnabled `json:"aggressive,omitempty"`
 	Disposable      *CastaiEvictorV1EvictionSettingsSettingEnabled `json:"disposable,omitempty"`
@@ -2153,6 +2271,72 @@ type CastaiInventoryV1beta1AttachableGPUDevice struct {
 // CastaiInventoryV1beta1AttachableGPUDeviceManufacturer GPU manufacturer.
 type CastaiInventoryV1beta1AttachableGPUDeviceManufacturer string
 
+// CastaiInventoryV1beta1AzureCapacityReservationContext AzureCapacityReservationContext is the context of an Azure on-demand
+// capacity reservation (ODCR) commitment. It carries the reservation's
+// fields together with the fields of its containing capacity reservation
+// group.
+type CastaiInventoryV1beta1AzureCapacityReservationContext struct {
+	// EffectiveCount Effective instance count is the adjusted original commitment count based only on the portion remaining after out-of-cluster usage.
+	EffectiveCount *string `json:"effectiveCount,omitempty"`
+
+	// EffectiveCpu Effective CPU is the remaining CPU capacity after out-of-cluster usage (committed CPU - external usage CPU).
+	EffectiveCpu *string `json:"effectiveCpu,omitempty"`
+
+	// EffectiveMemoryMib Effective memory in MiB is the remaining memory capacity after out-of-cluster usage (committed memory - external usage memory).
+	EffectiveMemoryMib *string `json:"effectiveMemoryMib,omitempty"`
+
+	// GroupId Capacity reservation group ARM resource ID (the association target).
+	GroupId *string `json:"groupId,omitempty"`
+
+	// GroupName Capacity reservation group name.
+	GroupName *string `json:"groupName,omitempty"`
+
+	// Id Reservation ID (platform reservationId GUID, stable for the resource lifetime).
+	Id *string `json:"id,omitempty"`
+
+	// InstanceType VM size (sku.name).
+	InstanceType          *string                                       `json:"instanceType,omitempty"`
+	InstanceTypeCpu       *string                                       `json:"instanceTypeCpu,omitempty"`
+	InstanceTypeMemoryMib *string                                       `json:"instanceTypeMemoryMib,omitempty"`
+	InstanceTypesUsage    *CastaiInventoryV1beta1InstanceTypeBasedUsage `json:"instanceTypesUsage,omitempty"`
+
+	// PlatformFaultDomainCount Fault domain count the reservation supports; a consuming VMSS must not
+	// exceed it.
+	PlatformFaultDomainCount *int32 `json:"platformFaultDomainCount,omitempty"`
+
+	// ReservationType Consumption mode of an Azure capacity reservation group.
+	//
+	//  - AZURE_CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Unspecified reservation type.
+	//  - AZURE_CAPACITY_RESERVATION_TYPE_TARGETED: Targeted: consumed only by VMs/VMSSs that explicitly associate the group.
+	//  - AZURE_CAPACITY_RESERVATION_TYPE_OPEN: Open: implicitly consumed by any eligible VM of matching size and zone.
+	ReservationType *CastaiInventoryV1beta1AzureCapacityReservationType `json:"reservationType,omitempty"`
+
+	// ResourceId Reservation ARM resource ID.
+	ResourceId *string `json:"resourceId,omitempty"`
+
+	// SharedSubscriptionIds Subscriptions the group is shared with (from the group sharingProfile).
+	SharedSubscriptionIds *[]string `json:"sharedSubscriptionIds,omitempty"`
+
+	// State Provisioning state, e.g. "Succeeded", "Creating", "Deleting".
+	State *string `json:"state,omitempty"`
+
+	// SubscriptionId Subscription the group lives in.
+	SubscriptionId *string `json:"subscriptionId,omitempty"`
+
+	// TotalInstanceCount Total number of reserved instances (sku.capacity).
+	TotalInstanceCount *string `json:"totalInstanceCount,omitempty"`
+
+	// Zone Single zone of the reservation, or empty for regional.
+	Zone *string `json:"zone,omitempty"`
+}
+
+// CastaiInventoryV1beta1AzureCapacityReservationType Consumption mode of an Azure capacity reservation group.
+//
+//   - AZURE_CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Unspecified reservation type.
+//   - AZURE_CAPACITY_RESERVATION_TYPE_TARGETED: Targeted: consumed only by VMs/VMSSs that explicitly associate the group.
+//   - AZURE_CAPACITY_RESERVATION_TYPE_OPEN: Open: implicitly consumed by any eligible VM of matching size and zone.
+type CastaiInventoryV1beta1AzureCapacityReservationType string
+
 // CastaiInventoryV1beta1AzureReservation defines model for castai.inventory.v1beta1.AzureReservation.
 type CastaiInventoryV1beta1AzureReservation struct {
 	Count *int32 `json:"count,omitempty"`
@@ -2264,7 +2448,12 @@ type CastaiInventoryV1beta1BlockStorageInfo struct {
 	// MaxBandwidthMbps Specifies the maximum bandwidth for block storage. Currently only supported for AWS EBS-optimized instances.
 	MaxBandwidthMbps *int32 `json:"maxBandwidthMbps"`
 
-	// MaxEbsAttachments Specifies maximum number of EBS volume attachments.
+	// MaxDataDisks Specifies the maximum number of data disks, excluding the OS disk.
+	// Populated for Azure only.
+	MaxDataDisks *int32 `json:"maxDataDisks"`
+
+	// MaxEbsAttachments Specifies the maximum number of EBS volume attachments, including the root volume.
+	// Populated for AWS only.
 	MaxEbsAttachments *int32 `json:"maxEbsAttachments"`
 
 	// MaxIops Specifies the maximum IOPS for block storage.
@@ -2337,21 +2526,27 @@ type CastaiInventoryV1beta1Commitment struct {
 	AllowedUsage *float32 `json:"allowedUsage,omitempty"`
 
 	// AutoAssignment Assign commitment to all existing and future clusters that fall within the region of this commitment.
-	AutoAssignment                *bool                                                `json:"autoAssignment,omitempty"`
-	AwsCapacityBlockContext       *CastaiInventoryV1beta1AWSCapacityBlockContext       `json:"awsCapacityBlockContext,omitempty"`
-	AwsOdcrContext                *CastaiInventoryV1beta1AWSODCRContext                `json:"awsOdcrContext,omitempty"`
-	AwsReservedInstancesContext   *CastaiInventoryV1beta1AWSReservedInstancesContext   `json:"awsReservedInstancesContext,omitempty"`
-	AwsSavingsPlanContext         *CastaiInventoryV1beta1AWSSavingsPlan                `json:"awsSavingsPlanContext,omitempty"`
-	AzureReservationContext       *CastaiInventoryV1beta1AzureReservation              `json:"azureReservationContext,omitempty"`
-	AzureSavingsPlanContext       *CastaiInventoryV1beta1AzureSavingsPlanContext       `json:"azureSavingsPlanContext,omitempty"`
-	EndDate                       *time.Time                                           `json:"endDate"`
-	GcpCapacityReservationContext *CastaiInventoryV1beta1GCPCapacityReservationContext `json:"gcpCapacityReservationContext,omitempty"`
-	GcpFlexCudContext             *CastaiInventoryV1beta1GCPFlexCUD                    `json:"gcpFlexCudContext,omitempty"`
-	GcpResourceCudContext         *CastaiInventoryV1beta1GCPResourceCUD                `json:"gcpResourceCudContext,omitempty"`
-	Id                            *string                                              `json:"id,omitempty"`
-	Name                          *string                                              `json:"name,omitempty"`
-	Prioritization                *bool                                                `json:"prioritization,omitempty"`
-	Region                        *string                                              `json:"region,omitempty"`
+	AutoAssignment              *bool                                              `json:"autoAssignment,omitempty"`
+	AwsCapacityBlockContext     *CastaiInventoryV1beta1AWSCapacityBlockContext     `json:"awsCapacityBlockContext,omitempty"`
+	AwsOdcrContext              *CastaiInventoryV1beta1AWSODCRContext              `json:"awsOdcrContext,omitempty"`
+	AwsReservedInstancesContext *CastaiInventoryV1beta1AWSReservedInstancesContext `json:"awsReservedInstancesContext,omitempty"`
+	AwsSavingsPlanContext       *CastaiInventoryV1beta1AWSSavingsPlan              `json:"awsSavingsPlanContext,omitempty"`
+
+	// AzureCapacityReservationContext AzureCapacityReservationContext is the context of an Azure on-demand
+	// capacity reservation (ODCR) commitment. It carries the reservation's
+	// fields together with the fields of its containing capacity reservation
+	// group.
+	AzureCapacityReservationContext *CastaiInventoryV1beta1AzureCapacityReservationContext `json:"azureCapacityReservationContext,omitempty"`
+	AzureReservationContext         *CastaiInventoryV1beta1AzureReservation                `json:"azureReservationContext,omitempty"`
+	AzureSavingsPlanContext         *CastaiInventoryV1beta1AzureSavingsPlanContext         `json:"azureSavingsPlanContext,omitempty"`
+	EndDate                         *time.Time                                             `json:"endDate"`
+	GcpCapacityReservationContext   *CastaiInventoryV1beta1GCPCapacityReservationContext   `json:"gcpCapacityReservationContext,omitempty"`
+	GcpFlexCudContext               *CastaiInventoryV1beta1GCPFlexCUD                      `json:"gcpFlexCudContext,omitempty"`
+	GcpResourceCudContext           *CastaiInventoryV1beta1GCPResourceCUD                  `json:"gcpResourceCudContext,omitempty"`
+	Id                              *string                                                `json:"id,omitempty"`
+	Name                            *string                                                `json:"name,omitempty"`
+	Prioritization                  *bool                                                  `json:"prioritization,omitempty"`
+	Region                          *string                                                `json:"region,omitempty"`
 
 	// ScalingStrategy Scaling strategy specifies how to use commitment by autoscaler.
 	//
@@ -2459,6 +2654,13 @@ type CastaiInventoryV1beta1GCPCapacityReservationContext struct {
 	Accelerators         *[]CastaiInventoryV1beta1GCPReservationAccelerator `json:"accelerators,omitempty"`
 	AssuredInstanceCount *string                                            `json:"assuredInstanceCount,omitempty"`
 
+	// DeploymentType Deployment type reported by GCP.
+	//
+	//  - GCP_RESERVATION_DEPLOYMENT_TYPE_UNSPECIFIED: The reservation does not report a deployment type.
+	//  - GCP_RESERVATION_DEPLOYMENT_TYPE_FLEXIBLE: Highly flexible, logical deployment of reserved capacity.
+	//  - GCP_RESERVATION_DEPLOYMENT_TYPE_DENSE: Densely deployed reserved capacity.
+	DeploymentType *CastaiInventoryV1beta1GCPReservationDeploymentType `json:"deploymentType,omitempty"`
+
 	// EffectiveCount Effective instance count is the adjusted original commitment count based only on the portion remaining after out-of-cluster usage.
 	EffectiveCount *string `json:"effectiveCount,omitempty"`
 
@@ -2546,6 +2748,13 @@ type CastaiInventoryV1beta1GCPReservationAccelerator struct {
 	// "https://www.googleapis.com/compute/v1/projects/<p>/zones/<z>/acceleratorTypes/nvidia-tesla-t4".
 	AcceleratorType *string `json:"acceleratorType,omitempty"`
 }
+
+// CastaiInventoryV1beta1GCPReservationDeploymentType Deployment type reported by GCP.
+//
+//   - GCP_RESERVATION_DEPLOYMENT_TYPE_UNSPECIFIED: The reservation does not report a deployment type.
+//   - GCP_RESERVATION_DEPLOYMENT_TYPE_FLEXIBLE: Highly flexible, logical deployment of reserved capacity.
+//   - GCP_RESERVATION_DEPLOYMENT_TYPE_DENSE: Densely deployed reserved capacity.
+type CastaiInventoryV1beta1GCPReservationDeploymentType string
 
 // CastaiInventoryV1beta1GCPReservationLocalSsd GCPReservationLocalSsd describes a local SSD disk that a reserved VM must
 // match exactly to consume a GCP capacity reservation.
@@ -2932,11 +3141,16 @@ type CastaiInventoryV1beta1InstanceZone struct {
 	// Id ID of the instance zone.
 	Id                *string    `json:"id,omitempty"`
 	LastUnavailableAt *time.Time `json:"lastUnavailableAt,omitempty"`
-	Price             *string    `json:"price,omitempty"`
-	RamPrice          *string    `json:"ramPrice,omitempty"`
-	Spot              *bool      `json:"spot,omitempty"`
-	SpotReliability   *float32   `json:"spotReliability"`
-	Unavailable       *bool      `json:"unavailable,omitempty"`
+
+	// LocalStoragePrice LocalStoragePrice represents $/GiB hour of local storage capacity.
+	// Bundled disks are already included in the zone price; configurable
+	// disks are priced on top of it at this rate.
+	LocalStoragePrice *string  `json:"localStoragePrice"`
+	Price             *string  `json:"price,omitempty"`
+	RamPrice          *string  `json:"ramPrice,omitempty"`
+	Spot              *bool    `json:"spot,omitempty"`
+	SpotReliability   *float32 `json:"spotReliability"`
+	Unavailable       *bool    `json:"unavailable,omitempty"`
 }
 
 // CastaiInventoryV1beta1InstanceZoneAttachableDisk defines model for castai.inventory.v1beta1.InstanceZone.AttachableDisk.
@@ -3002,6 +3216,7 @@ type CastaiInventoryV1beta1NeuronInfo struct {
 // CastaiInventoryV1beta1NodeUsage defines model for castai.inventory.v1beta1.NodeUsage.
 type CastaiInventoryV1beta1NodeUsage struct {
 	Aws               *CastaiInventoryV1beta1NodeUsageAWS      `json:"aws,omitempty"`
+	Azure             *CastaiInventoryV1beta1NodeUsageAzure    `json:"azure,omitempty"`
 	Gcp               *CastaiInventoryV1beta1NodeUsageGCP      `json:"gcp,omitempty"`
 	NodeId            *string                                  `json:"nodeId,omitempty"`
 	UsageDistribution *CastaiInventoryV1beta1UsageDistribution `json:"usageDistribution,omitempty"`
@@ -3021,6 +3236,19 @@ type CastaiInventoryV1beta1NodeUsageAWS struct {
 //   - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
 //   - CAPACITY_BLOCK: Capacity block
 type CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType string
+
+// CastaiInventoryV1beta1NodeUsageAzure defines model for castai.inventory.v1beta1.NodeUsage.Azure.
+type CastaiInventoryV1beta1NodeUsageAzure struct {
+	CapacityReservationId *string `json:"capacityReservationId,omitempty"`
+
+	// CapacityReservationType - CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Capacity reservation type not specified
+	//  - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
+	CapacityReservationType *CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType `json:"capacityReservationType,omitempty"`
+}
+
+// CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType - CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Capacity reservation type not specified
+//   - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
+type CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType string
 
 // CastaiInventoryV1beta1NodeUsageGCP defines model for castai.inventory.v1beta1.NodeUsage.GCP.
 type CastaiInventoryV1beta1NodeUsageGCP struct {
@@ -3145,6 +3373,9 @@ type CastaiInventoryV1beta1StorageInfo struct {
 	// EphemeralOsDisksInfo EphemeralOSDisksInfo holds information about ephemeral OS disks. Currently only supported for Azure.
 	EphemeralOsDisksInfo *CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfo `json:"ephemeralOsDisksInfo,omitempty"`
 
+	// LocalDisks Local disks available on the instance type.
+	LocalDisks *[]CastaiInventoryV1beta1StorageInfoLocalDisk `json:"localDisks,omitempty"`
+
 	// TotalSizeGib TotalSizeGiB is a sum of all storage devices' size.
 	TotalSizeGib *int32 `json:"totalSizeGib,omitempty"`
 }
@@ -3203,6 +3434,21 @@ type CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfoPlacementInfo struct {
 	//  - CACHE_DISK: Cache disk placement.
 	//  - NVME_DISK: NVMe disk placement.
 	Placement *CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfoPlacement `json:"placement,omitempty"`
+}
+
+// CastaiInventoryV1beta1StorageInfoLocalDisk LocalDisk describes a local disk shape and the counts it supports.
+type CastaiInventoryV1beta1StorageInfoLocalDisk struct {
+	// Bundled Bundled is true when the disk cost is already included in the zone price.
+	// Unset when the pricing treatment is unknown.
+	Bundled *bool `json:"bundled"`
+
+	// Counts Counts lists the disk counts accepted for this disk shape in ascending
+	// order. A single element means the count is fixed or is the only accepted
+	// configurable count.
+	Counts *[]int32 `json:"counts,omitempty"`
+
+	// Disk Device is a local storage block device available on the instance type.
+	Disk *CastaiInventoryV1beta1StorageInfoDevice `json:"disk,omitempty"`
 }
 
 // CastaiInventoryV1beta1TPUDevice defines model for castai.inventory.v1beta1.TPUDevice.
@@ -3332,6 +3578,9 @@ type CastaiOperationsV1beta1Operation struct {
 type CastaiOperationsV1beta1OperationError struct {
 	// Details Details is a concise human readable explanation for the error.
 	Details *string `json:"details,omitempty"`
+
+	// Message Message is the original error message that caused the operation to fail.
+	Message *string `json:"message,omitempty"`
 
 	// Reason Reason is an operation specific failure code. Refer to documentation about possible outcomes.
 	Reason *string `json:"reason,omitempty"`
@@ -3597,6 +3846,13 @@ type CastaiRbacV1beta1PermissionGroup struct {
 
 	// ResourceDisplayName Human-readable display name for the resource.
 	ResourceDisplayName *string `json:"resourceDisplayName,omitempty"`
+
+	// Scope Scope represents the authentication tree for the system. Based on that we can build the
+	// authentication and authorization tree.
+	//
+	//  - ORGANIZATION: Organization scope represents the organization level authentication (Organization -> ResourceID)
+	//  - CLUSTER: Cluster scope represents the cluster level authentication (Organization -> Cluster -> ResourceID)
+	Scope CastaiRbacV1beta1ScopeType `json:"scope"`
 }
 
 // CastaiRbacV1beta1Permissions defines model for castai.rbac.v1beta1.Permissions.
@@ -3786,17 +4042,27 @@ type CastaiRbacV1beta1UserSubject struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// CastaiServiceaccountsV1beta1AccessModel AccessModel identifies how a service account gets its permissions.
+//
+//   - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+//   - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+//   - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+type CastaiServiceaccountsV1beta1AccessModel string
+
 // CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey Key is the key to create.
 type CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey struct {
 	// Active Active is the active state of the key. If not provided, the default is true.
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
-	// A null value means that the key will never expire.
+	// Required: it must be set to a time in the future, at most 366 days ahead.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Name Name is the name of the service account key.
 	Name string `json:"name"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1CreateServiceAccountKeyResponse CreateServiceAccountKeyResponse is the response for creating a service account key.
@@ -3808,6 +4074,7 @@ type CastaiServiceaccountsV1beta1CreateServiceAccountKeyResponse struct {
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -3816,28 +4083,56 @@ type CastaiServiceaccountsV1beta1CreateServiceAccountKeyResponse struct {
 	// Name Name is the name of the key.
 	Name *string `json:"name,omitempty"`
 
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
+
 	// Token Token is the full secret key.
 	Token *string `json:"token,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1CreateServiceAccountRequestServiceAccount ServiceAccounts is the service account to be created.
 type CastaiServiceaccountsV1beta1CreateServiceAccountRequestServiceAccount struct {
+	// AccessModel AccessModel identifies how a service account gets its permissions.
+	//
+	//  - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+	//  - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+	//  - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+	AccessModel *CastaiServiceaccountsV1beta1AccessModel `json:"accessModel,omitempty"`
+
 	// Description Description is the description of the role binding.
 	Description *string `json:"description,omitempty"`
 
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
+
 	// Name Name is the name of the service account.
 	Name string `json:"name"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1CreateServiceAccountResponse CreateServiceAccountResponse is the response for creating a service account.
 type CastaiServiceaccountsV1beta1CreateServiceAccountResponse struct {
+	// AccessModel AccessModel identifies how a service account gets its permissions.
+	//
+	//  - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+	//  - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+	//  - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+	AccessModel *CastaiServiceaccountsV1beta1AccessModel `json:"accessModel,omitempty"`
+
 	// Author Author is the author of the service account.
 	Author      *CastaiServiceaccountsV1beta1CreateServiceAccountResponseAuthor `json:"author,omitempty"`
 	CreatedAt   *time.Time                                                      `json:"createdAt,omitempty"`
 	Description *string                                                         `json:"description,omitempty"`
 	Email       *string                                                         `json:"email,omitempty"`
-	Id          *string                                                         `json:"id,omitempty"`
-	Name        *string                                                         `json:"name,omitempty"`
+
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
+	Id                *string                                        `json:"id,omitempty"`
+	Name              *string                                        `json:"name,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1CreateServiceAccountResponseAuthor Author is the author of the service account.
@@ -3854,6 +4149,30 @@ type CastaiServiceaccountsV1beta1DeleteServiceAccountResponse = map[string]inter
 
 // CastaiServiceaccountsV1beta1DeleteServiceAccountsResponse DeleteServiceAccountsResponse is the response for batch deleting service accounts.
 type CastaiServiceaccountsV1beta1DeleteServiceAccountsResponse = map[string]interface{}
+
+// CastaiServiceaccountsV1beta1FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+// All scopes must have the same kind and must not contain duplicate targets.
+type CastaiServiceaccountsV1beta1FineGrainedAccess struct {
+	// PermissionGroups PermissionGroups are the names of the permission groups given to the service account.
+	PermissionGroups []string `json:"permissionGroups"`
+
+	// Scopes Scopes are the targets to which all permission groups apply.
+	Scopes []CastaiServiceaccountsV1beta1FineGrainedAccessScope `json:"scopes"`
+}
+
+// CastaiServiceaccountsV1beta1FineGrainedAccessScope Scope identifies one target to which access applies.
+type CastaiServiceaccountsV1beta1FineGrainedAccessScope struct {
+	// Id ID is the UUID of the target.
+	Id string `json:"id"`
+
+	// Kind ScopeKind identifies the type of target to which access applies.
+	//
+	//  - SCOPE_KIND_UNSPECIFIED: Default value. It is not valid in a scope or scope filter.
+	//  - SCOPE_KIND_ENTERPRISE: The entire enterprise, including its child organizations.
+	//  - SCOPE_KIND_ORGANIZATION: A standalone organization or a selected child organization.
+	//  - SCOPE_KIND_CLUSTER: A single cluster.
+	Kind CastaiServiceaccountsV1beta1ScopeKind `json:"kind"`
+}
 
 // CastaiServiceaccountsV1beta1GetServiceAccountKeyResponse GetServiceAccountKeyResponse is the response for getting a service account key.
 type CastaiServiceaccountsV1beta1GetServiceAccountKeyResponse struct {
@@ -3891,6 +4210,7 @@ type CastaiServiceaccountsV1beta1ListOrganizationServiceAccountKeysResponseKey s
 	CreatedBy *CastaiServiceaccountsV1beta1ServiceAccountAuthor `json:"createdBy,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -3957,8 +4277,47 @@ type CastaiServiceaccountsV1beta1ListServiceAccountsResponse struct {
 	TotalCount *string `json:"totalCount,omitempty"`
 }
 
+// CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse RotateServiceAccountKeyResponse is the response for rotating a service account key: the new key.
+type CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse struct {
+	// Active Active determines if the new key is active.
+	Active *bool `json:"active,omitempty"`
+
+	// CreatedAt CreatedAt is the creation time of the new key.
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+	// ExpiresAt ExpiresAt is the expiration time of the new key.
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
+	// Id ID is the unique identifier of the new key.
+	Id *string `json:"id,omitempty"`
+
+	// Name Name is the name of the new key.
+	Name *string `json:"name,omitempty"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
+
+	// Token Token is the full secret of the new key.
+	Token *string `json:"token,omitempty"`
+}
+
+// CastaiServiceaccountsV1beta1ScopeKind ScopeKind identifies the type of target to which access applies.
+//
+//   - SCOPE_KIND_UNSPECIFIED: Default value. It is not valid in a scope or scope filter.
+//   - SCOPE_KIND_ENTERPRISE: The entire enterprise, including its child organizations.
+//   - SCOPE_KIND_ORGANIZATION: A standalone organization or a selected child organization.
+//   - SCOPE_KIND_CLUSTER: A single cluster.
+type CastaiServiceaccountsV1beta1ScopeKind string
+
 // CastaiServiceaccountsV1beta1ServiceAccount ServiceAccounts is the readable version of the service accounts.
 type CastaiServiceaccountsV1beta1ServiceAccount struct {
+	// AccessModel AccessModel identifies how a service account gets its permissions.
+	//
+	//  - ACCESS_MODEL_UNSPECIFIED: Default value. In create requests, this keeps the existing role-based behavior.
+	//  - ACCESS_MODEL_ROLE_BASED: The service account gets permissions through role bindings.
+	//  - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
+	AccessModel *CastaiServiceaccountsV1beta1AccessModel `json:"accessModel,omitempty"`
+
 	// Author Author is the author of the service account.
 	Author *CastaiServiceaccountsV1beta1ServiceAccountAuthor `json:"author,omitempty"`
 
@@ -3970,6 +4329,10 @@ type CastaiServiceaccountsV1beta1ServiceAccount struct {
 
 	// Email Email is the email of the service account.
 	Email *string `json:"email,omitempty"`
+
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
 
 	// Id ID is the unique identifier of the service account.
 	Id *string `json:"id,omitempty"`
@@ -3989,6 +4352,9 @@ type CastaiServiceaccountsV1beta1ServiceAccount struct {
 
 	// OrganizationId OrganizationID is the organization that owns the service account.
 	OrganizationId *string `json:"organizationId,omitempty"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1ServiceAccountAuthor Author is the author of the service account.
@@ -4009,6 +4375,7 @@ type CastaiServiceaccountsV1beta1ServiceAccountKey struct {
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4022,6 +4389,9 @@ type CastaiServiceaccountsV1beta1ServiceAccountKey struct {
 
 	// Prefix Prefix is the prefix of the key.
 	Prefix *string `json:"prefix,omitempty"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
 }
 
 // CastaiServiceaccountsV1beta1UpdateServiceAccountKeyResponse UpdateServiceAccountKeyResponse is the response for updating a service account key.
@@ -4030,6 +4400,7 @@ type CastaiServiceaccountsV1beta1UpdateServiceAccountKeyResponse struct {
 	Active *bool `json:"active,omitempty"`
 
 	// ExpiresAt ExpiresAt is the expiration time of the key.
+	// A null value means the key never expires. Such keys are legacy: new keys without an expiration are no longer accepted.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// Id ID is the unique identifier of the key.
@@ -4048,7 +4419,11 @@ type CastaiServiceaccountsV1beta1UpdateServiceAccountKeyResponse struct {
 // CastaiServiceaccountsV1beta1UpdateServiceAccountRequestServiceAccount ServiceAccount is the service account to be updated.
 type CastaiServiceaccountsV1beta1UpdateServiceAccountRequestServiceAccount struct {
 	Description *string `json:"description,omitempty"`
-	Name        string  `json:"name"`
+
+	// FineGrainedAccess FineGrainedAccess defines the targets and permission groups of a fine-grained service account.
+	// All scopes must have the same kind and must not contain duplicate targets.
+	FineGrainedAccess *CastaiServiceaccountsV1beta1FineGrainedAccess `json:"fineGrainedAccess,omitempty"`
+	Name              string                                         `json:"name"`
 }
 
 // CastaiServiceaccountsV1beta1UpdateServiceAccountResponse UpdateServiceAccountResponse is the response for updating a service account.
@@ -4079,6 +4454,11 @@ type CastaiSsoV1beta1CreateSSOConnection struct {
 
 	// DefaultRoleId ID of default role for new users signing up with SSO.
 	DefaultRoleId *string `json:"defaultRoleId"`
+
+	// DefaultRoles Per-product default role IDs for new users signing up with SSO.
+	// A key with an empty value explicitly opts the product out of any default role.
+	// Mutually exclusive with default_role_id: setting both is an error.
+	DefaultRoles *map[string]string `json:"defaultRoles,omitempty"`
 
 	// EmailDomain EmailDomain is the email domain of the connection.
 	EmailDomain string `json:"emailDomain"`
@@ -4181,8 +4561,15 @@ type CastaiSsoV1beta1SSOConnection struct {
 	// DefaultRoleId ID of default role for new users signing up with SSO.
 	DefaultRoleId *string `json:"defaultRoleId,omitempty"`
 
+	// DefaultRoles Per-product default role IDs for new users signing up with SSO.
+	// A key with an empty value explicitly opts the product out of any default role.
+	DefaultRoles *map[string]string `json:"defaultRoles,omitempty"`
+
 	// EmailDomain EmailDomain is the email domain of the connection.
 	EmailDomain string `json:"emailDomain"`
+
+	// EmailDomains EmailDomains holds the email-domain claim validation details for the connection's domains.
+	EmailDomains *[]CastaiSsoV1beta1SSOEmailDomainValidation `json:"emailDomains,omitempty"`
 
 	// Error Error is the error message of the connection.
 	Error *string `json:"error,omitempty"`
@@ -4225,6 +4612,76 @@ type CastaiSsoV1beta1SSOConnection struct {
 //   - STATUS_FAILED: StatusFailed is the failed status.
 type CastaiSsoV1beta1SSOConnectionStatus string
 
+// CastaiSsoV1beta1SSOEmailDomainTxtRecord SSOEmailDomainTxtRecord represents the DNS TXT record to publish for email-domain verification.
+type CastaiSsoV1beta1SSOEmailDomainTxtRecord struct {
+	// Name Name is the DNS TXT record name.
+	Name *string `json:"name,omitempty"`
+
+	// Value Value is the DNS TXT record value carrying the verification secret.
+	Value *string `json:"value,omitempty"`
+}
+
+// CastaiSsoV1beta1SSOEmailDomainValidation SSOEmailDomainValidation represents the verification state of a claimed SSO connection email domain.
+type CastaiSsoV1beta1SSOEmailDomainValidation struct {
+	// Domain Domain is the claimed email domain.
+	Domain *string `json:"domain,omitempty"`
+
+	// LastCheckOutcome CheckOutcome is the machine-readable outcome of the latest verification check of the claim.
+	//
+	//  - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_UNSPECIFIED: CheckOutcomeUnspecified means no check result is recorded for the claim.
+	//  - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_VERIFIED: CheckOutcomeVerified means the verification TXT record matched the claim secret.
+	//  - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_TXT_RECORD_NOT_FOUND: CheckOutcomeTXTRecordNotFound means the verification TXT record was missing.
+	//  - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_SECRET_MISMATCH: CheckOutcomeSecretMismatch means the verification TXT record carried a different secret.
+	//  - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_LOOKUP_FAILED: CheckOutcomeLookupFailed means the DNS lookup itself failed.
+	LastCheckOutcome *CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome `json:"lastCheckOutcome,omitempty"`
+
+	// LastCheckedAt LastCheckedAt is the time the domain was last checked for the verification TXT record.
+	LastCheckedAt *time.Time `json:"lastCheckedAt,omitempty"`
+
+	// NextRetryAt NextRetryAt is the earliest time the next verification check may run.
+	NextRetryAt *time.Time `json:"nextRetryAt,omitempty"`
+
+	// Status Status is the verification status of the email-domain claim.
+	//
+	//  - STATUS_UNKNOWN: StatusUnknown is the default status.
+	//  - STATUS_PENDING: StatusPending means the claim waits for the verification TXT record.
+	//  - STATUS_VERIFIED: StatusVerified means the claim was verified.
+	//  - STATUS_EXPIRED: StatusExpired means the pending claim expired before verification.
+	//  - STATUS_DENIED: StatusDenied means the claim was denied (domain taken by another connection).
+	//  - STATUS_ERROR: StatusError means the last verification check failed (no verification TXT
+	// record, a mismatching secret, or a lookup failure); the claim stays
+	// retryable until a check succeeds or the claim expires.
+	Status *CastaiSsoV1beta1SSOEmailDomainValidationStatus `json:"status,omitempty"`
+
+	// TxtRecord SSOEmailDomainTxtRecord represents the DNS TXT record to publish for email-domain verification.
+	TxtRecord *CastaiSsoV1beta1SSOEmailDomainTxtRecord `json:"txtRecord,omitempty"`
+
+	// VerifiedAt VerifiedAt is the time the domain was verified.
+	VerifiedAt *time.Time `json:"verifiedAt,omitempty"`
+}
+
+// CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome CheckOutcome is the machine-readable outcome of the latest verification check of the claim.
+//
+//   - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_UNSPECIFIED: CheckOutcomeUnspecified means no check result is recorded for the claim.
+//   - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_VERIFIED: CheckOutcomeVerified means the verification TXT record matched the claim secret.
+//   - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_TXT_RECORD_NOT_FOUND: CheckOutcomeTXTRecordNotFound means the verification TXT record was missing.
+//   - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_SECRET_MISMATCH: CheckOutcomeSecretMismatch means the verification TXT record carried a different secret.
+//   - SSO_EMAIL_DOMAIN_CHECK_OUTCOME_LOOKUP_FAILED: CheckOutcomeLookupFailed means the DNS lookup itself failed.
+type CastaiSsoV1beta1SSOEmailDomainValidationCheckOutcome string
+
+// CastaiSsoV1beta1SSOEmailDomainValidationStatus Status is the verification status of the email-domain claim.
+//
+//   - STATUS_UNKNOWN: StatusUnknown is the default status.
+//   - STATUS_PENDING: StatusPending means the claim waits for the verification TXT record.
+//   - STATUS_VERIFIED: StatusVerified means the claim was verified.
+//   - STATUS_EXPIRED: StatusExpired means the pending claim expired before verification.
+//   - STATUS_DENIED: StatusDenied means the claim was denied (domain taken by another connection).
+//   - STATUS_ERROR: StatusError means the last verification check failed (no verification TXT
+//
+// record, a mismatching secret, or a lookup failure); the claim stays
+// retryable until a check succeeds or the claim expires.
+type CastaiSsoV1beta1SSOEmailDomainValidationStatus string
+
 // CastaiSsoV1beta1SetSyncForSSOConnectionResponse defines model for castai.sso.v1beta1.SetSyncForSSOConnectionResponse.
 type CastaiSsoV1beta1SetSyncForSSOConnectionResponse struct {
 	EmptyResponse *map[string]interface{} `json:"emptyResponse,omitempty"`
@@ -4243,6 +4700,11 @@ type CastaiSsoV1beta1UpdateSSOConnection struct {
 
 	// DefaultRoleId ID of default role for new users signing up with SSO.
 	DefaultRoleId *string `json:"defaultRoleId"`
+
+	// DefaultRoles Per-product default role IDs for new users signing up with SSO.
+	// A key with an empty value explicitly opts the product out of any default role.
+	// Mutually exclusive with default_role_id: setting both is an error.
+	DefaultRoles *map[string]string `json:"defaultRoles,omitempty"`
 
 	// EmailDomain EmailDomain is the email domain of the connection.
 	EmailDomain *string `json:"emailDomain,omitempty"`
@@ -4276,6 +4738,9 @@ type CastaiUsersV1beta1ClaimInvitationResponse struct {
 type CastaiUsersV1beta1CreateInvitationsRequest struct {
 	// Members Memberships to create.
 	Members *[]CastaiUsersV1beta1NewMembershipByEmail `json:"members,omitempty"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
 }
 
 // CastaiUsersV1beta1CreateInvitationsResponse defines model for castai.users.v1beta1.CreateInvitationsResponse.
@@ -4372,6 +4837,9 @@ type CastaiUsersV1beta1Membership struct {
 	CreatedAt *time.Time                    `json:"createdAt,omitempty"`
 	Groups    *[]CastaiUsersV1beta1GroupRef `json:"groups,omitempty"`
 	LoginAt   *time.Time                    `json:"loginAt,omitempty"`
+
+	// Products Products the member has access to in the organization.
+	Products *[]CastaiRbacV1beta1ProductType `json:"products,omitempty"`
 	// Deprecated:
 	Role *interface{} `json:"role,omitempty"`
 
@@ -4451,6 +4919,9 @@ type CastaiUsersV1beta1PendingInvitation struct {
 
 	// InviteEmail email of the invited person.
 	InviteEmail string `json:"inviteEmail"`
+
+	// Product ProductType represents which product a category belongs to.
+	Product *CastaiRbacV1beta1ProductType `json:"product,omitempty"`
 	// Deprecated:
 	Role *interface{} `json:"role,omitempty"`
 
@@ -4504,6 +4975,9 @@ type CastaiUsersV1beta1UserOrganization struct {
 	// BlockEscalatedPrivilege Whether the organization blocks escalated privileges for Cast AI members.
 	BlockEscalatedPrivilege *bool `json:"blockEscalatedPrivilege,omitempty"`
 
+	// BlockUserApiKeyCreation Whether creating user API keys is blocked for the organization. Defaults to false (creation is allowed).
+	BlockUserApiKeyCreation *bool `json:"blockUserApiKeyCreation,omitempty"`
+
 	// ChildOrderId The order id of child org in enterprise by created_at - if the org is a child org.
 	ChildOrderId *int32 `json:"childOrderId"`
 
@@ -4532,15 +5006,6 @@ type CastaiUsersV1beta1UserOrganization struct {
 	//  - ORGANIZATION_TYPE_DEFAULT: default organization type
 	Type *CastaiUsersV1beta1OrganizationType `json:"type,omitempty"`
 }
-
-// CastaiV1Cloud Types of cloud service providers CAST AI supports.
-//
-//   - invalid: Invalid.
-//   - aws: Amazon web services.
-//   - gcp: Google cloud provider.
-//   - azure: Microsoft Azure.
-//   - unknown: Unknown.
-type CastaiV1Cloud string
 
 // ClusteractionsV1ClusterActionDrainNodePodRef Reference to a pod to drain during a partial node drain.
 type ClusteractionsV1ClusterActionDrainNodePodRef struct {
@@ -5071,910 +5536,6 @@ type CostreportV1beta1Resources struct {
 	MemoryGib string `json:"memoryGib"`
 }
 
-// DboV1Account defines model for dbo.v1.Account.
-type DboV1Account struct {
-	// Csp Types of cloud service providers CAST AI supports.
-	//
-	//  - invalid: Invalid.
-	//  - aws: Amazon web services.
-	//  - gcp: Google cloud provider.
-	//  - azure: Microsoft Azure.
-	//  - unknown: Unknown.
-	Csp    CastaiV1Cloud `json:"csp"`
-	Id     string        `json:"id"`
-	RoleId string        `json:"roleId"`
-}
-
-// DboV1CacheConfiguration defines model for dbo.v1.CacheConfiguration.
-type DboV1CacheConfiguration struct {
-	CacheId *string       `json:"cacheId,omitempty"`
-	Caching *DboV1Caching `json:"caching,omitempty"`
-
-	// ConnectionString Deprecated: use connection_strings. Will contain first connection string if available.
-	// Deprecated:
-	ConnectionString  *string   `json:"connectionString"`
-	ConnectionStrings *[]string `json:"connectionStrings,omitempty"`
-
-	// DatabaseName Name of the logical database to which this configuration corresponds.
-	DatabaseName string             `json:"databaseName"`
-	Id           *string            `json:"id,omitempty"`
-	Metrics      *DboV1CacheMetrics `json:"metrics,omitempty"`
-
-	// Mode TTLMode defines a caching behaviour for TTL setting.
-	Mode    *DboV1TTLMode `json:"mode,omitempty"`
-	Version *int32        `json:"version,omitempty"`
-}
-
-// DboV1CacheEfficiency CacheEfficiency represents cache efficiency for a given cache configuration.
-type DboV1CacheEfficiency struct {
-	// CacheHitRate Cache efficiency.
-	CacheHitRate float64 `json:"cacheHitRate"`
-
-	// CacheHits Amount of cached queries by cache.
-	CacheHits string `json:"cacheHits"`
-
-	// CacheableQueries Deprecated: Amount of queries that potentially could be cached.
-	// Deprecated:
-	CacheableQueries string `json:"cacheableQueries"`
-
-	// DqlQueries Amount of dql queries.
-	DqlQueries string `json:"dqlQueries"`
-
-	// Events Events that occurred in this time bucket since previous timestamp.
-	Events    *[]DboV1Event `json:"events,omitempty"`
-	Timestamp time.Time     `json:"timestamp"`
-
-	// TotalQueries Amount of queries observed by cache.
-	TotalQueries string `json:"totalQueries"`
-}
-
-// DboV1CacheGroup defines model for dbo.v1.CacheGroup.
-type DboV1CacheGroup struct {
-	// CacheStatus CacheStatus specifies status of the cache deployment.
-	CacheStatus           *DboV1CacheStatus          `json:"cacheStatus,omitempty"`
-	ClusterId             *string                    `json:"clusterId"`
-	Configurations        *[]DboV1CacheConfiguration `json:"configurations,omitempty"`
-	DirectMode            *bool                      `json:"directMode"`
-	DirectModeLastChanged *time.Time                 `json:"directModeLastChanged"`
-	Endpoints             *[]DboV1Endpoint           `json:"endpoints,omitempty"`
-	HelmChartVersion      *string                    `json:"helmChartVersion"`
-	Id                    *string                    `json:"id,omitempty"`
-	InstanceId            *string                    `json:"instanceId"`
-	Metrics               *DboV1CacheMetrics         `json:"metrics,omitempty"`
-	Name                  *string                    `json:"name"`
-
-	// ProtocolType ProtocolType specifies the protocol type used by the database.
-	ProtocolType     DboV1CacheGroupProtocolType      `json:"protocolType"`
-	Roxy             *bool                            `json:"roxy,omitempty"`
-	StatusConditions *DboV1CacheGroupStatusConditions `json:"statusConditions,omitempty"`
-	Version          *int32                           `json:"version,omitempty"`
-}
-
-// DboV1CacheGroupProtocolType ProtocolType specifies the protocol type used by the database.
-type DboV1CacheGroupProtocolType string
-
-// DboV1CacheGroupStatusConditions defines model for dbo.v1.CacheGroup.StatusConditions.
-type DboV1CacheGroupStatusConditions struct {
-	// ChartUpToDate Indicates that DBO uses recommended helm chart version.
-	ChartUpToDate *bool `json:"chartUpToDate,omitempty"`
-
-	// ConnectionIssue Indicates that DBO is reporting connection issues to upstream services.
-	ConnectionIssue *bool `json:"connectionIssue,omitempty"`
-
-	// Descriptions Human-readable descriptions of any issues detected.
-	Descriptions *[]string `json:"descriptions,omitempty"`
-
-	// PoolingEnabled Indicates if connection pooling is enabled in the DBO deployment.
-	PoolingEnabled *bool `json:"poolingEnabled,omitempty"`
-
-	// PullTimeout Indicates that DBO hasn't fetched configuration within expected time limit.
-	PullTimeout *bool `json:"pullTimeout,omitempty"`
-
-	// RedeploymentNeeded Indicates that redeployment is needed for this DBO.
-	RedeploymentNeeded *bool `json:"redeploymentNeeded,omitempty"`
-
-	// UsingLatestConfiguration Indicates that latest configuration has been retrieved by DBO.
-	UsingLatestConfiguration *bool `json:"usingLatestConfiguration,omitempty"`
-}
-
-// DboV1CacheInsightsItem defines model for dbo.v1.CacheInsightsItem.
-type DboV1CacheInsightsItem struct {
-	MaxMissExecutionTime float64   `json:"maxMissExecutionTime"`
-	MaxTtl               float64   `json:"maxTtl"`
-	MinMissExecutionTime float64   `json:"minMissExecutionTime"`
-	MinTtl               float64   `json:"minTtl"`
-	P50MissExecutionTime float64   `json:"p50MissExecutionTime"`
-	P95MissExecutionTime float64   `json:"p95MissExecutionTime"`
-	P99MissExecutionTime float64   `json:"p99MissExecutionTime"`
-	Timestamp            time.Time `json:"timestamp"`
-	UniqueQueries        string    `json:"uniqueQueries"`
-	UniqueResults        string    `json:"uniqueResults"`
-}
-
-// DboV1CacheInsightsSummary defines model for dbo.v1.CacheInsightsSummary.
-type DboV1CacheInsightsSummary struct {
-	MaxTtl               float64 `json:"maxTtl"`
-	MinTtl               float64 `json:"minTtl"`
-	P50MissExecutionTime float64 `json:"p50MissExecutionTime"`
-	P95MissExecutionTime float64 `json:"p95MissExecutionTime"`
-	P99MissExecutionTime float64 `json:"p99MissExecutionTime"`
-	UniqueQueries        string  `json:"uniqueQueries"`
-	UniqueResults        string  `json:"uniqueResults"`
-}
-
-// DboV1CacheMetrics defines model for dbo.v1.CacheMetrics.
-type DboV1CacheMetrics struct {
-	// AverageExecutionTime Average execution time in milliseconds.
-	AverageExecutionTime float64 `json:"averageExecutionTime"`
-
-	// AverageHitExecutionTime Average hit execution time in milliseconds.
-	AverageHitExecutionTime float64 `json:"averageHitExecutionTime"`
-
-	// AverageMissExecutionTime Average miss execution time in milliseconds.
-	AverageMissExecutionTime float64 `json:"averageMissExecutionTime"`
-
-	// CacheHitRate Cache efficiency.
-	CacheHitRate float64 `json:"cacheHitRate"`
-
-	// CacheHits Amount of cached queries by cache.
-	CacheHits string `json:"cacheHits"`
-
-	// CacheMisses Number of cache misses.
-	CacheMisses string `json:"cacheMisses"`
-
-	// CacheableQueries Deprecated: Amount of queries that potentially could be cached.
-	// Deprecated:
-	CacheableQueries string `json:"cacheableQueries"`
-
-	// DqlQueries Amount of dql queries.
-	DqlQueries string `json:"dqlQueries"`
-
-	// EnabledCaches Amount of cache configurations with enabled caching.
-	EnabledCaches             int64   `json:"enabledCaches"`
-	OptimalCacheHits          string  `json:"optimalCacheHits"`
-	OptimalHitRate            float64 `json:"optimalHitRate"`
-	OptimalTimeSavedPercent   float32 `json:"optimalTimeSavedPercent"`
-	ProjectedCacheHits        string  `json:"projectedCacheHits"`
-	ProjectedHitRate          float64 `json:"projectedHitRate"`
-	ProjectedTimeSavedPercent float64 `json:"projectedTimeSavedPercent"`
-
-	// TimeSaved Time saved by caching queries.
-	TimeSaved *string `json:"timeSaved"`
-
-	// TimeSavedPercent Amount of DB time saved %.
-	TimeSavedPercent float64 `json:"timeSavedPercent"`
-
-	// TotalCaches Amount of cache configurations.
-	TotalCaches int64 `json:"totalCaches"`
-
-	// TotalQueries Amount of queries observed by cache.
-	TotalQueries string `json:"totalQueries"`
-
-	// TotalTime Total execution time in milliseconds.
-	TotalTime string `json:"totalTime"`
-}
-
-// DboV1CachePerformanceTimeseries CachePerformance represents cache performance for a given database instance.
-type DboV1CachePerformanceTimeseries struct {
-	Metric *DboV1CachePerformanceTimeseriesTimeseries `json:"metric,omitempty"`
-}
-
-// DboV1CachePerformanceTimeseriesCachePerformance CachePerformance represents cache performance for a given cache configuration.
-type DboV1CachePerformanceTimeseriesCachePerformance struct {
-	// CacheHits Amount of cached queries by cache.
-	CacheHits string `json:"cacheHits"`
-
-	// Id ID of the cache configuration.
-	Id                 string `json:"id"`
-	ProjectedCacheHits string `json:"projectedCacheHits"`
-}
-
-// DboV1CachePerformanceTimeseriesTimeseries defines model for dbo.v1.CachePerformanceTimeseries.Timeseries.
-type DboV1CachePerformanceTimeseriesTimeseries struct {
-	// Databases Cache performance for a cache configuration.
-	Databases *[]DboV1CachePerformanceTimeseriesCachePerformance `json:"databases,omitempty"`
-
-	// Events Events that occurred in this time bucket since previous timestamp.
-	Events    *[]DboV1Event `json:"events,omitempty"`
-	Timestamp time.Time     `json:"timestamp"`
-}
-
-// DboV1CacheQuery defines model for dbo.v1.CacheQuery.
-type DboV1CacheQuery struct {
-	// AverageExecutionTime Average execution time in milliseconds.
-	AverageExecutionTime *float64 `json:"averageExecutionTime"`
-
-	// AverageHitExecutionTime Average hit execution time in milliseconds.
-	AverageHitExecutionTime *float64 `json:"averageHitExecutionTime"`
-
-	// AverageMissExecutionTime Average miss execution time in milliseconds.
-	AverageMissExecutionTime *float64 `json:"averageMissExecutionTime"`
-
-	// CacheEnabled Indicates if cache is enabled.
-	CacheEnabled *bool `json:"cacheEnabled"`
-
-	// CacheHits How many times a given query was cached in summary period.
-	CacheHits *string `json:"cacheHits"`
-
-	// CacheMisses Cache misses.
-	CacheMisses *string `json:"cacheMisses"`
-
-	// CacheMode TTLMode defines a caching behaviour for TTL setting.
-	CacheMode *DboV1TTLMode `json:"cacheMode,omitempty"`
-
-	// DbTimeSavedPercent DB time saved %.
-	DbTimeSavedPercent *float64 `json:"dbTimeSavedPercent"`
-
-	// Efficiency Cache efficiency.
-	Efficiency *float64 `json:"efficiency"`
-
-	// MedianExecutionTime Median execution time in milliseconds.
-	MedianExecutionTime *float64 `json:"medianExecutionTime"`
-
-	// ProjectedCacheHits Projected number of cache hits.
-	ProjectedCacheHits *string `json:"projectedCacheHits"`
-
-	// ProjectedDbTimeSavedPercent Projected DB time saved %.
-	ProjectedDbTimeSavedPercent *float64 `json:"projectedDbTimeSavedPercent"`
-
-	// ProjectedHitRate Projected cache efficiency.
-	ProjectedHitRate *float64 `json:"projectedHitRate"`
-
-	// RuleId Rule ID.
-	RuleId *string `json:"ruleId"`
-
-	// RuleType RuleType defines custom rule type.
-	RuleType *DboV1RuleType `json:"ruleType,omitempty"`
-
-	// Template Raw template.
-	Template *string `json:"template,omitempty"`
-
-	// TemplateHash Hash of the raw template.
-	TemplateHash *string `json:"templateHash,omitempty"`
-
-	// TotalDbTime Total DB time.
-	TotalDbTime *string `json:"totalDbTime"`
-
-	// TotalExecutionTime Total execution time in milliseconds.
-	TotalExecutionTime *string `json:"totalExecutionTime"`
-
-	// TotalQueries How many times a given query was called in summary period.
-	TotalQueries *string `json:"totalQueries,omitempty"`
-
-	// Ttl TTL value in seconds.
-	Ttl *int64 `json:"ttl"`
-
-	// UniqueQueries Amount of unique queries.
-	UniqueQueries *string `json:"uniqueQueries,omitempty"`
-
-	// UniqueResults Amount of unique results.
-	UniqueResults *string `json:"uniqueResults,omitempty"`
-}
-
-// DboV1CacheStatus CacheStatus specifies status of the cache deployment.
-type DboV1CacheStatus string
-
-// DboV1Caching defines model for dbo.v1.Caching.
-type DboV1Caching struct {
-	// DefaultTtl TTLMode defines a caching behaviour for TTL setting.
-	DefaultTtl *DboV1TTLMode `json:"defaultTtl,omitempty"`
-	Enabled    *bool         `json:"enabled,omitempty"`
-}
-
-// DboV1CreateCacheDiagnosticUploadURLResponse defines model for dbo.v1.CreateCacheDiagnosticUploadURLResponse.
-type DboV1CreateCacheDiagnosticUploadURLResponse struct {
-	UploadUrl string `json:"uploadUrl"`
-}
-
-// DboV1CreateRegistrationStatusUpdateResponse defines model for dbo.v1.CreateRegistrationStatusUpdateResponse.
-type DboV1CreateRegistrationStatusUpdateResponse = map[string]interface{}
-
-// DboV1DatabaseCluster defines model for dbo.v1.DatabaseCluster.
-type DboV1DatabaseCluster struct {
-	// CacheGroupId ID of the cache group connected to the database cluster.
-	CacheGroupId *string `json:"cacheGroupId"`
-
-	// CurrentCost Current cost of the whole cluster.
-	CurrentCost string `json:"currentCost"`
-
-	// Databases Cluster databases.
-	Databases *[]DboV1DatabaseInstanceLogicalDatabase `json:"databases,omitempty"`
-	Endpoints *[]DboV1Endpoint                        `json:"endpoints,omitempty"`
-
-	// EstimatedCost Estimated cost of the whole cluster.
-	EstimatedCost string `json:"estimatedCost"`
-
-	// Id ID of the database cluster.
-	Id string `json:"id"`
-
-	// Instances Instances within the database cluster.
-	Instances       *[]DboV1DatabaseInstance `json:"instances,omitempty"`
-	MetricsOverview *DboV1DatabaseMetrics    `json:"metricsOverview,omitempty"`
-
-	// Name Name of the database cluster.
-	Name string `json:"name"`
-
-	// PotentialSavings Potential savings for the whole cluster.
-	PotentialSavings string `json:"potentialSavings"`
-
-	// PotentialSavingsFraction Potential savings in fraction (given 100$ old cost and 60$ new cost -> 0.4 savings).
-	PotentialSavingsFraction string `json:"potentialSavingsFraction"`
-
-	// Type The type of the database cluster.
-	Type DboV1DatabaseClusterType `json:"type"`
-}
-
-// DboV1DatabaseClusterType The type of the database cluster.
-type DboV1DatabaseClusterType string
-
-// DboV1DatabaseComponent defines model for dbo.v1.DatabaseComponent.
-type DboV1DatabaseComponent struct {
-	Cluster  *DboV1DatabaseCluster  `json:"cluster,omitempty"`
-	Instance *DboV1DatabaseInstance `json:"instance,omitempty"`
-}
-
-// DboV1DatabaseInstance defines model for dbo.v1.DatabaseInstance.
-type DboV1DatabaseInstance struct {
-	// CacheGroupId ID of the cache group connected to the database instance.
-	CacheGroupId *string `json:"cacheGroupId"`
-
-	// CacheStatus CacheStatus specifies status of the cache deployment.
-	CacheStatus *DboV1CacheStatus `json:"cacheStatus,omitempty"`
-
-	// CacheStatusConditions Deprecated: use cacheGroup.statusConditions. Status of the cache deployment.
-	// Deprecated:
-	CacheStatusConditions *[]string                          `json:"cacheStatusConditions,omitempty"`
-	Configuration         DboV1DatabaseInstanceConfiguration `json:"configuration"`
-
-	// Databases Logical databases within the database instance.
-	Databases *[]DboV1DatabaseInstanceLogicalDatabase `json:"databases,omitempty"`
-
-	// Id ID of the database instance.
-	Id              string                `json:"id"`
-	Metrics         *DboV1CacheMetrics    `json:"metrics,omitempty"`
-	MetricsOverview *DboV1DatabaseMetrics `json:"metricsOverview,omitempty"`
-
-	// Name Name of the database instance.
-	Name string    `json:"name"`
-	Rds  *DboV1RDS `json:"rds,omitempty"`
-}
-
-// DboV1DatabaseInstanceLogicalDatabase defines model for dbo.v1.DatabaseInstance.LogicalDatabase.
-type DboV1DatabaseInstanceLogicalDatabase struct {
-	// CacheDefaultTtl TTLMode defines a caching behaviour for TTL setting.
-	CacheDefaultTtl *DboV1TTLMode `json:"cacheDefaultTtl,omitempty"`
-	CacheEnabled    bool          `json:"cacheEnabled"`
-
-	// CacheId ID of the cache configuration connected to the logical database.
-	CacheId *string `json:"cacheId"`
-
-	// ConnectionString Deprecated: use connection_strings. Connection string to the database cache.
-	// Deprecated:
-	ConnectionString *string `json:"connectionString"`
-
-	// ConnectionStrings Connection string to the database cache.
-	ConnectionStrings *[]string `json:"connectionStrings,omitempty"`
-
-	// Id ID of the logical database.
-	Id      string                                       `json:"id"`
-	Metrics *DboV1DatabaseInstanceLogicalDatabaseMetrics `json:"metrics,omitempty"`
-
-	// Name Name of the logical database.
-	Name string `json:"name"`
-}
-
-// DboV1DatabaseInstanceLogicalDatabaseMetrics defines model for dbo.v1.DatabaseInstance.LogicalDatabase.Metrics.
-type DboV1DatabaseInstanceLogicalDatabaseMetrics struct {
-	// CacheableQueries Deprecated: Amount of queries that potentially could be cached.
-	// Deprecated:
-	CacheableQueries *string `json:"cacheableQueries"`
-
-	// DatabaseLoad Database load.
-	DatabaseLoad float64 `json:"databaseLoad"`
-
-	// PredictedCacheHits When the cache is not enabled we will provide predicted efficiency.
-	PredictedCacheHits *string `json:"predictedCacheHits"`
-
-	// ReadsCount Amount of read operations.
-	ReadsCount string `json:"readsCount"`
-
-	// RealCacheHits When cache is enabled we will have real cache efficiency.
-	RealCacheHits *string `json:"realCacheHits"`
-
-	// TotalQueriesCount Total amount of executed queries.
-	TotalQueriesCount string `json:"totalQueriesCount"`
-
-	// WritesCount Amount of write operations.
-	WritesCount string `json:"writesCount"`
-}
-
-// DboV1DatabaseInstanceConfiguration defines model for dbo.v1.DatabaseInstanceConfiguration.
-type DboV1DatabaseInstanceConfiguration struct {
-	// Cloud Types of cloud service providers CAST AI supports.
-	//
-	//  - invalid: Invalid.
-	//  - aws: Amazon web services.
-	//  - gcp: Google cloud provider.
-	//  - azure: Microsoft Azure.
-	//  - unknown: Unknown.
-	Cloud *CastaiV1Cloud `json:"cloud,omitempty"`
-
-	// Hostname Hostname of the database instance.
-	Hostname string `json:"hostname"`
-
-	// Port Port of the  instance.
-	Port int32 `json:"port"`
-
-	// Type DatabaseType specifies database type for cache configuration.
-	Type DboV1DatabaseType `json:"type"`
-}
-
-// DboV1DatabaseMetrics defines model for dbo.v1.DatabaseMetrics.
-type DboV1DatabaseMetrics struct {
-	// DatabaseLoad Current/Average database CPU load.
-	DatabaseLoad float64 `json:"databaseLoad"`
-
-	// PredictedCacheEfficiency When the cache is not enabled we will provide predicted efficiency.
-	PredictedCacheEfficiency *float64 `json:"predictedCacheEfficiency"`
-
-	// RealCacheEfficiency When cache is enabled we will have real cache efficiency.
-	RealCacheEfficiency *float64 `json:"realCacheEfficiency"`
-
-	// TotalQueries Total amount of executed queries.
-	TotalQueries     string `json:"totalQueries"`
-	TotalReadQueries string `json:"totalReadQueries"`
-}
-
-// DboV1DatabaseType DatabaseType specifies database type for cache configuration.
-type DboV1DatabaseType string
-
-// DboV1DeleteAccountParams defines model for dbo.v1.DeleteAccountParams.
-type DboV1DeleteAccountParams struct {
-	AccountId string `json:"accountId"`
-}
-
-// DboV1DeleteCacheConfigurationResponse defines model for dbo.v1.DeleteCacheConfigurationResponse.
-type DboV1DeleteCacheConfigurationResponse = map[string]interface{}
-
-// DboV1DeleteCacheGroupResponse defines model for dbo.v1.DeleteCacheGroupResponse.
-type DboV1DeleteCacheGroupResponse = map[string]interface{}
-
-// DboV1DeleteCacheTTLResponse defines model for dbo.v1.DeleteCacheTTLResponse.
-type DboV1DeleteCacheTTLResponse = map[string]interface{}
-
-// DboV1DeployCacheParams defines model for dbo.v1.DeployCacheParams.
-type DboV1DeployCacheParams struct {
-	CacheGroupId         string  `json:"cacheGroupId"`
-	HelmChartValues      *string `json:"helmChartValues,omitempty"`
-	ManualExecuteCommand *string `json:"manualExecuteCommand,omitempty"`
-	PoolingEnabled       *bool   `json:"poolingEnabled"`
-
-	// ProtocolType ProtocolType specifies the protocol type used by the database.
-	ProtocolType *DboV1CacheGroupProtocolType `json:"protocolType,omitempty"`
-}
-
-// DboV1DeployDBAgentParams defines model for dbo.v1.DeployDBAgentParams.
-type DboV1DeployDBAgentParams struct {
-	CacheGroupId         string  `json:"cacheGroupId"`
-	HelmChartValues      *string `json:"helmChartValues,omitempty"`
-	ManualExecuteCommand *string `json:"manualExecuteCommand,omitempty"`
-}
-
-// DboV1DeployDBOParams defines model for dbo.v1.DeployDBOParams.
-type DboV1DeployDBOParams struct {
-	DatabaseInstanceId   string  `json:"databaseInstanceId"`
-	DbAgentEnabled       *bool   `json:"dbAgentEnabled"`
-	DbOptimizerEnabled   *bool   `json:"dbOptimizerEnabled"`
-	DbProxyEnabled       *bool   `json:"dbProxyEnabled"`
-	HelmChartValues      *string `json:"helmChartValues,omitempty"`
-	ManualExecuteCommand *string `json:"manualExecuteCommand,omitempty"`
-	PoolingEnabled       *bool   `json:"poolingEnabled"`
-}
-
-// DboV1Endpoint defines model for dbo.v1.Endpoint.
-type DboV1Endpoint struct {
-	// ConnectionString Connection string for corresponding endpoint on DBO deployment.
-	ConnectionString *string `json:"connectionString"`
-
-	// Hostname Hostname of the database instance.
-	Hostname string `json:"hostname"`
-
-	// Port Port of the database instance.
-	Port int32 `json:"port"`
-
-	// Suffix Suffix for db-optimizer endpoint service name. Leave empty to not deploy separate k8s service for this endpoint.
-	Suffix *string `json:"suffix"`
-}
-
-// DboV1Event Event describes single event that happened within time bucket.
-type DboV1Event struct {
-	// EventType EventType defines different types of events for the metric.events list.
-	EventType DboV1EventType `json:"eventType"`
-	Timestamp time.Time      `json:"timestamp"`
-}
-
-// DboV1EventType EventType defines different types of events for the metric.events list.
-type DboV1EventType string
-
-// DboV1ExchangeCacheStateResponse defines model for dbo.v1.ExchangeCacheStateResponse.
-type DboV1ExchangeCacheStateResponse struct {
-	DirectMode        *bool                `json:"directMode,omitempty"`
-	TtlConfigurations *[]DboV1TTLByCacheId `json:"ttlConfigurations,omitempty"`
-}
-
-// DboV1GetCacheConfigurationResponse defines model for dbo.v1.GetCacheConfigurationResponse.
-type DboV1GetCacheConfigurationResponse struct {
-	CacheConfiguration DboV1CacheConfiguration `json:"cacheConfiguration"`
-}
-
-// DboV1GetCacheEfficiencyResponse defines model for dbo.v1.GetCacheEfficiencyResponse.
-type DboV1GetCacheEfficiencyResponse struct {
-	Items *[]DboV1CacheEfficiency `json:"items,omitempty"`
-}
-
-// DboV1GetCacheGroupMetricsFilterOptionsResponse defines model for dbo.v1.GetCacheGroupMetricsFilterOptionsResponse.
-type DboV1GetCacheGroupMetricsFilterOptionsResponse struct {
-	// Users List of distinct users from metrics data.
-	Users *[]string `json:"users,omitempty"`
-}
-
-// DboV1GetCacheGroupOperationalMetricsResponse defines model for dbo.v1.GetCacheGroupOperationalMetricsResponse.
-type DboV1GetCacheGroupOperationalMetricsResponse struct {
-	Items   []DboV1OperationalMetricsTimeseries `json:"items"`
-	Summary DboV1OperationalMetricsSummary      `json:"summary"`
-}
-
-// DboV1GetCacheGroupPerformanceResponse defines model for dbo.v1.GetCacheGroupPerformanceResponse.
-type DboV1GetCacheGroupPerformanceResponse struct {
-	Items *[]DboV1CachePerformanceTimeseries `json:"items,omitempty"`
-}
-
-// DboV1GetCacheGroupPerformanceSummaryResponse defines model for dbo.v1.GetCacheGroupPerformanceSummaryResponse.
-type DboV1GetCacheGroupPerformanceSummaryResponse struct {
-	Metrics *DboV1CacheMetrics `json:"metrics,omitempty"`
-}
-
-// DboV1GetCacheGroupPoolingEligibilityResponse defines model for dbo.v1.GetCacheGroupPoolingEligibilityResponse.
-type DboV1GetCacheGroupPoolingEligibilityResponse struct {
-	Insights          []DboV1PoolingEligibilityInsight `json:"insights"`
-	PoolingCompatible bool                             `json:"poolingCompatible"`
-}
-
-// DboV1GetCacheQueriesResponse defines model for dbo.v1.GetCacheQueriesResponse.
-type DboV1GetCacheQueriesResponse struct {
-	Items *[]DboV1CacheQuery `json:"items,omitempty"`
-
-	// NextPage Page defines how many and which fields should be returned.
-	NextPage   *CastaiPaginationV1beta1Page `json:"nextPage,omitempty"`
-	TotalCount *string                      `json:"totalCount,omitempty"`
-}
-
-// DboV1GetCacheQueryInsightsResponse defines model for dbo.v1.GetCacheQueryInsightsResponse.
-type DboV1GetCacheQueryInsightsResponse struct {
-	Items   *[]DboV1CacheInsightsItem  `json:"items,omitempty"`
-	Summary *DboV1CacheInsightsSummary `json:"summary,omitempty"`
-}
-
-// DboV1GetCacheQueryTemplateResponse defines model for dbo.v1.GetCacheQueryTemplateResponse.
-type DboV1GetCacheQueryTemplateResponse struct {
-	Template *string `json:"template,omitempty"`
-}
-
-// DboV1GetCacheSummaryResponse defines model for dbo.v1.GetCacheSummaryResponse.
-type DboV1GetCacheSummaryResponse struct {
-	Summary *DboV1CacheMetrics `json:"summary,omitempty"`
-}
-
-// DboV1InstanceMetrics defines model for dbo.v1.InstanceMetrics.
-type DboV1InstanceMetrics struct {
-	// ActiveMemory Average active memory in percentage.
-	ActiveMemory float64 `json:"activeMemory"`
-
-	// ActiveSessions Average number of active clients connected to database instance.
-	ActiveSessions float64 `json:"activeSessions"`
-
-	// CpuUtilization Average CPU usage in percentage.
-	CpuUtilization float64 `json:"cpuUtilization"`
-
-	// FreeMemory Average free memory in percentage.
-	FreeMemory float64 `json:"freeMemory"`
-
-	// IopsReads Average disk output operations performance per second.
-	IopsReads float64 `json:"iopsReads"`
-
-	// IopsWrites Average disk input operations performance per second.
-	IopsWrites float64   `json:"iopsWrites"`
-	Timestamp  time.Time `json:"timestamp"`
-}
-
-// DboV1ListCacheConfigurationsResponse defines model for dbo.v1.ListCacheConfigurationsResponse.
-type DboV1ListCacheConfigurationsResponse struct {
-	Items *[]DboV1CacheConfiguration `json:"items,omitempty"`
-}
-
-// DboV1ListCacheGroupsResponse defines model for dbo.v1.ListCacheGroupsResponse.
-type DboV1ListCacheGroupsResponse struct {
-	Items   *[]DboV1CacheGroup `json:"items,omitempty"`
-	Metrics *DboV1CacheMetrics `json:"metrics,omitempty"`
-}
-
-// DboV1ListCacheTTLsResponse defines model for dbo.v1.ListCacheTTLsResponse.
-type DboV1ListCacheTTLsResponse struct {
-	Items *[]DboV1TTLConfiguration `json:"items,omitempty"`
-}
-
-// DboV1ListDatabaseComponentsResponse defines model for dbo.v1.ListDatabaseComponentsResponse.
-type DboV1ListDatabaseComponentsResponse struct {
-	Components []DboV1DatabaseComponent `json:"components"`
-	Summary    DboV1OrganizationSummary `json:"summary"`
-}
-
-// DboV1OperationalMetricsSummary defines model for dbo.v1.OperationalMetricsSummary.
-type DboV1OperationalMetricsSummary struct {
-	Databases []DboV1OperationalMetricsSummaryCacheConfigurationMetrics `json:"databases"`
-}
-
-// DboV1OperationalMetricsSummaryCacheConfigurationMetrics defines model for dbo.v1.OperationalMetricsSummary.CacheConfigurationMetrics.
-type DboV1OperationalMetricsSummaryCacheConfigurationMetrics struct {
-	// DatabaseIdleConnections Number of idle connections from DBO to database.
-	DatabaseIdleConnections float64 `json:"databaseIdleConnections"`
-
-	// DatabaseName Database name.
-	DatabaseName string `json:"databaseName"`
-
-	// DatabaseTotalConnections Total number of connections from DBO to database.
-	DatabaseTotalConnections float64 `json:"databaseTotalConnections"`
-
-	// DboIdleConnections Number of idle connections to DBO.
-	DboIdleConnections float64 `json:"dboIdleConnections"`
-
-	// DboTotalConnections Total number of connections to DBO.
-	DboTotalConnections float64 `json:"dboTotalConnections"`
-
-	// Id ID of the cache configuration.
-	Id string `json:"id"`
-}
-
-// DboV1OperationalMetricsTimeseries OperationalMetricsTimeseries represents operational metrics timeseries for a cache group.
-type DboV1OperationalMetricsTimeseries struct {
-	// DatabaseIdleConnections Number of idle connections from DBO to database.
-	DatabaseIdleConnections float64 `json:"databaseIdleConnections"`
-
-	// DatabaseTotalConnections Total number of connections from DBO to database.
-	DatabaseTotalConnections float64 `json:"databaseTotalConnections"`
-
-	// DboIdleConnections Number of idle connections to DBO.
-	DboIdleConnections float64 `json:"dboIdleConnections"`
-
-	// DboTotalConnections Total number of connections to DBO.
-	DboTotalConnections float64   `json:"dboTotalConnections"`
-	Timestamp           time.Time `json:"timestamp"`
-}
-
-// DboV1OrganizationSummary defines model for dbo.v1.OrganizationSummary.
-type DboV1OrganizationSummary struct {
-	// CacheHits Deprecated: use cache metrics. Amount of cached queries by cache.
-	// Deprecated:
-	CacheHits *string `json:"cacheHits"`
-
-	// CacheableQueries Deprecated: Amount of queries that potentially could be cached.
-	// Deprecated:
-	CacheableQueries string `json:"cacheableQueries"`
-
-	// CurrentCost Current cost of registered database instances.
-	CurrentCost string `json:"currentCost"`
-
-	// DqlQueries Amount of dql queries.
-	DqlQueries string `json:"dqlQueries"`
-
-	// EnabledCachedCount Deprecated: use cache metrics. Amount of cache configurations with enabled caching.
-	// Deprecated:
-	EnabledCachedCount int64 `json:"enabledCachedCount"`
-
-	// EstimatedCost Estimated cost of registered database instances after optimizations.
-	EstimatedCost string `json:"estimatedCost"`
-
-	// PotentialSavings Potential savings after applying optimizations as a fraction.
-	PotentialSavings string `json:"potentialSavings"`
-
-	// TimeSaved Deprecated: use cache metrics. Time saved by caching queries.
-	// Deprecated:
-	TimeSaved *string `json:"timeSaved"`
-
-	// TotalDatabaseCount Amount of logical databases.
-	TotalDatabaseCount int64 `json:"totalDatabaseCount"`
-
-	// TotalQueries Amount of queries observed by cache.
-	TotalQueries string `json:"totalQueries"`
-}
-
-// DboV1PhaseOneParams defines model for dbo.v1.PhaseOneParams.
-type DboV1PhaseOneParams struct {
-	// Csp Types of cloud service providers CAST AI supports.
-	//
-	//  - invalid: Invalid.
-	//  - aws: Amazon web services.
-	//  - gcp: Google cloud provider.
-	//  - azure: Microsoft Azure.
-	//  - unknown: Unknown.
-	Csp CastaiV1Cloud `json:"csp"`
-}
-
-// DboV1PoolingEligibilityInsight defines model for dbo.v1.PoolingEligibilityInsight.
-type DboV1PoolingEligibilityInsight struct {
-	Description       string                   `json:"description"`
-	DocumentationLink string                   `json:"documentationLink"`
-	LastSeen          time.Time                `json:"lastSeen"`
-	Summary           string                   `json:"summary"`
-	Type              DboV1TrafficInsightsType `json:"type"`
-}
-
-// DboV1ProxyState defines model for dbo.v1.ProxyState.
-type DboV1ProxyState struct {
-	ConfigStates    []DboV1ProxyStateCacheConfigState `json:"configStates"`
-	Deployment      DboV1ProxyStateCacheDeployment    `json:"deployment"`
-	TrafficInsights []DboV1ProxyStateTrafficInsights  `json:"trafficInsights"`
-}
-
-// DboV1ProxyStateCacheConfigState defines model for dbo.v1.ProxyState.CacheConfigState.
-type DboV1ProxyStateCacheConfigState struct {
-	CacheId       string `json:"cacheId"`
-	ConfigVersion int32  `json:"configVersion"`
-
-	// DbStatus This one is equivalent to DB status that is reported from proxy.
-	DbStatus DboV1ProxyStateDatabaseConnectionStatus `json:"dbStatus"`
-}
-
-// DboV1ProxyStateCacheDeployment defines model for dbo.v1.ProxyState.CacheDeployment.
-type DboV1ProxyStateCacheDeployment struct {
-	ChartVersion        string           `json:"chartVersion"`
-	Endpoints           *[]DboV1Endpoint `json:"endpoints,omitempty"`
-	Namespace           string           `json:"namespace"`
-	PoolingEnabled      *bool            `json:"poolingEnabled,omitempty"`
-	ProxyImage          string           `json:"proxyImage"`
-	QueryProcessorImage string           `json:"queryProcessorImage"`
-	ServiceName         string           `json:"serviceName"`
-}
-
-// DboV1ProxyStateDatabaseConnectionStatus This one is equivalent to DB status that is reported from proxy.
-type DboV1ProxyStateDatabaseConnectionStatus string
-
-// DboV1ProxyStateTrafficInsights defines model for dbo.v1.ProxyState.TrafficInsights.
-type DboV1ProxyStateTrafficInsights struct {
-	Timestamp time.Time                `json:"timestamp"`
-	Type      DboV1TrafficInsightsType `json:"type"`
-}
-
-// DboV1RDS defines model for dbo.v1.RDS.
-type DboV1RDS struct {
-	// Account Account name owning the database instance.
-	Account string `json:"account"`
-
-	// ClusterName The name of the cluster the database instance belongs to.
-	ClusterName            *string                 `json:"clusterName"`
-	CurrentInstanceDetails DboV1RDSInstanceDetails `json:"currentInstanceDetails"`
-
-	// PerformanceInsightsEnabled Indicates if database instance has performance insights enabled.
-	PerformanceInsightsEnabled bool `json:"performanceInsightsEnabled"`
-
-	// PotentialSavings Potential savings by using proposed instance.
-	PotentialSavings *string `json:"potentialSavings"`
-
-	// PotentialSavingsFraction Potential savings in fraction (given 100$ old cost and 60$ new cost -> 0.4 savings).
-	PotentialSavingsFraction *string                  `json:"potentialSavingsFraction"`
-	ProposedInstanceDetails  *DboV1RDSInstanceDetails `json:"proposedInstanceDetails,omitempty"`
-
-	// Region Region in which RDS is deployed.
-	Region string `json:"region"`
-
-	// Writer The database instance is an aurora writer or is not a read replica for other type of clusters.
-	Writer *bool `json:"writer"`
-}
-
-// DboV1RDSInstanceDetails defines model for dbo.v1.RDS.InstanceDetails.
-type DboV1RDSInstanceDetails struct {
-	// Cpu Number of CPUs.
-	Cpu int64 `json:"cpu"`
-
-	// InstancePrice Monthly instance price.
-	InstancePrice string `json:"instancePrice"`
-
-	// InstanceType Instance type.
-	InstanceType string `json:"instanceType"`
-
-	// MemoryMib Amount of memory in MiB.
-	MemoryMib int64 `json:"memoryMib"`
-}
-
-// DboV1Registration defines model for dbo.v1.Registration.
-type DboV1Registration struct {
-	DeleteAccount    *DboV1DeleteAccountParams    `json:"deleteAccount,omitempty"`
-	DeployCache      *DboV1DeployCacheParams      `json:"deployCache,omitempty"`
-	DeployDbAgent    *DboV1DeployDBAgentParams    `json:"deployDbAgent,omitempty"`
-	DeployDbo        *DboV1DeployDBOParams        `json:"deployDbo,omitempty"`
-	ExecuteCommand   *string                      `json:"executeCommand,omitempty"`
-	Id               *string                      `json:"id,omitempty"`
-	PhaseOne         *DboV1PhaseOneParams         `json:"phaseOne,omitempty"`
-	Type             *DboV1RegistrationType       `json:"type,omitempty"`
-	UninstallCache   *DboV1UninstallCacheParams   `json:"uninstallCache,omitempty"`
-	UninstallDbAgent *DboV1UninstallDBAgentParams `json:"uninstallDbAgent,omitempty"`
-	UninstallDbo     *DboV1UninstallDBOParams     `json:"uninstallDbo,omitempty"`
-	UpgradeDbo       *DboV1UpgradeDBOParams       `json:"upgradeDbo,omitempty"`
-}
-
-// DboV1RegistrationStatus - InProgress: Arbitrary number of InProgress states can be emitted
-//   - Success: Terminal state indicating success (uniqueness not enforced)
-//   - Failure: Terminal state indicating failure (uniqueness not enforced)
-type DboV1RegistrationStatus string
-
-// DboV1RegistrationStatusUpdate defines model for dbo.v1.RegistrationStatusUpdate.
-type DboV1RegistrationStatusUpdate struct {
-	Message  *string            `json:"message,omitempty"`
-	Metadata *map[string]string `json:"metadata,omitempty"`
-
-	// Status - InProgress: Arbitrary number of InProgress states can be emitted
-	//  - Success: Terminal state indicating success (uniqueness not enforced)
-	//  - Failure: Terminal state indicating failure (uniqueness not enforced)
-	Status DboV1RegistrationStatus `json:"status"`
-}
-
-// DboV1RegistrationType defines model for dbo.v1.RegistrationType.
-type DboV1RegistrationType string
-
-// DboV1RuleType RuleType defines custom rule type.
-type DboV1RuleType string
-
-// DboV1TTLByCacheId defines model for dbo.v1.TTLByCacheId.
-type DboV1TTLByCacheId struct {
-	// CacheDefaultTtl TTLMode defines a caching behaviour for TTL setting.
-	CacheDefaultTtl *DboV1TTLMode            `json:"cacheDefaultTtl,omitempty"`
-	CacheId         *string                  `json:"cacheId,omitempty"`
-	DatabaseName    *string                  `json:"databaseName,omitempty"`
-	Entries         *[]DboV1TTLConfiguration `json:"entries,omitempty"`
-}
-
-// DboV1TTLConfiguration defines model for dbo.v1.TTLConfiguration.
-type DboV1TTLConfiguration struct {
-	Id *string `json:"id,omitempty"`
-
-	// ManualTtl TTL value in seconds. Only applicable if mode is set to Manual.
-	ManualTtl *int64 `json:"manualTtl"`
-
-	// Mode TTLMode defines a caching behaviour for TTL setting.
-	Mode         DboV1TTLMode `json:"mode"`
-	Table        *string      `json:"table"`
-	Template     *string      `json:"template"`
-	TemplateHash *string      `json:"templateHash"`
-}
-
-// DboV1TTLMode TTLMode defines a caching behaviour for TTL setting.
-type DboV1TTLMode string
-
-// DboV1TrafficInsightsType defines model for dbo.v1.TrafficInsightsType.
-type DboV1TrafficInsightsType string
-
-// DboV1UninstallCacheParams defines model for dbo.v1.UninstallCacheParams.
-type DboV1UninstallCacheParams struct {
-	CacheGroupId string `json:"cacheGroupId"`
-	Roxy         *bool  `json:"roxy"`
-}
-
-// DboV1UninstallDBAgentParams defines model for dbo.v1.UninstallDBAgentParams.
-type DboV1UninstallDBAgentParams struct {
-	CacheGroupId string `json:"cacheGroupId"`
-}
-
-// DboV1UninstallDBOParams defines model for dbo.v1.UninstallDBOParams.
-type DboV1UninstallDBOParams struct {
-	DatabaseInstanceId string `json:"databaseInstanceId"`
-}
-
-// DboV1UpgradeDBOParams defines model for dbo.v1.UpgradeDBOParams.
-type DboV1UpgradeDBOParams struct {
-	DatabaseInstanceId   string  `json:"databaseInstanceId"`
-	ManualExecuteCommand *string `json:"manualExecuteCommand,omitempty"`
-}
-
 // ExternalclusterV1AKSClusterParams AKSClusterParams defines AKS-specific arguments.
 type ExternalclusterV1AKSClusterParams struct {
 	// CaCertConfig CACertConfig holds CA certificates to add to the node's trust store.
@@ -6062,6 +5623,21 @@ type ExternalclusterV1AnywhereClusterParams struct {
 
 	// KubeSystemNamespaceId NamespaceID as unique identifier for the cluster.
 	KubeSystemNamespaceId string `json:"kubeSystemNamespaceId"`
+}
+
+// ExternalclusterV1AzureNodeConfig AzureNodeConfig holds Azure-specific configuration for node provisioning.
+type ExternalclusterV1AzureNodeConfig struct {
+	CapacityReservationGroup *ExternalclusterV1AzureNodeConfigCapacityReservationGroup `json:"capacityReservationGroup,omitempty"`
+}
+
+// ExternalclusterV1AzureNodeConfigCapacityReservationGroup defines model for externalcluster.v1.AzureNodeConfig.CapacityReservationGroup.
+type ExternalclusterV1AzureNodeConfigCapacityReservationGroup struct {
+	GroupId *string `json:"groupId,omitempty"`
+
+	// PlatformFaultDomainCount Upper bound for the fault domain count of the provisioned VMSS. Must not exceed the
+	// platform fault domain count of the reservation the VMSS consumes. Only applicable to
+	// non-zonal nodes; zonal VMSS keep the default fault domain count of 1.
+	PlatformFaultDomainCount *int32 `json:"platformFaultDomainCount"`
 }
 
 // ExternalclusterV1CACertConfig CACertConfig holds CA certificates to add to the node's trust store.
@@ -6290,6 +5866,13 @@ type ExternalclusterV1CreateAssumeRolePrincipalResponse struct {
 // ExternalclusterV1CreateClusterTokenResponse defines model for externalcluster.v1.CreateClusterTokenResponse.
 type ExternalclusterV1CreateClusterTokenResponse struct {
 	Token *string `json:"token,omitempty"`
+
+	// TokenType TokenType selects which credential a cluster token request issues.
+	//
+	//  - DEFAULT: Issues the default cluster token, used by the agent and the cluster controller.
+	//  - CONFIG_SYNC: Issues the config-sync operator token, which is scoped to the endpoints the
+	// operator drives and tracks its first use.
+	TokenType *ExternalclusterV1TokenType `json:"tokenType,omitempty"`
 }
 
 // ExternalclusterV1DeleteAssumeRolePrincipalResponse defines model for externalcluster.v1.DeleteAssumeRolePrincipalResponse.
@@ -6392,6 +5975,9 @@ type ExternalclusterV1GCPCreateSAResponse struct {
 
 // ExternalclusterV1GCPNodeConfig GCPNodeConfig holds GCP-specific configuration for node provisioning.
 type ExternalclusterV1GCPNodeConfig struct {
+	// ProvisioningModel The provisioning model for the GCE instance. Only set when the node
+	// consumes a reservation whose capacity is reservation-bound.
+	ProvisioningModel   *string                                            `json:"provisioningModel"`
 	ReservationAffinity *ExternalclusterV1GCPNodeConfigReservationAffinity `json:"reservationAffinity,omitempty"`
 }
 
@@ -6409,7 +5995,16 @@ type ExternalclusterV1GCPNodeConfigReservationAffinity struct {
 
 // ExternalclusterV1GKEClusterParams GKEClusterParams defines GKE-specific arguments.
 type ExternalclusterV1GKEClusterParams struct {
-	CastServiceAccount   *string `json:"castServiceAccount,omitempty"`
+	// CastServiceAccount CAST service account.
+	// Deprecated. Use cast_service_account_email instead.
+	CastServiceAccount *string `json:"castServiceAccount,omitempty"`
+
+	// CastServiceAccountEmail CAST AI-side service account email used as the impersonation source (per-org jumper SA). Same value as the UpdateCluster field.
+	// Omitted when the cluster is not onboarded with GKE impersonation, or when the binding predates tracking of this value.
+	CastServiceAccountEmail *string `json:"castServiceAccountEmail"`
+
+	// ClientServiceAccount Client service account.
+	// Deprecated. Use target_service_account_email instead.
 	ClientServiceAccount *string `json:"clientServiceAccount,omitempty"`
 
 	// ClusterName Name of the cluster.
@@ -6426,6 +6021,10 @@ type ExternalclusterV1GKEClusterParams struct {
 
 	// Region Region of the cluster.
 	Region *string `json:"region,omitempty"`
+
+	// TargetServiceAccountEmail Customer-side service account email impersonated by CAST AI. Same value as the UpdateCluster field.
+	// Omitted when the cluster is not onboarded with GKE impersonation.
+	TargetServiceAccountEmail *string `json:"targetServiceAccountEmail"`
 }
 
 // ExternalclusterV1GKECreateSAResponse defines model for externalcluster.v1.GKECreateSAResponse.
@@ -6450,6 +6049,10 @@ type ExternalclusterV1GPUConfig struct {
 
 	// Mps MPS configures Multi-Process Service sharing strategy on NVIDIA GPUs.
 	Mps *ExternalclusterV1MPS `json:"mps,omitempty"`
+
+	// NvidiaDraDriver Disable the NVIDIA kubelet device plugin in favor of the NVIDIA DRA driver.
+	// Required for DRA on Bottlerocket.
+	NvidiaDraDriver *bool `json:"nvidiaDraDriver,omitempty"`
 
 	// TimeSharing GPUTimeSharing configures sharing strategy by splitting time of single GPU to several processes.
 	TimeSharing *ExternalclusterV1GPUTimeSharing `json:"timeSharing,omitempty"`
@@ -6551,7 +6154,9 @@ type ExternalclusterV1HttpProxyConfig struct {
 	NoProxy    *[]string `json:"noProxy,omitempty"`
 }
 
-// ExternalclusterV1ImpersonationServiceAccountRequest defines model for externalcluster.v1.ImpersonationServiceAccountRequest.
+// ExternalclusterV1ImpersonationServiceAccountRequest ImpersonationServiceAccountRequest is the request message for creating the organization-level service account used for cloud identity
+// impersonation (workload identity federation for AKS, service account impersonation for GKE)
+// Calls to this endpoint can produce the same service account and the service account can be shared between clusters.
 type ExternalclusterV1ImpersonationServiceAccountRequest struct {
 	Provider *string `json:"provider,omitempty"`
 }
@@ -6587,6 +6192,7 @@ type ExternalclusterV1KarpenterAttribute struct {
 	//  - KARPENTER_CONTROLLER_MODE_UNSPECIFIED: Default value.
 	//  - SELF_HOSTED: Controller is self-hosted inside the cluster.
 	//  - MANAGED_OUT_OF_BAND: Controller is managed out-of-band by the provider. Only AKS NAP is detected; EKS Auto Mode is not yet.
+	//  - CAST_MANAGED: Controller runs in the cluster and is deployed and operated by CAST (castai-karpenter release).
 	ControllerMode *ExternalclusterV1KarpenterControllerMode `json:"controllerMode,omitempty"`
 
 	// KentEligibility KentEligibility defines Karpenter KENT eligibility status.
@@ -6601,6 +6207,7 @@ type ExternalclusterV1KarpenterAttribute struct {
 //   - KARPENTER_CONTROLLER_MODE_UNSPECIFIED: Default value.
 //   - SELF_HOSTED: Controller is self-hosted inside the cluster.
 //   - MANAGED_OUT_OF_BAND: Controller is managed out-of-band by the provider. Only AKS NAP is detected; EKS Auto Mode is not yet.
+//   - CAST_MANAGED: Controller runs in the cluster and is deployed and operated by CAST (castai-karpenter release).
 type ExternalclusterV1KarpenterControllerMode string
 
 // ExternalclusterV1KataConfig PodVirtualizationConfig describes virtualization isolation settings for a node.
@@ -6721,6 +6328,9 @@ type ExternalclusterV1NodeBatchConfig struct {
 	// Aws AWSNodeConfig holds AWS-specific configuration for node provisioning.
 	Aws *ExternalclusterV1AWSNodeConfig `json:"aws,omitempty"`
 
+	// Azure AzureNodeConfig holds Azure-specific configuration for node provisioning.
+	Azure *ExternalclusterV1AzureNodeConfig `json:"azure,omitempty"`
+
 	// ConfigurationId ID reference of Node configuration (template) to be used for node creation.
 	ConfigurationId *string `json:"configurationId"`
 
@@ -6785,6 +6395,9 @@ type ExternalclusterV1NodeBatchSpec struct {
 type ExternalclusterV1NodeConfig struct {
 	// Aws AWSNodeConfig holds AWS-specific configuration for node provisioning.
 	Aws *ExternalclusterV1AWSNodeConfig `json:"aws,omitempty"`
+
+	// Azure AzureNodeConfig holds Azure-specific configuration for node provisioning.
+	Azure *ExternalclusterV1AzureNodeConfig `json:"azure,omitempty"`
 
 	// ConfigurationId ID reference of Node configuration (template) to be used for node creation. Supersedes Configuration Name.
 	ConfigurationId *string `json:"configurationId"`
@@ -7064,6 +6677,14 @@ type ExternalclusterV1Taint struct {
 	Value  string `json:"value"`
 }
 
+// ExternalclusterV1TokenType TokenType selects which credential a cluster token request issues.
+//
+//   - DEFAULT: Issues the default cluster token, used by the agent and the cluster controller.
+//   - CONFIG_SYNC: Issues the config-sync operator token, which is scoped to the endpoints the
+//
+// operator drives and tracks its first use.
+type ExternalclusterV1TokenType string
+
 // ExternalclusterV1TriggerHibernateClusterResponse TriggerHibernateClusterResponse is the result of HibernateClusterRequest.
 type ExternalclusterV1TriggerHibernateClusterResponse struct {
 	// ClusterId The ID of the cluster.
@@ -7115,11 +6736,20 @@ type ExternalclusterV1UpdateEKSClusterParams struct {
 
 // ExternalclusterV1UpdateGKEClusterParams UpdateGKEClusterParams defines updatable GKE cluster configuration.
 type ExternalclusterV1UpdateGKEClusterParams struct {
-	// GkeSaImpersonate service account email to impersonate.
+	// CastServiceAccountEmail CAST AI-side service account email used as the impersonation source
+	// (the per-org jumper service account whose email is returned by ImpersonationServiceAccount).
+	CastServiceAccountEmail *string `json:"castServiceAccountEmail,omitempty"`
+
+	// GkeSaImpersonate Deprecated. Use target_service_account_email instead.
 	GkeSaImpersonate *string `json:"gkeSaImpersonate,omitempty"`
 
-	// ProjectId GCP target project where cluster runs.
+	// ProjectId Deprecated. Do not use.
 	ProjectId *string `json:"projectId,omitempty"`
+
+	// TargetServiceAccountEmail Customer-side service account email to impersonate.
+	// Setting both target_service_account_email and cast_service_account_email enables
+	// the GKE impersonation flow; gke_sa_impersonate/project_id must not be set together with these.
+	TargetServiceAccountEmail *string `json:"targetServiceAccountEmail,omitempty"`
 }
 
 // ExternalclusterV1UpdateSelfHostedWithEC2NodesParams defines model for externalcluster.v1.UpdateSelfHostedWithEC2NodesParams.
@@ -7651,11 +7281,25 @@ type NodeconfigV1GKEConfig struct {
 	// DiskType Type of boot disk attached to the node. For available types please read official GCP docs(https://cloud.google.com/compute/docs/disks#pdspecs).
 	DiskType *string `json:"diskType"`
 
+	// EnablePrivateNodes Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP).
+	// Set to false to always give CAST-created nodes an ephemeral external IP.
+	// When unset, the setting is derived from Cast's nodepool.
+	EnablePrivateNodes *bool `json:"enablePrivateNodes"`
+
 	// FallbackConfiguration Contains the configuration of fallback node pools.
 	FallbackConfiguration *NodeconfigV1FallbackConfiguration `json:"fallbackConfiguration,omitempty"`
 
+	// ImageFamily List of supported image families (OSes) for GKE nodes; the concrete image (and, for Ubuntu, the Ubuntu version) is resolved by the provider from the cluster and node pool Kubernetes version.
+	ImageFamily *NodeconfigV1GKEConfigImageFamily `json:"imageFamily,omitempty"`
+
 	// LoadBalancers List of load balancers to be used for the cluster.
 	LoadBalancers *[]NodeconfigV1GKEConfigLoadBalancers `json:"loadBalancers,omitempty"`
+
+	// LocalSsd Recipe describing how local SSDs are exposed on nodes of a node configuration.
+	// The autoscaler reads it, derives the local SSD disk count and constructs the AddNode
+	// local_ssd payload from it; the AddNode payload remains the single source of local SSD
+	// configuration applied to a node.
+	LocalSsd *NodeconfigV1GKELocalSSDConfig `json:"localSsd,omitempty"`
 
 	// MaxPodsPerNode Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 110.
 	// For Standard GKE clusters, you can run a maximum of 256 Pods on a node with a /23 range, not 512 as you might expect.
@@ -7684,12 +7328,40 @@ type NodeconfigV1GKEConfig struct {
 	// OnHostMaintenance Maintenance behavior of the instances.
 	OnHostMaintenance *NodeconfigV1GKEConfigOnHostMaintenance `json:"onHostMaintenance,omitempty"`
 
+	// ProvisionedIops Provisioned IOPS for the node's boot disk. For Hyperdisk-Balanced boot disks only:
+	// the value is applied when the resolved boot disk type is hyperdisk-balanced and is
+	// ignored (never sent to GCP) otherwise. GCP valid range: 3000-160000. When both
+	// provisioned values are set, the coupling
+	// MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4)
+	// is validated in the service.
+	ProvisionedIops *int64 `json:"provisionedIops"`
+
+	// ProvisionedThroughput Provisioned throughput in MiB/s for the node's boot disk. For Hyperdisk-Balanced boot
+	// disks only: the value is applied when the resolved boot disk type is hyperdisk-balanced
+	// and is ignored (never sent to GCP) otherwise. GCP valid range: 140-2400 MiB/s. When both
+	// provisioned values are set, the coupling
+	// MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4)
+	// is validated in the service.
+	ProvisionedThroughput *int64 `json:"provisionedThroughput"`
+
 	// SecondaryBootDisks Secondary boot disks to be attached to provisioned nodes.
 	SecondaryBootDisks *[]NodeconfigV1SecondaryBootDisk `json:"secondaryBootDisks,omitempty"`
 	SecondaryIpRange   *NodeconfigV1SecondaryIPRange    `json:"secondaryIpRange,omitempty"`
 
+	// SecureBoot Enables verification of all boot components' signatures,
+	// ensuring only software signed with authentic and expected keys is allowed to run.
+	//
+	// See https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot for details.
+	SecureBoot *bool `json:"secureBoot"`
+
 	// UseEphemeralStorageLocalSsd Flag indicating whether to use local SSD storage for the node. Defaults to false.
 	UseEphemeralStorageLocalSsd *bool `json:"useEphemeralStorageLocalSsd,omitempty"`
+
+	// VolumeAttachLimitOverride Override of the default per-node persistent volume attach limit reported by the GCE PD
+	// CSI driver via the node label node-restriction.kubernetes.io/gke-volume-attach-limit-override.
+	// Applied to every node of this node configuration. Valid range is 1-127: the driver
+	// silently ignores values outside it and falls back to the machine-type default.
+	VolumeAttachLimitOverride *int64 `json:"volumeAttachLimitOverride"`
 
 	// Zones Zones is a preferred list of zones to choose from when adding a node.
 	Zones *[]string `json:"zones,omitempty"`
@@ -7701,6 +7373,9 @@ type NodeconfigV1GKEConfigComputed struct {
 	// as secondary_boot_disks. One entry per configured disk.
 	SecondaryBootDisks *[]NodeconfigV1GKEConfigSecondaryBootDiskComputed `json:"secondaryBootDisks,omitempty"`
 }
+
+// NodeconfigV1GKEConfigImageFamily List of supported image families (OSes) for GKE nodes; the concrete image (and, for Ubuntu, the Ubuntu version) is resolved by the provider from the cluster and node pool Kubernetes version.
+type NodeconfigV1GKEConfigImageFamily string
 
 // NodeconfigV1GKEConfigLoadBalancers defines model for nodeconfig.v1.GKEConfig.LoadBalancers.
 type NodeconfigV1GKEConfigLoadBalancers struct {
@@ -7738,6 +7413,51 @@ type NodeconfigV1GKEConfigSecondaryBootDiskComputed struct {
 	// SizeGb Resolved disk size of the configured disk image in GiB, read from the GCP compute images API.
 	SizeGb *string `json:"sizeGb"`
 }
+
+// NodeconfigV1GKELocalSSDConfig Recipe describing how local SSDs are exposed on nodes of a node configuration.
+// The autoscaler reads it, derives the local SSD disk count and constructs the AddNode
+// local_ssd payload from it; the AddNode payload remains the single source of local SSD
+// configuration applied to a node.
+type NodeconfigV1GKELocalSSDConfig struct {
+	// EphemeralStoragePercent MIXED only: percentage (1-99) of the TOTAL local SSD capacity striped into kubelet ephemeral
+	// storage (GKE ephemeralCapacityGb). The rest of each disk stays as raw block devices.
+	EphemeralStoragePercent *int32 `json:"ephemeralStoragePercent"`
+
+	// LocalStoragePerCpuGib Additional local SSD capacity per vCPU (GiB). Autoscaler derives the disk count from it:
+	// disks = ceil((min-local-storage-size + ratio x vCPU) / per-disk size), snapped to the closest valid count for the
+	// instance type.
+	LocalStoragePerCpuGib *float64 `json:"localStoragePerCpuGib"`
+
+	// MinIops Minimum IOPS for the ephemeral storage, which might be on multiple disks with RAID0.
+	MinIops *int32 `json:"minIops"`
+
+	// MinLocalStorageGib Minimum local SSD capacity (GiB).
+	MinLocalStorageGib *string `json:"minLocalStorageGib"`
+
+	// Mode How local SSDs are exposed on the node.
+	//
+	//  - EPHEMERAL: Local SSDs become the node's kubelet ephemeral storage (emptyDir, writable layers, runtime state).
+	//  - MIXED: Each SSD is partitioned: the first partitions are striped into a RAID-0 kubelet ephemeral
+	// storage sized ephemeral_storage_percent of the total local SSD capacity; the remaining
+	// per-disk partitions stay as independent raw block devices.
+	// Requires GKE >= 1.37.0-gke.3570000
+	//  - BLOCK: Local SSDs are exposed as unformatted raw block devices; kubelet ephemeral storage stays on
+	// the boot disk.
+	Mode *NodeconfigV1GKELocalSSDConfigMode `json:"mode,omitempty"`
+}
+
+// NodeconfigV1GKELocalSSDConfigMode How local SSDs are exposed on the node.
+//
+//   - EPHEMERAL: Local SSDs become the node's kubelet ephemeral storage (emptyDir, writable layers, runtime state).
+//   - MIXED: Each SSD is partitioned: the first partitions are striped into a RAID-0 kubelet ephemeral
+//
+// storage sized ephemeral_storage_percent of the total local SSD capacity; the remaining
+// per-disk partitions stay as independent raw block devices.
+// Requires GKE >= 1.37.0-gke.3570000
+//   - BLOCK: Local SSDs are exposed as unformatted raw block devices; kubelet ephemeral storage stays on
+//
+// the boot disk.
+type NodeconfigV1GKELocalSSDConfigMode string
 
 // NodeconfigV1GetSuggestedConfigurationResponse defines model for nodeconfig.v1.GetSuggestedConfigurationResponse.
 type NodeconfigV1GetSuggestedConfigurationResponse struct {
@@ -8571,6 +8291,9 @@ type PoliciesV1Evictor struct {
 
 	// CleanupKarpenterNodes If enabled, Evictor will delete Karpenter NodeClaims after draining Karpenter-managed nodes,
 	// triggering Karpenter's termination controller for fast instance cleanup.
+	// Deprecated: use EvictorAPI forceDisableKarpenterMode instead (inverse meaning).
+	// Reads derive this field from it; writes apply to it. Last write wins.
+	// Deprecated:
 	CleanupKarpenterNodes *bool `json:"cleanupKarpenterNodes"`
 
 	// CycleInterval Configure the interval duration between Evictor operations. This property can be used to lower or raise the
@@ -9273,6 +8996,12 @@ type ScheduledrebalancingV1LaunchConfiguration struct {
 	RebalancingOptions           *CastaiAutoscalerV1beta1RebalancingOptions          `json:"rebalancingOptions,omitempty"`
 	Selector                     *ScheduledrebalancingV1NodeSelector                 `json:"selector,omitempty"`
 	TargetNodeSelectionAlgorithm *ScheduledrebalancingV1TargetNodeSelectionAlgorithm `json:"targetNodeSelectionAlgorithm,omitempty"`
+
+	// TargetedNodesPercentage Maximum percentage (1-100) of eligible nodes that will be selected for
+	// rebalancing. Eligible nodes are those matching the launch configuration
+	// selector and free of problematic pods. Mutually exclusive with
+	// num_targeted_nodes; when set, it takes precedence.
+	TargetedNodesPercentage *int32 `json:"targetedNodesPercentage"`
 }
 
 // ScheduledrebalancingV1ListAvailableRebalancingTZResponse defines model for scheduledrebalancing.v1.ListAvailableRebalancingTZResponse.
@@ -9601,6 +9330,17 @@ type WorkloadoptimizationV1Container struct {
 
 	// Runtime Defines the application runtime.
 	Runtime *WorkloadoptimizationV1Runtime `json:"runtime,omitempty"`
+
+	// RuntimeInfo Detected runtime details of a container. jvm and gpu may be present
+	// simultaneously (e.g. Spark executors on GPUs).
+	RuntimeInfo *WorkloadoptimizationV1RuntimeInfo `json:"runtimeInfo,omitempty"`
+
+	// UnqualifiedResources Resources disqualified by a runtime condition on the stored recommendation (e.g.
+	// memory when JVM metrics are missing). Always exposed — anomaly windows included;
+	// the shipping state is inferable from the recommendation itself. Absent/empty when
+	// nothing is unqualified.
+	UnqualifiedResources   *[]WorkloadoptimizationV1UnqualifiedResource `json:"unqualifiedResources,omitempty"`
+	WeightedRecommendation *WorkloadoptimizationV1Resources             `json:"weightedRecommendation,omitempty"`
 }
 
 // WorkloadoptimizationV1ContainerConfig ContainerConfig defines configuration settings for a specific container within a workload.
@@ -9957,17 +9697,21 @@ type WorkloadoptimizationV1Event struct {
 	SystemOverrideReset *WorkloadoptimizationV1SystemOverrideResetEvent `json:"systemOverrideReset,omitempty"`
 
 	// SystemOverrideTriggered SystemOverrideTriggeredEvent is emitted when CAST AI activates a system override on a workload.
-	SystemOverrideTriggered       *WorkloadoptimizationV1SystemOverrideTriggeredEvent       `json:"systemOverrideTriggered,omitempty"`
-	UnboundMemoryGrowth           *WorkloadoptimizationV1UnboundMemoryGrowthEvent           `json:"unboundMemoryGrowth,omitempty"`
-	UnschedulableRecommendation   *WorkloadoptimizationV1UnschedulableRecommendationEvent   `json:"unschedulableRecommendation,omitempty"`
-	WorkloadAutoscalerInstalled   *WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent   `json:"workloadAutoscalerInstalled,omitempty"`
-	WorkloadAutoscalerUninstalled *WorkloadoptimizationV1WorkloadAutoscalerUninstalledEvent `json:"workloadAutoscalerUninstalled,omitempty"`
+	SystemOverrideTriggered               *WorkloadoptimizationV1SystemOverrideTriggeredEvent               `json:"systemOverrideTriggered,omitempty"`
+	UnboundMemoryGrowth                   *WorkloadoptimizationV1UnboundMemoryGrowthEvent                   `json:"unboundMemoryGrowth,omitempty"`
+	UnschedulableRecommendation           *WorkloadoptimizationV1UnschedulableRecommendationEvent           `json:"unschedulableRecommendation,omitempty"`
+	WorkloadAutoscalerHealthStatusChanged *WorkloadoptimizationV1WorkloadAutoscalerHealthStatusChangedEvent `json:"workloadAutoscalerHealthStatusChanged,omitempty"`
+	WorkloadAutoscalerInstalled           *WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent           `json:"workloadAutoscalerInstalled,omitempty"`
+	WorkloadAutoscalerUninstalled         *WorkloadoptimizationV1WorkloadAutoscalerUninstalledEvent         `json:"workloadAutoscalerUninstalled,omitempty"`
 }
 
 // WorkloadoptimizationV1EventContainer defines model for workloadoptimization.v1.EventContainer.
 type WorkloadoptimizationV1EventContainer struct {
 	Name      string                          `json:"name"`
 	Resources WorkloadoptimizationV1Resources `json:"resources"`
+
+	// ScopeValue Scope label value identifying the group the container belongs to; set only for scoped workloads.
+	ScopeValue *string `json:"scopeValue"`
 }
 
 // WorkloadoptimizationV1EventType EventType defines possible types for workload events.
@@ -10071,6 +9815,12 @@ type WorkloadoptimizationV1GPURecommendationContainer struct {
 type WorkloadoptimizationV1GPURecommendedRequestsChangedEvent struct {
 	Containers []WorkloadoptimizationV1GPURecommendationContainer `json:"containers"`
 	DebugData  *map[string]interface{}                            `json:"debugData,omitempty"`
+}
+
+// WorkloadoptimizationV1GPURuntimeInfo GPU runtime details detected for a container.
+type WorkloadoptimizationV1GPURuntimeInfo struct {
+	// Engine Detected GPU engine (e.g. "vllm"). Absent when the GPU workload is generic.
+	Engine *string `json:"engine"`
 }
 
 // WorkloadoptimizationV1GPUSettings defines model for workloadoptimization.v1.GPUSettings.
@@ -10222,6 +9972,12 @@ type WorkloadoptimizationV1GetWorkloadResponse struct {
 	// Pods Stores information about the pods synchronisation status.
 	Pods     []WorkloadoptimizationV1PodMetadata `json:"pods"`
 	Workload WorkloadoptimizationV1Workload      `json:"workload"`
+}
+
+// WorkloadoptimizationV1GetWorkloadScopedRecommendationMetricsResponse Response of WorkloadOptimizationAPI.GetWorkloadScopedRecommendationMetrics.
+// Entries are ordered lexically by scope value, then container.
+type WorkloadoptimizationV1GetWorkloadScopedRecommendationMetricsResponse struct {
+	ScopedMetrics []WorkloadoptimizationV1WorkloadScopedRecommendationMetrics `json:"scopedMetrics"`
 }
 
 // WorkloadoptimizationV1GetWorkloadSpecResponse defines model for workloadoptimization.v1.GetWorkloadSpecResponse.
@@ -10778,6 +10534,10 @@ type WorkloadoptimizationV1JVMRuntimeConfigurationUpdate struct {
 	OptionsEnvVar *string `json:"optionsEnvVar"`
 }
 
+// WorkloadoptimizationV1JVMRuntimeInfo JVM runtime details detected for a container. A presence marker for now —
+// detected JVM details (e.g. env var overrides) may be added as fields later.
+type WorkloadoptimizationV1JVMRuntimeInfo = map[string]interface{}
+
 // WorkloadoptimizationV1JVMSettings defines model for workloadoptimization.v1.JVMSettings.
 type WorkloadoptimizationV1JVMSettings struct {
 	// AutoInstrument When true, JMX exporter will be automatically injected into pods where JVM runtime is detected.
@@ -11267,6 +11027,92 @@ type WorkloadoptimizationV1PSIPressureResolvedContainer struct {
 	StoppedAt time.Time `json:"stoppedAt"`
 }
 
+// WorkloadoptimizationV1PatchHorizontalSettings defines model for workloadoptimization.v1.PatchHorizontalSettings.
+type WorkloadoptimizationV1PatchHorizontalSettings struct {
+	// ManagementOption Defines possible options for workload management.
+	// READ_ONLY - workload watched (metrics collected), but no actions may be performed by CAST AI.
+	// MANAGED - workload watched (metrics collected), CAST AI may perform actions on the workload.
+	ManagementOption *WorkloadoptimizationV1ManagementOption           `json:"managementOption,omitempty"`
+	NativeHpaSpec    *WorkloadoptimizationV1ScalingPolicyNativeHPASpec `json:"nativeHpaSpec,omitempty"`
+
+	// TakeOwnership When true, CAST AI will take ownership of existing HPAs and manage them according to the policy settings.
+	TakeOwnership *bool `json:"takeOwnership"`
+}
+
+// WorkloadoptimizationV1PatchResourceSettings defines model for workloadoptimization.v1.PatchResourceSettings.
+type WorkloadoptimizationV1PatchResourceSettings struct {
+	ApplyThresholdStrategy *WorkloadoptimizationV1ApplyThresholdStrategy `json:"applyThresholdStrategy,omitempty"`
+
+	// Args The arguments for the function - i.e. for a quantile, this should be a [0, 1] float.
+	Args *[]string `json:"args,omitempty"`
+
+	// Constraints ConstraintsV2 defines min/max bounds for the recommendation.
+	// Each bound can be configured as a fixed constant value or as a percentage
+	// of the original pod-spec request.
+	Constraints *WorkloadoptimizationV1ConstraintsV2 `json:"constraints,omitempty"`
+
+	// Function The function which to use when calculating the resource recommendation.
+	// QUANTILE - the quantile function.
+	// MAX - the max function.
+	Function *WorkloadoptimizationV1ResourcePoliciesFunction `json:"function,omitempty"`
+	Limit    *WorkloadoptimizationV1ResourceLimitStrategy    `json:"limit,omitempty"`
+
+	// LookBackPeriodSeconds Period of time over which the resource recommendation is calculated (default value is 24 hours).
+	LookBackPeriodSeconds *int32 `json:"lookBackPeriodSeconds"`
+
+	// ManagementOption Defines possible options for workload management.
+	// READ_ONLY - workload watched (metrics collected), but no actions may be performed by CAST AI.
+	// MANAGED - workload watched (metrics collected), CAST AI may perform actions on the workload.
+	ManagementOption *WorkloadoptimizationV1ManagementOption `json:"managementOption,omitempty"`
+
+	// Overhead The overhead for the recommendation, the formula is: (1 + overhead) * function(args).
+	Overhead *float64 `json:"overhead"`
+}
+
+// WorkloadoptimizationV1PatchVerticalSettings defines model for workloadoptimization.v1.PatchVerticalSettings.
+type WorkloadoptimizationV1PatchVerticalSettings struct {
+	// AnomalyDetection AnomalyDetectionSettings configures how workload anomalies are detected and handled.
+	// Different anomaly types can have different detection thresholds based on the scaling policy.
+	AnomalyDetection   *WorkloadoptimizationV1AnomalyDetectionSettings `json:"anomalyDetection,omitempty"`
+	AntiAffinity       *WorkloadoptimizationV1AntiAffinitySettings     `json:"antiAffinity,omitempty"`
+	ApplyType          *WorkloadoptimizationV1ApplyType                `json:"applyType,omitempty"`
+	Confidence         *WorkloadoptimizationV1ConfidenceSettings       `json:"confidence,omitempty"`
+	Cpu                *WorkloadoptimizationV1PatchResourceSettings    `json:"cpu,omitempty"`
+	Downscaling        *WorkloadoptimizationV1DownscalingSettings      `json:"downscaling,omitempty"`
+	ExcludedContainers *[]string                                       `json:"excludedContainers,omitempty"`
+	Gpu                *WorkloadoptimizationV1GPUSettings              `json:"gpu,omitempty"`
+
+	// HpaConverters Configuration for converting existing HPAs when VPA is the sole optimization.
+	HpaConverters *[]WorkloadoptimizationV1HPAConverters `json:"hpaConverters,omitempty"`
+	Jvm           *WorkloadoptimizationV1JVMSettings     `json:"jvm,omitempty"`
+
+	// ManagementOption Defines possible options for workload management.
+	// READ_ONLY - workload watched (metrics collected), but no actions may be performed by CAST AI.
+	// MANAGED - workload watched (metrics collected), CAST AI may perform actions on the workload.
+	ManagementOption  *WorkloadoptimizationV1ManagementOption          `json:"managementOption,omitempty"`
+	Memory            *WorkloadoptimizationV1PatchResourceSettings     `json:"memory,omitempty"`
+	MemoryEvent       *WorkloadoptimizationV1MemoryEventSettings       `json:"memoryEvent,omitempty"`
+	PredictiveScaling *WorkloadoptimizationV1PredictiveScalingSettings `json:"predictiveScaling,omitempty"`
+	RolloutBehavior   *WorkloadoptimizationV1RolloutBehaviorSettings   `json:"rolloutBehavior,omitempty"`
+
+	// Scope ScopeSettings holds the scope configuration for recommendations.
+	Scope   *WorkloadoptimizationV1ScopeSettings   `json:"scope,omitempty"`
+	Startup *WorkloadoptimizationV1StartupSettings `json:"startup,omitempty"`
+}
+
+// WorkloadoptimizationV1PatchWorkloadScalingPolicy defines model for workloadoptimization.v1.PatchWorkloadScalingPolicy.
+type WorkloadoptimizationV1PatchWorkloadScalingPolicy struct {
+	// AssignmentRules When covered by the update mask, the provided list replaces the stored rules;
+	// an empty list under the mask clears them.
+	AssignmentRules *[]WorkloadoptimizationV1ScalingPolicyAssignmentRule `json:"assignmentRules,omitempty"`
+	Horizontal      *WorkloadoptimizationV1PatchHorizontalSettings       `json:"horizontal,omitempty"`
+
+	// Name The scaling policy name must be unique within a cluster and adhere to the format
+	// guidelines of Kubernetes labels/annotations.
+	Name     *string                                      `json:"name"`
+	Vertical *WorkloadoptimizationV1PatchVerticalSettings `json:"vertical,omitempty"`
+}
+
 // WorkloadoptimizationV1PatchWorkloadV2 defines model for workloadoptimization.v1.PatchWorkloadV2.
 type WorkloadoptimizationV1PatchWorkloadV2 struct {
 	// ScalingPolicyId Defines the scaling policy ID assigned to the workload.
@@ -11430,7 +11276,10 @@ type WorkloadoptimizationV1RecommendationPolicies struct {
 	MemoryEvent       *WorkloadoptimizationV1MemoryEventSettings       `json:"memoryEvent,omitempty"`
 	PredictiveScaling *WorkloadoptimizationV1PredictiveScalingSettings `json:"predictiveScaling,omitempty"`
 	RolloutBehavior   *WorkloadoptimizationV1RolloutBehaviorSettings   `json:"rolloutBehavior,omitempty"`
-	Startup           *WorkloadoptimizationV1StartupSettings           `json:"startup,omitempty"`
+
+	// Scope ScopeSettings holds the scope configuration for recommendations.
+	Scope   *WorkloadoptimizationV1ScopeSettings   `json:"scope,omitempty"`
+	Startup *WorkloadoptimizationV1StartupSettings `json:"startup,omitempty"`
 }
 
 // WorkloadoptimizationV1RecommendationStatus defines model for workloadoptimization.v1.RecommendationStatus.
@@ -11853,6 +11702,17 @@ type WorkloadoptimizationV1RolloutBehaviorType string
 // WorkloadoptimizationV1Runtime Defines the application runtime.
 type WorkloadoptimizationV1Runtime string
 
+// WorkloadoptimizationV1RuntimeInfo Detected runtime details of a container. jvm and gpu may be present
+// simultaneously (e.g. Spark executors on GPUs).
+type WorkloadoptimizationV1RuntimeInfo struct {
+	// Gpu GPU runtime details detected for a container.
+	Gpu *WorkloadoptimizationV1GPURuntimeInfo `json:"gpu,omitempty"`
+
+	// Jvm JVM runtime details detected for a container. A presence marker for now —
+	// detected JVM details (e.g. env var overrides) may be added as fields later.
+	Jvm *WorkloadoptimizationV1JVMRuntimeInfo `json:"jvm,omitempty"`
+}
+
 // WorkloadoptimizationV1ScalingBehaviour defines model for workloadoptimization.v1.ScalingBehaviour.
 type WorkloadoptimizationV1ScalingBehaviour struct {
 	// StabilizationWindowSeconds Defines the minimum time to make a scaling decision after decision has been made.
@@ -11964,8 +11824,42 @@ type WorkloadoptimizationV1Scope struct {
 	Type *WorkloadoptimizationV1ScopeType `json:"type,omitempty"`
 }
 
+// WorkloadoptimizationV1ScopePreset ScopePreset is the closed set of supported scopes; each resolves server-side to a concrete scoping mechanism.
+type WorkloadoptimizationV1ScopePreset string
+
+// WorkloadoptimizationV1ScopeSettings ScopeSettings holds the scope configuration for recommendations.
+type WorkloadoptimizationV1ScopeSettings struct {
+	// Preset ScopePreset is the closed set of supported scopes; each resolves server-side to a concrete scoping mechanism.
+	Preset *WorkloadoptimizationV1ScopePreset `json:"preset,omitempty"`
+}
+
 // WorkloadoptimizationV1ScopeType ScopeType classifies the scoping mechanism. Mirrors the domain scope.Type enum.
 type WorkloadoptimizationV1ScopeType string
+
+// WorkloadoptimizationV1ScopedContainerRecommendationMetrics Recommended-resources series of one container within one scope group.
+type WorkloadoptimizationV1ScopedContainerRecommendationMetrics struct {
+	// CpuCores Recommended CPU in cores.
+	CpuCores []WorkloadoptimizationV1TimeSeriesMetric `json:"cpuCores"`
+
+	// MemoryGib Recommended memory in GiB.
+	MemoryGib []WorkloadoptimizationV1TimeSeriesMetric `json:"memoryGib"`
+
+	// Name Container name.
+	Name string `json:"name"`
+}
+
+// WorkloadoptimizationV1ScopedContainers ScopedContainers carries per-scope-group current resources and recommendations.
+type WorkloadoptimizationV1ScopedContainers struct {
+	// Containers Per-container state for the group, shape identical to Workload.containers[]:
+	// resources = average of the group's currently running pods' requests;
+	// recommendation = the group's current recommendation.
+	// A container absent from the group's recommendation is omitted entirely.
+	// A group with no currently-running pods is omitted entirely.
+	Containers []WorkloadoptimizationV1Container `json:"containers"`
+
+	// ScopeValue Scope value identifying the group.
+	ScopeValue string `json:"scopeValue"`
+}
 
 // WorkloadoptimizationV1SetScalingPoliciesOrderResponse defines model for workloadoptimization.v1.SetScalingPoliciesOrderResponse.
 type WorkloadoptimizationV1SetScalingPoliciesOrderResponse = map[string]interface{}
@@ -12032,6 +11926,7 @@ type WorkloadoptimizationV1SurgeEvent struct {
 //
 //   - SYSTEM_OVERRIDE_ORIGIN_CONTINUOUS_OOM_KILLED: Override triggered due to continuous OOM kills after multiple scaling attempts.
 //   - SYSTEM_OVERRIDE_ORIGIN_UNBOUND_MEMORY_GROWTH: Override triggered due to detected unbound memory growth.
+//   - SYSTEM_OVERRIDE_ORIGIN_UNSCHEDULABLE_RECOMMENDATION: Override triggered because lowering requests for unschedulable pods did not help.
 type WorkloadoptimizationV1SystemOverrideOrigin string
 
 // WorkloadoptimizationV1SystemOverrideResetEvent SystemOverrideResetEvent is emitted when a system override on a workload is deactivated.
@@ -12041,12 +11936,14 @@ type WorkloadoptimizationV1SystemOverrideResetEvent struct {
 	//  - SYSTEM_OVERRIDE_RESET_ORIGIN_API_CALL: Override reset via API call by user or system.
 	//  - SYSTEM_OVERRIDE_RESET_ORIGIN_EXPIRED: Override reset due to expiration after a configured time period.
 	//  - SYSTEM_OVERRIDE_RESET_ORIGIN_ANNOTATIONS_OFF: Override reset because workload is no longer managed by CAST AI annotations.
+	//  - SYSTEM_OVERRIDE_RESET_ORIGIN_DETECTOR_DISABLED: Override reset because the detector that produced it was disabled.
 	Origin WorkloadoptimizationV1SystemOverrideResetOrigin `json:"origin"`
 
 	// Target SystemOverrideTarget defines which workload optimization features are affected by the system override.
 	//
 	//  - SYSTEM_OVERRIDE_TARGET_ALL: Affects all system overrides properties.
 	//  - SYSTEM_OVERRIDE_TARGET_VERTICAL_OPTIMIZATION: Affects only vertical optimization (resource recommendations).
+	//  - SYSTEM_OVERRIDE_TARGET_MEMORY_CAP: Affects only the memory cap override (infinite memory growth detection).
 	Target WorkloadoptimizationV1SystemOverrideTarget `json:"target"`
 }
 
@@ -12055,12 +11952,14 @@ type WorkloadoptimizationV1SystemOverrideResetEvent struct {
 //   - SYSTEM_OVERRIDE_RESET_ORIGIN_API_CALL: Override reset via API call by user or system.
 //   - SYSTEM_OVERRIDE_RESET_ORIGIN_EXPIRED: Override reset due to expiration after a configured time period.
 //   - SYSTEM_OVERRIDE_RESET_ORIGIN_ANNOTATIONS_OFF: Override reset because workload is no longer managed by CAST AI annotations.
+//   - SYSTEM_OVERRIDE_RESET_ORIGIN_DETECTOR_DISABLED: Override reset because the detector that produced it was disabled.
 type WorkloadoptimizationV1SystemOverrideResetOrigin string
 
 // WorkloadoptimizationV1SystemOverrideTarget SystemOverrideTarget defines which workload optimization features are affected by the system override.
 //
 //   - SYSTEM_OVERRIDE_TARGET_ALL: Affects all system overrides properties.
 //   - SYSTEM_OVERRIDE_TARGET_VERTICAL_OPTIMIZATION: Affects only vertical optimization (resource recommendations).
+//   - SYSTEM_OVERRIDE_TARGET_MEMORY_CAP: Affects only the memory cap override (infinite memory growth detection).
 type WorkloadoptimizationV1SystemOverrideTarget string
 
 // WorkloadoptimizationV1SystemOverrideTriggeredEvent SystemOverrideTriggeredEvent is emitted when CAST AI activates a system override on a workload.
@@ -12069,12 +11968,14 @@ type WorkloadoptimizationV1SystemOverrideTriggeredEvent struct {
 	//
 	//  - SYSTEM_OVERRIDE_ORIGIN_CONTINUOUS_OOM_KILLED: Override triggered due to continuous OOM kills after multiple scaling attempts.
 	//  - SYSTEM_OVERRIDE_ORIGIN_UNBOUND_MEMORY_GROWTH: Override triggered due to detected unbound memory growth.
+	//  - SYSTEM_OVERRIDE_ORIGIN_UNSCHEDULABLE_RECOMMENDATION: Override triggered because lowering requests for unschedulable pods did not help.
 	Origin WorkloadoptimizationV1SystemOverrideOrigin `json:"origin"`
 
 	// Target SystemOverrideTarget defines which workload optimization features are affected by the system override.
 	//
 	//  - SYSTEM_OVERRIDE_TARGET_ALL: Affects all system overrides properties.
 	//  - SYSTEM_OVERRIDE_TARGET_VERTICAL_OPTIMIZATION: Affects only vertical optimization (resource recommendations).
+	//  - SYSTEM_OVERRIDE_TARGET_MEMORY_CAP: Affects only the memory cap override (infinite memory growth detection).
 	Target WorkloadoptimizationV1SystemOverrideTarget `json:"target"`
 }
 
@@ -12092,6 +11993,70 @@ type WorkloadoptimizationV1TwoPhaseRecommendations struct {
 
 // WorkloadoptimizationV1UnboundMemoryGrowthEvent defines model for workloadoptimization.v1.UnboundMemoryGrowthEvent.
 type WorkloadoptimizationV1UnboundMemoryGrowthEvent = map[string]interface{}
+
+// WorkloadoptimizationV1UnqualifiedResource A per-container runtime condition that marks one resource of the recommendation
+// as unqualified for optimization. All markers are retained with their own reason,
+// action, and condition start; list order carries no priority.
+//
+// Clients deriving an effective disposition for a resource must apply this
+// order-independent precedence: any NOT_OPTIMIZED marker wins; otherwise any
+// PAUSED_OPTIMIZATION marker wins; otherwise the resource is generically
+// unqualified/unknown. When displaying a duration, use the earliest since among
+// markers with the winning action, without merging timestamps across actions.
+type WorkloadoptimizationV1UnqualifiedResource struct {
+	// Action The server-owned optimization disposition of an unqualified resource, not a UI
+	// command or an input to optimization execution. Unrecognized future values must
+	// receive the same conservative handling as UNSPECIFIED.
+	//
+	//  - UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED: No disposition is known. Treat this as generic unqualified, never as active
+	// optimization, and do not infer a recommendation value from it.
+	//  - UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED: Optimization is unsupported for this resource in the current workload role/design.
+	//  - UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION: Optimization is temporarily stopped because required evidence is degraded or absent.
+	// No new recommendation for this resource is emitted while paused, but optimization
+	// can resume after the condition recovers.
+	Action *WorkloadoptimizationV1UnqualifiedResourceAction `json:"action,omitempty"`
+
+	// Reason Why a resource of the recommendation is unqualified for optimization.
+	//
+	//  - UNQUALIFIED_RESOURCE_REASON_JVM_METRICS_DEGRADED: JVM metrics are degraded (missing or insufficient for sizing)
+	//  - UNQUALIFIED_RESOURCE_REASON_SPARK_DRIVER: Spark driver memory is not managed.
+	Reason *WorkloadoptimizationV1UnqualifiedResourceReason `json:"reason,omitempty"`
+
+	// Resource The resource kind a runtime condition marks as unqualified for optimization.
+	//
+	//  - UNQUALIFIED_RESOURCE_TYPE_MEMORY: The memory resource is unqualified for optimization.
+	Resource *WorkloadoptimizationV1UnqualifiedResourceType `json:"resource,omitempty"`
+
+	// Since First time this exact resource/reason condition was observed. Preserved while
+	// that condition persists and restarted after recovery; not a generation or
+	// action-onset timestamp.
+	Since *time.Time `json:"since,omitempty"`
+}
+
+// WorkloadoptimizationV1UnqualifiedResourceAction The server-owned optimization disposition of an unqualified resource, not a UI
+// command or an input to optimization execution. Unrecognized future values must
+// receive the same conservative handling as UNSPECIFIED.
+//
+//   - UNQUALIFIED_RESOURCE_ACTION_UNSPECIFIED: No disposition is known. Treat this as generic unqualified, never as active
+//
+// optimization, and do not infer a recommendation value from it.
+//   - UNQUALIFIED_RESOURCE_ACTION_NOT_OPTIMIZED: Optimization is unsupported for this resource in the current workload role/design.
+//   - UNQUALIFIED_RESOURCE_ACTION_PAUSED_OPTIMIZATION: Optimization is temporarily stopped because required evidence is degraded or absent.
+//
+// No new recommendation for this resource is emitted while paused, but optimization
+// can resume after the condition recovers.
+type WorkloadoptimizationV1UnqualifiedResourceAction string
+
+// WorkloadoptimizationV1UnqualifiedResourceReason Why a resource of the recommendation is unqualified for optimization.
+//
+//   - UNQUALIFIED_RESOURCE_REASON_JVM_METRICS_DEGRADED: JVM metrics are degraded (missing or insufficient for sizing)
+//   - UNQUALIFIED_RESOURCE_REASON_SPARK_DRIVER: Spark driver memory is not managed.
+type WorkloadoptimizationV1UnqualifiedResourceReason string
+
+// WorkloadoptimizationV1UnqualifiedResourceType The resource kind a runtime condition marks as unqualified for optimization.
+//
+//   - UNQUALIFIED_RESOURCE_TYPE_MEMORY: The memory resource is unqualified for optimization.
+type WorkloadoptimizationV1UnqualifiedResourceType string
 
 // WorkloadoptimizationV1UnschedulableRecommendationEvent defines model for workloadoptimization.v1.UnschedulableRecommendationEvent.
 type WorkloadoptimizationV1UnschedulableRecommendationEvent struct {
@@ -12313,7 +12278,10 @@ type WorkloadoptimizationV1Workload struct {
 	ScalingPolicyName string `json:"scalingPolicyName"`
 
 	// ScalingPolicyOrigin ScalingPolicyOrigin explains what was the source of the selected scaling policy.
-	ScalingPolicyOrigin        WorkloadoptimizationV1ScalingPolicyOrigin     `json:"scalingPolicyOrigin"`
+	ScalingPolicyOrigin WorkloadoptimizationV1ScalingPolicyOrigin `json:"scalingPolicyOrigin"`
+
+	// ScopedContainers Per-scope-group current resources/recommendations, mirroring containers. Absent when scoping is not configured.
+	ScopedContainers           *[]WorkloadoptimizationV1ScopedContainers     `json:"scopedContainers,omitempty"`
 	SuggestedScalingPolicyId   *string                                       `json:"suggestedScalingPolicyId"`
 	SuggestedScalingPolicyName *string                                       `json:"suggestedScalingPolicyName"`
 	SystemOverrides            WorkloadoptimizationV1WorkloadSystemOverrides `json:"systemOverrides"`
@@ -12325,6 +12293,25 @@ type WorkloadoptimizationV1Workload struct {
 	WorkloadConfigV2         WorkloadoptimizationV1WorkloadConfigV2   `json:"workloadConfigV2"`
 	WorkloadOverrides        *WorkloadoptimizationV1WorkloadOverrides `json:"workloadOverrides,omitempty"`
 }
+
+// WorkloadoptimizationV1WorkloadAutoscalerHealthStatus defines model for workloadoptimization.v1.WorkloadAutoscalerHealthStatus.
+type WorkloadoptimizationV1WorkloadAutoscalerHealthStatus struct {
+	Healthy  bool      `json:"healthy"`
+	Message  *string   `json:"message"`
+	ProbedAt time.Time `json:"probedAt"`
+	Reason   *string   `json:"reason"`
+
+	// Type WorkloadAutoscalerHealthStatusType names the health signal an entry reports.
+	Type WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType `json:"type"`
+}
+
+// WorkloadoptimizationV1WorkloadAutoscalerHealthStatusChangedEvent defines model for workloadoptimization.v1.WorkloadAutoscalerHealthStatusChangedEvent.
+type WorkloadoptimizationV1WorkloadAutoscalerHealthStatusChangedEvent struct {
+	Statuses []WorkloadoptimizationV1WorkloadAutoscalerHealthStatus `json:"statuses"`
+}
+
+// WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType WorkloadAutoscalerHealthStatusType names the health signal an entry reports.
+type WorkloadoptimizationV1WorkloadAutoscalerHealthStatusType string
 
 // WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent defines model for workloadoptimization.v1.WorkloadAutoscalerInstalledEvent.
 type WorkloadoptimizationV1WorkloadAutoscalerInstalledEvent struct {
@@ -12480,6 +12467,13 @@ type WorkloadoptimizationV1WorkloadScalingPolicy struct {
 	UpdatedAt              time.Time                                    `json:"updatedAt"`
 }
 
+// WorkloadoptimizationV1WorkloadScopedRecommendationMetrics Recommended-resources series of all containers for one scope group.
+type WorkloadoptimizationV1WorkloadScopedRecommendationMetrics struct {
+	// Containers Per-container series, ordered by container name.
+	Containers []WorkloadoptimizationV1ScopedContainerRecommendationMetrics `json:"containers"`
+	ScopeValue string                                                       `json:"scopeValue"`
+}
+
 // WorkloadoptimizationV1WorkloadSystemOverrides defines model for workloadoptimization.v1.WorkloadSystemOverrides.
 type WorkloadoptimizationV1WorkloadSystemOverrides struct {
 	VerticalOptimization WorkloadoptimizationV1WorkloadSystemOverridesVerticalOptimization `json:"verticalOptimization"`
@@ -12522,10 +12516,31 @@ type RbacServiceAPIListPermissionGroupsParams struct {
 
 	// Product Filter by product type.
 	Product *RbacServiceAPIListPermissionGroupsParamsProduct `form:"product,omitempty" json:"product,omitempty"`
+
+	// Scope Filter by permission scope. Unset means no filtering by scope.
+	//
+	//  - ORGANIZATION: Organization scope represents the organization level authentication (Organization -> ResourceID)
+	//  - CLUSTER: Cluster scope represents the cluster level authentication (Organization -> Cluster -> ResourceID)
+	Scope *RbacServiceAPIListPermissionGroupsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+
+	// TargetScopesScopeKind Kind of every target scope.
+	//
+	//  - ORGANIZATION: Organization scope represents the organization level authentication (Organization -> ResourceID)
+	//  - CLUSTER: Cluster scope represents the cluster level authentication (Organization -> Cluster -> ResourceID)
+	TargetScopesScopeKind *RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind `form:"targetScopes.scopeKind,omitempty" json:"targetScopes.scopeKind,omitempty"`
+
+	// TargetScopesResourceIds IDs of the target organizations or clusters. They must all belong to scope_kind.
+	TargetScopesResourceIds *[]string `form:"targetScopes.resourceIds,omitempty" json:"targetScopes.resourceIds,omitempty"`
 }
 
 // RbacServiceAPIListPermissionGroupsParamsProduct defines parameters for RbacServiceAPIListPermissionGroups.
 type RbacServiceAPIListPermissionGroupsParamsProduct string
+
+// RbacServiceAPIListPermissionGroupsParamsScope defines parameters for RbacServiceAPIListPermissionGroups.
+type RbacServiceAPIListPermissionGroupsParamsScope string
+
+// RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind defines parameters for RbacServiceAPIListPermissionGroups.
+type RbacServiceAPIListPermissionGroupsParamsTargetScopesScopeKind string
 
 // CommitmentsAPIGetCommitmentUsageHistoryParams defines parameters for CommitmentsAPIGetCommitmentUsageHistory.
 type CommitmentsAPIGetCommitmentUsageHistoryParams struct {
@@ -12773,249 +12788,6 @@ type AllocationGroupAPIGetAllocationGroupWorkloadsEfficiencyParams struct {
 
 // AllocationGroupAPIGetAllocationGroupWorkloadsEfficiencyParamsSortOrder defines parameters for AllocationGroupAPIGetAllocationGroupWorkloadsEfficiency.
 type AllocationGroupAPIGetAllocationGroupWorkloadsEfficiencyParamsSortOrder string
-
-// DboAPIListCacheGroupsParams defines parameters for DboAPIListCacheGroups.
-type DboAPIListCacheGroupsParams struct {
-	InstanceId *string `form:"instanceId,omitempty" json:"instanceId,omitempty"`
-	ClusterId  *string `form:"clusterId,omitempty" json:"clusterId,omitempty"`
-
-	// MetricsRangeStart Start of period.
-	MetricsRangeStart *time.Time `form:"metricsRange.start,omitempty" json:"metricsRange.start,omitempty"`
-
-	// MetricsRangeEnd End of period.
-	MetricsRangeEnd *time.Time `form:"metricsRange.end,omitempty" json:"metricsRange.end,omitempty"`
-	Deployed        *bool      `form:"deployed,omitempty" json:"deployed,omitempty"`
-}
-
-// DboAPIListCacheConfigurationsParams defines parameters for DboAPIListCacheConfigurations.
-type DboAPIListCacheConfigurationsParams struct {
-	DatabaseName *string `form:"databaseName,omitempty" json:"databaseName,omitempty"`
-}
-
-// DboAPIGetCacheEfficiencyParams defines parameters for DboAPIGetCacheEfficiency.
-type DboAPIGetCacheEfficiencyParams struct {
-	// StartTime Start of period.
-	StartTime time.Time `form:"startTime" json:"startTime"`
-
-	// EndTime End of period.
-	EndTime time.Time `form:"endTime" json:"endTime"`
-
-	// StepSeconds Aggregate items in specified interval steps.
-	StepSeconds int64 `form:"stepSeconds" json:"stepSeconds"`
-
-	// TemplateHash Optionally filter the results by a specific template hash
-	TemplateHash *string `form:"templateHash,omitempty" json:"templateHash,omitempty"`
-
-	// Username Filter by username.
-	Username *string `form:"username,omitempty" json:"username,omitempty"`
-}
-
-// DboAPIGetCacheQueriesParams defines parameters for DboAPIGetCacheQueries.
-type DboAPIGetCacheQueriesParams struct {
-	PageLimit *string `form:"page.limit,omitempty" json:"page.limit,omitempty"`
-
-	// PageCursor Cursor that defines token indicating where to start the next page.
-	// Empty value indicates to start from beginning of the dataset.
-	PageCursor *string `form:"page.cursor,omitempty" json:"page.cursor,omitempty"`
-
-	// SortField Name of the field you want to sort
-	SortField *string `form:"sort.field,omitempty" json:"sort.field,omitempty"`
-
-	// SortOrder The sort order, possible values ASC or DESC, if not provided asc is the default
-	//
-	//  - ASC: ASC
-	//  - asc: desc
-	//  - DESC: ASC
-	//  - desc: desc
-	SortOrder *DboAPIGetCacheQueriesParamsSortOrder `form:"sort.order,omitempty" json:"sort.order,omitempty"`
-
-	// StartTime Start of period.
-	StartTime *time.Time `form:"startTime,omitempty" json:"startTime,omitempty"`
-
-	// EndTime End of period.
-	EndTime *time.Time `form:"endTime,omitempty" json:"endTime,omitempty"`
-
-	// QueryContains An optional parameter for performing substring matching on the query template string.
-	QueryContains *string `form:"queryContains,omitempty" json:"queryContains,omitempty"`
-}
-
-// DboAPIGetCacheQueriesParamsSortOrder defines parameters for DboAPIGetCacheQueries.
-type DboAPIGetCacheQueriesParamsSortOrder string
-
-// DboAPIGetCacheQueryParams defines parameters for DboAPIGetCacheQuery.
-type DboAPIGetCacheQueryParams struct {
-	// MetricsRangeStart Start of period.
-	MetricsRangeStart *time.Time `form:"metricsRange.start,omitempty" json:"metricsRange.start,omitempty"`
-
-	// MetricsRangeEnd End of period.
-	MetricsRangeEnd *time.Time `form:"metricsRange.end,omitempty" json:"metricsRange.end,omitempty"`
-}
-
-// DboAPIGetCacheQueryInsightsParams defines parameters for DboAPIGetCacheQueryInsights.
-type DboAPIGetCacheQueryInsightsParams struct {
-	// MetricsRangeStart Start of period.
-	MetricsRangeStart *time.Time `form:"metricsRange.start,omitempty" json:"metricsRange.start,omitempty"`
-
-	// MetricsRangeEnd End of period.
-	MetricsRangeEnd *time.Time `form:"metricsRange.end,omitempty" json:"metricsRange.end,omitempty"`
-	StepSeconds     int64      `form:"stepSeconds" json:"stepSeconds"`
-}
-
-// DboAPIListCacheTTLsParams defines parameters for DboAPIListCacheTTLs.
-type DboAPIListCacheTTLsParams struct {
-	Table        *string `form:"table,omitempty" json:"table,omitempty"`
-	TemplateHash *string `form:"templateHash,omitempty" json:"templateHash,omitempty"`
-}
-
-// DboAPIGetCacheSummaryParams defines parameters for DboAPIGetCacheSummary.
-type DboAPIGetCacheSummaryParams struct {
-	// StartTime Start of period.
-	StartTime *time.Time `form:"startTime,omitempty" json:"startTime,omitempty"`
-
-	// EndTime End of period.
-	EndTime *time.Time `form:"endTime,omitempty" json:"endTime,omitempty"`
-
-	// Username Filter by username.
-	Username *string `form:"username,omitempty" json:"username,omitempty"`
-}
-
-// DboAPIDeleteCacheConfigurationParams defines parameters for DboAPIDeleteCacheConfiguration.
-type DboAPIDeleteCacheConfigurationParams struct {
-	Roxy *bool `form:"roxy,omitempty" json:"roxy,omitempty"`
-}
-
-// DboAPIUpdateCacheConfigurationParams defines parameters for DboAPIUpdateCacheConfiguration.
-type DboAPIUpdateCacheConfigurationParams struct {
-	Roxy *bool `form:"roxy,omitempty" json:"roxy,omitempty"`
-}
-
-// DboAPIDeleteCacheGroupParams defines parameters for DboAPIDeleteCacheGroup.
-type DboAPIDeleteCacheGroupParams struct {
-	Roxy *bool `form:"roxy,omitempty" json:"roxy,omitempty"`
-}
-
-// DboAPIGetCacheGroupParams defines parameters for DboAPIGetCacheGroup.
-type DboAPIGetCacheGroupParams struct {
-	// MetricsRangeStart Start of period.
-	MetricsRangeStart *time.Time `form:"metricsRange.start,omitempty" json:"metricsRange.start,omitempty"`
-
-	// MetricsRangeEnd End of period.
-	MetricsRangeEnd *time.Time `form:"metricsRange.end,omitempty" json:"metricsRange.end,omitempty"`
-	Roxy            *bool      `form:"roxy,omitempty" json:"roxy,omitempty"`
-}
-
-// DboAPIGetCacheGroupPerformanceParams defines parameters for DboAPIGetCacheGroupPerformance.
-type DboAPIGetCacheGroupPerformanceParams struct {
-	// StartTime Start of period.
-	StartTime time.Time `form:"startTime" json:"startTime"`
-
-	// EndTime End of period.
-	EndTime time.Time `form:"endTime" json:"endTime"`
-
-	// StepSeconds Aggregate items in specified interval steps.
-	StepSeconds int64 `form:"stepSeconds" json:"stepSeconds"`
-
-	// DatabaseId Filter by specific database (cache configuration) ID.
-	DatabaseId *string `form:"databaseId,omitempty" json:"databaseId,omitempty"`
-
-	// EndpointName Filter by endpoint name. Cannot be combined with username.
-	EndpointName *string `form:"endpointName,omitempty" json:"endpointName,omitempty"`
-
-	// Username Filter by username. Cannot be combined with endpoint_name.
-	Username *string `form:"username,omitempty" json:"username,omitempty"`
-	Roxy     *bool   `form:"roxy,omitempty" json:"roxy,omitempty"`
-}
-
-// DboAPIGetCacheGroupPerformanceSummaryParams defines parameters for DboAPIGetCacheGroupPerformanceSummary.
-type DboAPIGetCacheGroupPerformanceSummaryParams struct {
-	// MetricsRangeStart Start of period.
-	MetricsRangeStart *time.Time `form:"metricsRange.start,omitempty" json:"metricsRange.start,omitempty"`
-
-	// MetricsRangeEnd End of period.
-	MetricsRangeEnd *time.Time `form:"metricsRange.end,omitempty" json:"metricsRange.end,omitempty"`
-
-	// DatabaseId Filter by specific database (cache configuration) ID.
-	DatabaseId *string `form:"databaseId,omitempty" json:"databaseId,omitempty"`
-
-	// EndpointName Filter by endpoint name. Cannot be combined with username.
-	EndpointName *string `form:"endpointName,omitempty" json:"endpointName,omitempty"`
-
-	// Username Filter by username. Cannot be combined with endpoint_name.
-	Username *string `form:"username,omitempty" json:"username,omitempty"`
-	Roxy     *bool   `form:"roxy,omitempty" json:"roxy,omitempty"`
-}
-
-// DboAPIGetCacheGroupMetricsFilterOptionsParams defines parameters for DboAPIGetCacheGroupMetricsFilterOptions.
-type DboAPIGetCacheGroupMetricsFilterOptionsParams struct {
-	// TimeRangeStart Start of period.
-	TimeRangeStart *time.Time `form:"timeRange.start,omitempty" json:"timeRange.start,omitempty"`
-
-	// TimeRangeEnd End of period.
-	TimeRangeEnd *time.Time `form:"timeRange.end,omitempty" json:"timeRange.end,omitempty"`
-
-	// DatabaseId Filter by specific database (cache configuration) ID.
-	DatabaseId *string `form:"databaseId,omitempty" json:"databaseId,omitempty"`
-}
-
-// DboAPIGetCacheGroupOperationalMetricsParams defines parameters for DboAPIGetCacheGroupOperationalMetrics.
-type DboAPIGetCacheGroupOperationalMetricsParams struct {
-	// MetricsRangeStart Start of period.
-	MetricsRangeStart *time.Time `form:"metricsRange.start,omitempty" json:"metricsRange.start,omitempty"`
-
-	// MetricsRangeEnd End of period.
-	MetricsRangeEnd *time.Time `form:"metricsRange.end,omitempty" json:"metricsRange.end,omitempty"`
-
-	// StepSeconds Aggregate items in specified interval steps.
-	StepSeconds int64 `form:"stepSeconds" json:"stepSeconds"`
-
-	// ConfigurationId Cache configuration id: if provided, will filter by it.
-	ConfigurationId *string `form:"configurationId,omitempty" json:"configurationId,omitempty"`
-
-	// EndpointName Filter by endpoint name. Cannot be combined with username.
-	EndpointName *string `form:"endpointName,omitempty" json:"endpointName,omitempty"`
-
-	// Username Filter by username. Cannot be combined with endpoint_name.
-	Username *string `form:"username,omitempty" json:"username,omitempty"`
-}
-
-// DboAPIGetDatabaseClusterParams defines parameters for DboAPIGetDatabaseCluster.
-type DboAPIGetDatabaseClusterParams struct {
-	// StartTime Start of period.
-	StartTime *time.Time `form:"startTime,omitempty" json:"startTime,omitempty"`
-
-	// EndTime End of period.
-	EndTime *time.Time `form:"endTime,omitempty" json:"endTime,omitempty"`
-}
-
-// DboAPIListDatabaseComponentsParams defines parameters for DboAPIListDatabaseComponents.
-type DboAPIListDatabaseComponentsParams struct {
-	// StartTime Start of period.
-	StartTime *time.Time `form:"startTime,omitempty" json:"startTime,omitempty"`
-
-	// EndTime End of period.
-	EndTime *time.Time `form:"endTime,omitempty" json:"endTime,omitempty"`
-}
-
-// DboAPIGetDatabaseInstanceParams defines parameters for DboAPIGetDatabaseInstance.
-type DboAPIGetDatabaseInstanceParams struct {
-	// StartTime Start of period.
-	StartTime *time.Time `form:"startTime,omitempty" json:"startTime,omitempty"`
-
-	// EndTime End of period.
-	EndTime *time.Time `form:"endTime,omitempty" json:"endTime,omitempty"`
-}
-
-// DboAPIGetDatabaseInstanceInfrastructureMetricsParams defines parameters for DboAPIGetDatabaseInstanceInfrastructureMetrics.
-type DboAPIGetDatabaseInstanceInfrastructureMetricsParams struct {
-	// StartTime Start of period.
-	StartTime time.Time `form:"startTime" json:"startTime"`
-
-	// EndTime End of period.
-	EndTime time.Time `form:"endTime" json:"endTime"`
-
-	// StepSeconds Aggregate items in specified interval steps.
-	StepSeconds int64 `form:"stepSeconds" json:"stepSeconds"`
-}
 
 // InventoryAPIListInstanceTypeNamesParams defines parameters for InventoryAPIListInstanceTypeNames.
 type InventoryAPIListInstanceTypeNamesParams struct {
@@ -13269,6 +13041,26 @@ type ExternalClusterAPITriggerResumeClusterParamsMode string
 // ExternalClusterAPIUpdateClusterTagsJSONBody defines parameters for ExternalClusterAPIUpdateClusterTags.
 type ExternalClusterAPIUpdateClusterTagsJSONBody map[string]string
 
+// ExternalClusterAPICreateClusterTokenParams defines parameters for ExternalClusterAPICreateClusterToken.
+type ExternalClusterAPICreateClusterTokenParams struct {
+	// TokenType The type of token to issue.
+	//
+	//  - DEFAULT: Issues the default cluster token, used by the agent and the cluster controller.
+	//  - CONFIG_SYNC: Issues the config-sync operator token, which is scoped to the endpoints the
+	// operator drives and tracks its first use.
+	TokenType *ExternalClusterAPICreateClusterTokenParamsTokenType `form:"tokenType,omitempty" json:"tokenType,omitempty"`
+
+	// Rotate Rotates the cluster's existing token of the requested type instead of
+	// issuing an additional one. Applies to CONFIG_SYNC only: a DEFAULT token
+	// is short-lived (pending component install, 4h) and can be minted an
+	// unlimited number of times concurrently, so there is no single live token
+	// to gate and rotation is meaningless for it.
+	Rotate *bool `form:"rotate,omitempty" json:"rotate,omitempty"`
+}
+
+// ExternalClusterAPICreateClusterTokenParamsTokenType defines parameters for ExternalClusterAPICreateClusterToken.
+type ExternalClusterAPICreateClusterTokenParamsTokenType string
+
 // RbacServiceAPIListGroupsParams defines parameters for RbacServiceAPIListGroups.
 type RbacServiceAPIListGroupsParams struct {
 	PageLimit *string `form:"page.limit,omitempty" json:"page.limit,omitempty"`
@@ -13286,6 +13078,15 @@ type RbacServiceAPIListGroupsParams struct {
 
 // RbacServiceAPIUpdateGroupsJSONBody defines parameters for RbacServiceAPIUpdateGroups.
 type RbacServiceAPIUpdateGroupsJSONBody = []CastaiRbacV1beta1GroupUpdate
+
+// UsersAPILeaveOrganizationParams defines parameters for UsersAPILeaveOrganization.
+type UsersAPILeaveOrganizationParams struct {
+	// Product Product the leave applies to. Accepted for forward compatibility; currently not applied.
+	Product *UsersAPILeaveOrganizationParamsProduct `form:"product,omitempty" json:"product,omitempty"`
+}
+
+// UsersAPILeaveOrganizationParamsProduct defines parameters for UsersAPILeaveOrganization.
+type UsersAPILeaveOrganizationParamsProduct string
 
 // RbacServiceAPIListRoleBindingsParams defines parameters for RbacServiceAPIListRoleBindings.
 type RbacServiceAPIListRoleBindingsParams struct {
@@ -13365,7 +13166,39 @@ type ServiceAccountsAPIListServiceAccountsParams struct {
 
 	// ServiceAccountName Service account name filter.
 	ServiceAccountName *string `form:"serviceAccountName,omitempty" json:"serviceAccountName,omitempty"`
+
+	// ManagedBy Filter by the exact managed_by value for either access model. An empty string matches legacy values.
+	ManagedBy *[]string `form:"managedBy,omitempty" json:"managedBy,omitempty"`
+
+	// PermissionGroups Filter fine-grained service accounts by permission group. Every given group must be present.
+	// Role-based service accounts do not match this filter.
+	PermissionGroups *[]string `form:"permissionGroups,omitempty" json:"permissionGroups,omitempty"`
+
+	// Actions Filter either access model by action. A role-based service account matches through its assigned roles;
+	// a fine-grained service account matches through its permission groups. At least one action must match.
+	Actions *[]ServiceAccountsAPIListServiceAccountsParamsActions `form:"actions,omitempty" json:"actions,omitempty"`
+
+	// ScopeKind Filter either access model by the exact stored scope kind.
+	//
+	//  - SCOPE_KIND_UNSPECIFIED: Default value. It is not valid in a scope or scope filter.
+	//  - SCOPE_KIND_ENTERPRISE: The entire enterprise, including its child organizations.
+	//  - SCOPE_KIND_ORGANIZATION: A standalone organization or a selected child organization.
+	//  - SCOPE_KIND_CLUSTER: A single cluster.
+	ScopeKind *[]ServiceAccountsAPIListServiceAccountsParamsScopeKind `form:"scopeKind,omitempty" json:"scopeKind,omitempty"`
+
+	// ScopeClusterId Filter either access model by an exact stored cluster scope.
+	// This does not return an organization-scoped service account only because it covers the cluster.
+	ScopeClusterId *[]string `form:"scopeClusterId,omitempty" json:"scopeClusterId,omitempty"`
+
+	// RoleId Filter role-based service accounts by an assigned role ID. Fine-grained service accounts do not match.
+	RoleId *[]string `form:"roleId,omitempty" json:"roleId,omitempty"`
 }
+
+// ServiceAccountsAPIListServiceAccountsParamsActions defines parameters for ServiceAccountsAPIListServiceAccounts.
+type ServiceAccountsAPIListServiceAccountsParamsActions string
+
+// ServiceAccountsAPIListServiceAccountsParamsScopeKind defines parameters for ServiceAccountsAPIListServiceAccounts.
+type ServiceAccountsAPIListServiceAccountsParamsScopeKind string
 
 // ServiceAccountsAPIListOrganizationServiceAccountKeysParams defines parameters for ServiceAccountsAPIListOrganizationServiceAccountKeys.
 type ServiceAccountsAPIListOrganizationServiceAccountKeysParams struct {
@@ -13389,7 +13222,13 @@ type ServiceAccountsAPIListServiceAccountKeysParams struct {
 type UsersAPIRemoveOrganizationUsersParams struct {
 	// Users Users is the list of user ids to remove.
 	Users []string `form:"users" json:"users"`
+
+	// Product Product the removal applies to. Accepted for forward compatibility; currently not applied.
+	Product *UsersAPIRemoveOrganizationUsersParamsProduct `form:"product,omitempty" json:"product,omitempty"`
 }
+
+// UsersAPIRemoveOrganizationUsersParamsProduct defines parameters for UsersAPIRemoveOrganizationUsers.
+type UsersAPIRemoveOrganizationUsersParamsProduct string
 
 // UsersAPIListOrganizationUsersParams defines parameters for UsersAPIListOrganizationUsers.
 type UsersAPIListOrganizationUsersParams struct {
@@ -13399,7 +13238,23 @@ type UsersAPIListOrganizationUsersParams struct {
 	// RoleId Filter by role ID. Multiple values can be passed as query parameters (e.g.,
 	// &role_id=x&role_id=y)
 	RoleId *[]string `form:"roleId,omitempty" json:"roleId,omitempty"`
+
+	// Product Filter by product. Only members having the given product are returned.
+	// When empty, no product filtering is applied (users of all products are returned).
+	Product *UsersAPIListOrganizationUsersParamsProduct `form:"product,omitempty" json:"product,omitempty"`
 }
+
+// UsersAPIListOrganizationUsersParamsProduct defines parameters for UsersAPIListOrganizationUsers.
+type UsersAPIListOrganizationUsersParamsProduct string
+
+// UsersAPIRemoveUserFromOrganizationParams defines parameters for UsersAPIRemoveUserFromOrganization.
+type UsersAPIRemoveUserFromOrganizationParams struct {
+	// Product Product the removal applies to. Accepted for forward compatibility; currently not applied.
+	Product *UsersAPIRemoveUserFromOrganizationParamsProduct `form:"product,omitempty" json:"product,omitempty"`
+}
+
+// UsersAPIRemoveUserFromOrganizationParamsProduct defines parameters for UsersAPIRemoveUserFromOrganization.
+type UsersAPIRemoveUserFromOrganizationParamsProduct string
 
 // ScheduledRebalancingAPIUpdateRebalancingScheduleParams defines parameters for ScheduledRebalancingAPIUpdateRebalancingSchedule.
 type ScheduledRebalancingAPIUpdateRebalancingScheduleParams struct {
@@ -13908,12 +13763,27 @@ type WorkloadOptimizationAPIGetWorkloadParams struct {
 	IncludeCosts   *bool      `form:"includeCosts,omitempty" json:"includeCosts,omitempty"`
 	FromTime       *time.Time `form:"fromTime,omitempty" json:"fromTime,omitempty"`
 	ToTime         *time.Time `form:"toTime,omitempty" json:"toTime,omitempty"`
+	ScopeValue     *string    `form:"scopeValue,omitempty" json:"scopeValue,omitempty"`
 }
 
 // WorkloadOptimizationAPIGetWorkloadGPUMetricsParams defines parameters for WorkloadOptimizationAPIGetWorkloadGPUMetrics.
 type WorkloadOptimizationAPIGetWorkloadGPUMetricsParams struct {
 	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
 	To   *time.Time `form:"to,omitempty" json:"to,omitempty"`
+}
+
+// WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsParams defines parameters for WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetrics.
+type WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsParams struct {
+	// ScopeValues Scope group values to return series for. Between 1 and 10 unique,
+	// non-empty values. Values without recommendation data in the time window
+	// are omitted from the response.
+	ScopeValues []string `form:"scopeValues" json:"scopeValues"`
+
+	// FromTime Start of requested metric interval. Defaults to the last 7 days when omitted.
+	FromTime *time.Time `form:"fromTime,omitempty" json:"fromTime,omitempty"`
+
+	// ToTime End of requested metric interval. Defaults to now when omitted.
+	ToTime *time.Time `form:"toTime,omitempty" json:"toTime,omitempty"`
 }
 
 // InventoryAPIListZonesParams defines parameters for InventoryAPIListZones.
@@ -13997,38 +13867,14 @@ type AuthTokenAPICreateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthToke
 // AuthTokenAPIUpdateAuthTokenJSONRequestBody defines body for AuthTokenAPIUpdateAuthToken for application/json ContentType.
 type AuthTokenAPIUpdateAuthTokenJSONRequestBody = CastaiAuthtokenV1beta1AuthTokenUpdate
 
+// AuthTokenAPIRotateAuthTokenJSONRequestBody defines body for AuthTokenAPIRotateAuthToken for application/json ContentType.
+type AuthTokenAPIRotateAuthTokenJSONRequestBody = AuthTokenAPIRotateAuthTokenRequest
+
 // AllocationGroupAPICreateAllocationGroupJSONRequestBody defines body for AllocationGroupAPICreateAllocationGroup for application/json ContentType.
 type AllocationGroupAPICreateAllocationGroupJSONRequestBody = CostreportV1beta1AllocationGroupDetails
 
 // AllocationGroupAPIUpdateAllocationGroupJSONRequestBody defines body for AllocationGroupAPIUpdateAllocationGroup for application/json ContentType.
 type AllocationGroupAPIUpdateAllocationGroupJSONRequestBody = CostreportV1beta1AllocationGroupDetails
-
-// DboAPICreateCacheGroupJSONRequestBody defines body for DboAPICreateCacheGroup for application/json ContentType.
-type DboAPICreateCacheGroupJSONRequestBody = DboV1CacheGroup
-
-// DboAPICreateCacheConfigurationJSONRequestBody defines body for DboAPICreateCacheConfiguration for application/json ContentType.
-type DboAPICreateCacheConfigurationJSONRequestBody = DboV1CacheConfiguration
-
-// DboAPIUpdateCacheTTLJSONRequestBody defines body for DboAPIUpdateCacheTTL for application/json ContentType.
-type DboAPIUpdateCacheTTLJSONRequestBody = DboV1TTLConfiguration
-
-// DboAPIUpdateCacheConfigurationJSONRequestBody defines body for DboAPIUpdateCacheConfiguration for application/json ContentType.
-type DboAPIUpdateCacheConfigurationJSONRequestBody = DboV1CacheConfiguration
-
-// DboAPICreateCacheTTLJSONRequestBody defines body for DboAPICreateCacheTTL for application/json ContentType.
-type DboAPICreateCacheTTLJSONRequestBody = DboV1TTLConfiguration
-
-// DboAPIUpdateCacheGroupJSONRequestBody defines body for DboAPIUpdateCacheGroup for application/json ContentType.
-type DboAPIUpdateCacheGroupJSONRequestBody = DboV1CacheGroup
-
-// DboAPIExchangeCacheStateJSONRequestBody defines body for DboAPIExchangeCacheState for application/json ContentType.
-type DboAPIExchangeCacheStateJSONRequestBody = DboV1ProxyState
-
-// DboAPICreateRegistrationJSONRequestBody defines body for DboAPICreateRegistration for application/json ContentType.
-type DboAPICreateRegistrationJSONRequestBody = DboV1Registration
-
-// DboAPICreateRegistrationStatusUpdateJSONRequestBody defines body for DboAPICreateRegistrationStatusUpdate for application/json ContentType.
-type DboAPICreateRegistrationStatusUpdateJSONRequestBody = DboV1RegistrationStatusUpdate
 
 // UsersAPICreateInvitationsJSONRequestBody defines body for UsersAPICreateInvitations for application/json ContentType.
 type UsersAPICreateInvitationsJSONRequestBody = CastaiUsersV1beta1CreateInvitationsRequest
@@ -14147,6 +13993,9 @@ type ServiceAccountsAPICreateServiceAccountKeyJSONRequestBody = ServiceAccountsA
 // ServiceAccountsAPIUpdateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsAPIUpdateServiceAccountKey for application/json ContentType.
 type ServiceAccountsAPIUpdateServiceAccountKeyJSONRequestBody = KeyIsTheServiceAccountKeyToUpdate
 
+// ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsAPIRotateServiceAccountKey for application/json ContentType.
+type ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody = ServiceAccountsAPIRotateServiceAccountKeyRequest
+
 // UsersAPIAddUserToOrganizationJSONRequestBody defines body for UsersAPIAddUserToOrganization for application/json ContentType.
 type UsersAPIAddUserToOrganizationJSONRequestBody = CastaiUsersV1beta1NewMembership
 
@@ -14227,6 +14076,9 @@ type WorkloadOptimizationAPICreateWorkloadScalingPolicyJSONRequestBody = Workloa
 
 // WorkloadOptimizationAPISetScalingPoliciesOrderJSONRequestBody defines body for WorkloadOptimizationAPISetScalingPoliciesOrder for application/json ContentType.
 type WorkloadOptimizationAPISetScalingPoliciesOrderJSONRequestBody = WorkloadOptimizationAPISetScalingPoliciesOrderRequest
+
+// WorkloadOptimizationAPIPatchWorkloadScalingPolicyJSONRequestBody defines body for WorkloadOptimizationAPIPatchWorkloadScalingPolicy for application/json ContentType.
+type WorkloadOptimizationAPIPatchWorkloadScalingPolicyJSONRequestBody = WorkloadOptimizationAPIPatchWorkloadScalingPolicyRequest
 
 // WorkloadOptimizationAPIUpdateWorkloadScalingPolicyJSONRequestBody defines body for WorkloadOptimizationAPIUpdateWorkloadScalingPolicy for application/json ContentType.
 type WorkloadOptimizationAPIUpdateWorkloadScalingPolicyJSONRequestBody = WorkloadoptimizationV1UpdateWorkloadScalingPolicy

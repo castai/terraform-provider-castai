@@ -136,6 +136,11 @@ type ClientInterface interface {
 
 	AuthTokenAPIUpdateAuthToken(ctx context.Context, id string, body AuthTokenAPIUpdateAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AuthTokenAPIRotateAuthTokenWithBody request with any body
+	AuthTokenAPIRotateAuthTokenWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AuthTokenAPIRotateAuthToken(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AllocationGroupAPIGetAllocationGroupCostTimedSummaries request
 	AllocationGroupAPIGetAllocationGroupCostTimedSummaries(ctx context.Context, params *AllocationGroupAPIGetAllocationGroupCostTimedSummariesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -178,132 +183,6 @@ type ClientInterface interface {
 	AllocationGroupAPIUpdateAllocationGroupWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	AllocationGroupAPIUpdateAllocationGroup(ctx context.Context, id string, body AllocationGroupAPIUpdateAllocationGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIListAccounts request
-	DboAPIListAccounts(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIListCacheGroups request
-	DboAPIListCacheGroups(ctx context.Context, params *DboAPIListCacheGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPICreateCacheGroupWithBody request with any body
-	DboAPICreateCacheGroupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPICreateCacheGroup(ctx context.Context, body DboAPICreateCacheGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIListCacheConfigurations request
-	DboAPIListCacheConfigurations(ctx context.Context, groupId string, params *DboAPIListCacheConfigurationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPICreateCacheConfigurationWithBody request with any body
-	DboAPICreateCacheConfigurationWithBody(ctx context.Context, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPICreateCacheConfiguration(ctx context.Context, groupId string, body DboAPICreateCacheConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheEfficiency request
-	DboAPIGetCacheEfficiency(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheQueries request
-	DboAPIGetCacheQueries(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheQueriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheQuery request
-	DboAPIGetCacheQuery(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheQueryInsights request
-	DboAPIGetCacheQueryInsights(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheQueryTemplate request
-	DboAPIGetCacheQueryTemplate(ctx context.Context, groupId string, cacheId string, templateHash string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIListCacheTTLs request
-	DboAPIListCacheTTLs(ctx context.Context, groupId string, cacheId string, params *DboAPIListCacheTTLsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIDeleteCacheTTL request
-	DboAPIDeleteCacheTTL(ctx context.Context, groupId string, cacheId string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIUpdateCacheTTLWithBody request with any body
-	DboAPIUpdateCacheTTLWithBody(ctx context.Context, groupId string, cacheId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPIUpdateCacheTTL(ctx context.Context, groupId string, cacheId string, id string, body DboAPIUpdateCacheTTLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheSummary request
-	DboAPIGetCacheSummary(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheConfiguration request
-	DboAPIGetCacheConfiguration(ctx context.Context, groupId string, databaseName string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIDeleteCacheConfiguration request
-	DboAPIDeleteCacheConfiguration(ctx context.Context, groupId string, id string, params *DboAPIDeleteCacheConfigurationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIUpdateCacheConfigurationWithBody request with any body
-	DboAPIUpdateCacheConfigurationWithBody(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPIUpdateCacheConfiguration(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, body DboAPIUpdateCacheConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPICreateCacheTTLWithBody request with any body
-	DboAPICreateCacheTTLWithBody(ctx context.Context, groupId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPICreateCacheTTL(ctx context.Context, groupId string, id string, body DboAPICreateCacheTTLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPICreateCacheDiagnosticUploadURL request
-	DboAPICreateCacheDiagnosticUploadURL(ctx context.Context, groupId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIDeleteCacheGroup request
-	DboAPIDeleteCacheGroup(ctx context.Context, id string, params *DboAPIDeleteCacheGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheGroup request
-	DboAPIGetCacheGroup(ctx context.Context, id string, params *DboAPIGetCacheGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIUpdateCacheGroupWithBody request with any body
-	DboAPIUpdateCacheGroupWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPIUpdateCacheGroup(ctx context.Context, id string, body DboAPIUpdateCacheGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheGroupPerformance request
-	DboAPIGetCacheGroupPerformance(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheGroupPerformanceSummary request
-	DboAPIGetCacheGroupPerformanceSummary(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheGroupMetricsFilterOptions request
-	DboAPIGetCacheGroupMetricsFilterOptions(ctx context.Context, id string, params *DboAPIGetCacheGroupMetricsFilterOptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheGroupOperationalMetrics request
-	DboAPIGetCacheGroupOperationalMetrics(ctx context.Context, id string, params *DboAPIGetCacheGroupOperationalMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetCacheGroupPoolingEligibility request
-	DboAPIGetCacheGroupPoolingEligibility(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIExchangeCacheStateWithBody request with any body
-	DboAPIExchangeCacheStateWithBody(ctx context.Context, cacheGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPIExchangeCacheState(ctx context.Context, cacheGroupId string, body DboAPIExchangeCacheStateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetDatabaseCluster request
-	DboAPIGetDatabaseCluster(ctx context.Context, clusterId string, params *DboAPIGetDatabaseClusterParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIListDatabaseComponents request
-	DboAPIListDatabaseComponents(ctx context.Context, params *DboAPIListDatabaseComponentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetDatabaseInstance request
-	DboAPIGetDatabaseInstance(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetDatabaseInstanceInfrastructureMetrics request
-	DboAPIGetDatabaseInstanceInfrastructureMetrics(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceInfrastructureMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPICreateRegistrationWithBody request with any body
-	DboAPICreateRegistrationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPICreateRegistration(ctx context.Context, body DboAPICreateRegistrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetRegistrationScript request
-	DboAPIGetRegistrationScript(ctx context.Context, registrationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPIGetRegistrationStatus request
-	DboAPIGetRegistrationStatus(ctx context.Context, registrationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DboAPICreateRegistrationStatusUpdateWithBody request with any body
-	DboAPICreateRegistrationStatusUpdateWithBody(ctx context.Context, registrationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	DboAPICreateRegistrationStatusUpdate(ctx context.Context, registrationId string, body DboAPICreateRegistrationStatusUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// InventoryAPIListInstanceTypeNames request
 	InventoryAPIListInstanceTypeNames(ctx context.Context, params *InventoryAPIListInstanceTypeNamesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -542,7 +421,7 @@ type ClientInterface interface {
 	ExternalClusterAPIUpdateClusterTags(ctx context.Context, clusterId string, body ExternalClusterAPIUpdateClusterTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ExternalClusterAPICreateClusterToken request
-	ExternalClusterAPICreateClusterToken(ctx context.Context, clusterId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ExternalClusterAPICreateClusterToken(ctx context.Context, clusterId string, params *ExternalClusterAPICreateClusterTokenParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// NodeConfigurationAPIListMaxPodsPresets request
 	NodeConfigurationAPIListMaxPodsPresets(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -608,7 +487,7 @@ type ClientInterface interface {
 	RbacServiceAPIGetGroup(ctx context.Context, organizationId string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersAPILeaveOrganization request
-	UsersAPILeaveOrganization(ctx context.Context, organizationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UsersAPILeaveOrganization(ctx context.Context, organizationId string, params *UsersAPILeaveOrganizationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// InventoryAPIGetReservations request
 	InventoryAPIGetReservations(ctx context.Context, organizationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -695,6 +574,11 @@ type ClientInterface interface {
 	// ServiceAccountsAPIGetServiceAccountKey request
 	ServiceAccountsAPIGetServiceAccountKey(ctx context.Context, organizationId string, serviceAccountId string, keyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ServiceAccountsAPIRotateServiceAccountKeyWithBody request with any body
+	ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx context.Context, organizationId string, serviceAccountId string, keyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ServiceAccountsAPIRotateServiceAccountKey(ctx context.Context, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// UsersAPIRemoveOrganizationUsers request
 	UsersAPIRemoveOrganizationUsers(ctx context.Context, organizationId string, params *UsersAPIRemoveOrganizationUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -707,7 +591,7 @@ type ClientInterface interface {
 	UsersAPIAddUserToOrganization(ctx context.Context, organizationId string, body UsersAPIAddUserToOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersAPIRemoveUserFromOrganization request
-	UsersAPIRemoveUserFromOrganization(ctx context.Context, organizationId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UsersAPIRemoveUserFromOrganization(ctx context.Context, organizationId string, userId string, params *UsersAPIRemoveUserFromOrganizationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersAPIListUserGroups request
 	UsersAPIListUserGroups(ctx context.Context, organizationId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -977,6 +861,11 @@ type ClientInterface interface {
 	// WorkloadOptimizationAPIGetWorkloadScalingPolicy request
 	WorkloadOptimizationAPIGetWorkloadScalingPolicy(ctx context.Context, clusterId string, policyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithBody request with any body
+	WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithBody(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	WorkloadOptimizationAPIPatchWorkloadScalingPolicy(ctx context.Context, clusterId string, policyId string, body WorkloadOptimizationAPIPatchWorkloadScalingPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithBody request with any body
 	WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithBody(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -1031,6 +920,9 @@ type ClientInterface interface {
 
 	// WorkloadOptimizationAPIGetWorkloadRecommendationManifest request
 	WorkloadOptimizationAPIGetWorkloadRecommendationManifest(ctx context.Context, clusterId string, workloadId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetrics request
+	WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetrics(ctx context.Context, clusterId string, workloadId string, params *WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WorkloadOptimizationAPIGetWorkloadSpec request
 	WorkloadOptimizationAPIGetWorkloadSpec(ctx context.Context, clusterId string, workloadId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1275,6 +1167,30 @@ func (c *Client) AuthTokenAPIUpdateAuthToken(ctx context.Context, id string, bod
 	return c.Client.Do(req)
 }
 
+func (c *Client) AuthTokenAPIRotateAuthTokenWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthTokenAPIRotateAuthTokenRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AuthTokenAPIRotateAuthToken(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAuthTokenAPIRotateAuthTokenRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AllocationGroupAPIGetAllocationGroupCostTimedSummaries(ctx context.Context, params *AllocationGroupAPIGetAllocationGroupCostTimedSummariesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAllocationGroupAPIGetAllocationGroupCostTimedSummariesRequest(c.Server, params)
 	if err != nil {
@@ -1445,546 +1361,6 @@ func (c *Client) AllocationGroupAPIUpdateAllocationGroupWithBody(ctx context.Con
 
 func (c *Client) AllocationGroupAPIUpdateAllocationGroup(ctx context.Context, id string, body AllocationGroupAPIUpdateAllocationGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAllocationGroupAPIUpdateAllocationGroupRequest(c.Server, id, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIListAccounts(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIListAccountsRequest(c.Server)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIListCacheGroups(ctx context.Context, params *DboAPIListCacheGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIListCacheGroupsRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateCacheGroupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateCacheGroupRequestWithBody(c.Server, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateCacheGroup(ctx context.Context, body DboAPICreateCacheGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateCacheGroupRequest(c.Server, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIListCacheConfigurations(ctx context.Context, groupId string, params *DboAPIListCacheConfigurationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIListCacheConfigurationsRequest(c.Server, groupId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateCacheConfigurationWithBody(ctx context.Context, groupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateCacheConfigurationRequestWithBody(c.Server, groupId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateCacheConfiguration(ctx context.Context, groupId string, body DboAPICreateCacheConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateCacheConfigurationRequest(c.Server, groupId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheEfficiency(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheEfficiencyRequest(c.Server, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheQueries(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheQueriesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheQueriesRequest(c.Server, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheQuery(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheQueryRequest(c.Server, groupId, cacheId, templateHash, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheQueryInsights(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryInsightsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheQueryInsightsRequest(c.Server, groupId, cacheId, templateHash, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheQueryTemplate(ctx context.Context, groupId string, cacheId string, templateHash string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheQueryTemplateRequest(c.Server, groupId, cacheId, templateHash)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIListCacheTTLs(ctx context.Context, groupId string, cacheId string, params *DboAPIListCacheTTLsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIListCacheTTLsRequest(c.Server, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIDeleteCacheTTL(ctx context.Context, groupId string, cacheId string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIDeleteCacheTTLRequest(c.Server, groupId, cacheId, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIUpdateCacheTTLWithBody(ctx context.Context, groupId string, cacheId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIUpdateCacheTTLRequestWithBody(c.Server, groupId, cacheId, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIUpdateCacheTTL(ctx context.Context, groupId string, cacheId string, id string, body DboAPIUpdateCacheTTLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIUpdateCacheTTLRequest(c.Server, groupId, cacheId, id, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheSummary(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheSummaryRequest(c.Server, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheConfiguration(ctx context.Context, groupId string, databaseName string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheConfigurationRequest(c.Server, groupId, databaseName)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIDeleteCacheConfiguration(ctx context.Context, groupId string, id string, params *DboAPIDeleteCacheConfigurationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIDeleteCacheConfigurationRequest(c.Server, groupId, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIUpdateCacheConfigurationWithBody(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIUpdateCacheConfigurationRequestWithBody(c.Server, groupId, id, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIUpdateCacheConfiguration(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, body DboAPIUpdateCacheConfigurationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIUpdateCacheConfigurationRequest(c.Server, groupId, id, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateCacheTTLWithBody(ctx context.Context, groupId string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateCacheTTLRequestWithBody(c.Server, groupId, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateCacheTTL(ctx context.Context, groupId string, id string, body DboAPICreateCacheTTLJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateCacheTTLRequest(c.Server, groupId, id, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateCacheDiagnosticUploadURL(ctx context.Context, groupId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateCacheDiagnosticUploadURLRequest(c.Server, groupId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIDeleteCacheGroup(ctx context.Context, id string, params *DboAPIDeleteCacheGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIDeleteCacheGroupRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheGroup(ctx context.Context, id string, params *DboAPIGetCacheGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheGroupRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIUpdateCacheGroupWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIUpdateCacheGroupRequestWithBody(c.Server, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIUpdateCacheGroup(ctx context.Context, id string, body DboAPIUpdateCacheGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIUpdateCacheGroupRequest(c.Server, id, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheGroupPerformance(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheGroupPerformanceRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheGroupPerformanceSummary(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheGroupPerformanceSummaryRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheGroupMetricsFilterOptions(ctx context.Context, id string, params *DboAPIGetCacheGroupMetricsFilterOptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheGroupMetricsFilterOptionsRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheGroupOperationalMetrics(ctx context.Context, id string, params *DboAPIGetCacheGroupOperationalMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheGroupOperationalMetricsRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetCacheGroupPoolingEligibility(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetCacheGroupPoolingEligibilityRequest(c.Server, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIExchangeCacheStateWithBody(ctx context.Context, cacheGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIExchangeCacheStateRequestWithBody(c.Server, cacheGroupId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIExchangeCacheState(ctx context.Context, cacheGroupId string, body DboAPIExchangeCacheStateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIExchangeCacheStateRequest(c.Server, cacheGroupId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetDatabaseCluster(ctx context.Context, clusterId string, params *DboAPIGetDatabaseClusterParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetDatabaseClusterRequest(c.Server, clusterId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIListDatabaseComponents(ctx context.Context, params *DboAPIListDatabaseComponentsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIListDatabaseComponentsRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetDatabaseInstance(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetDatabaseInstanceRequest(c.Server, instanceId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetDatabaseInstanceInfrastructureMetrics(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceInfrastructureMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetDatabaseInstanceInfrastructureMetricsRequest(c.Server, instanceId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateRegistrationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateRegistrationRequestWithBody(c.Server, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateRegistration(ctx context.Context, body DboAPICreateRegistrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateRegistrationRequest(c.Server, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetRegistrationScript(ctx context.Context, registrationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetRegistrationScriptRequest(c.Server, registrationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPIGetRegistrationStatus(ctx context.Context, registrationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPIGetRegistrationStatusRequest(c.Server, registrationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateRegistrationStatusUpdateWithBody(ctx context.Context, registrationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateRegistrationStatusUpdateRequestWithBody(c.Server, registrationId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) DboAPICreateRegistrationStatusUpdate(ctx context.Context, registrationId string, body DboAPICreateRegistrationStatusUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDboAPICreateRegistrationStatusUpdateRequest(c.Server, registrationId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3039,8 +2415,8 @@ func (c *Client) ExternalClusterAPIUpdateClusterTags(ctx context.Context, cluste
 	return c.Client.Do(req)
 }
 
-func (c *Client) ExternalClusterAPICreateClusterToken(ctx context.Context, clusterId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewExternalClusterAPICreateClusterTokenRequest(c.Server, clusterId)
+func (c *Client) ExternalClusterAPICreateClusterToken(ctx context.Context, clusterId string, params *ExternalClusterAPICreateClusterTokenParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExternalClusterAPICreateClusterTokenRequest(c.Server, clusterId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -3327,8 +2703,8 @@ func (c *Client) RbacServiceAPIGetGroup(ctx context.Context, organizationId stri
 	return c.Client.Do(req)
 }
 
-func (c *Client) UsersAPILeaveOrganization(ctx context.Context, organizationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUsersAPILeaveOrganizationRequest(c.Server, organizationId)
+func (c *Client) UsersAPILeaveOrganization(ctx context.Context, organizationId string, params *UsersAPILeaveOrganizationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersAPILeaveOrganizationRequest(c.Server, organizationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -3711,6 +3087,30 @@ func (c *Client) ServiceAccountsAPIGetServiceAccountKey(ctx context.Context, org
 	return c.Client.Do(req)
 }
 
+func (c *Client) ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx context.Context, organizationId string, serviceAccountId string, keyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsAPIRotateServiceAccountKeyRequestWithBody(c.Server, organizationId, serviceAccountId, keyId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsAPIRotateServiceAccountKey(ctx context.Context, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsAPIRotateServiceAccountKeyRequest(c.Server, organizationId, serviceAccountId, keyId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) UsersAPIRemoveOrganizationUsers(ctx context.Context, organizationId string, params *UsersAPIRemoveOrganizationUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUsersAPIRemoveOrganizationUsersRequest(c.Server, organizationId, params)
 	if err != nil {
@@ -3759,8 +3159,8 @@ func (c *Client) UsersAPIAddUserToOrganization(ctx context.Context, organization
 	return c.Client.Do(req)
 }
 
-func (c *Client) UsersAPIRemoveUserFromOrganization(ctx context.Context, organizationId string, userId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUsersAPIRemoveUserFromOrganizationRequest(c.Server, organizationId, userId)
+func (c *Client) UsersAPIRemoveUserFromOrganization(ctx context.Context, organizationId string, userId string, params *UsersAPIRemoveUserFromOrganizationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersAPIRemoveUserFromOrganizationRequest(c.Server, organizationId, userId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4947,6 +4347,30 @@ func (c *Client) WorkloadOptimizationAPIGetWorkloadScalingPolicy(ctx context.Con
 	return c.Client.Do(req)
 }
 
+func (c *Client) WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithBody(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWorkloadOptimizationAPIPatchWorkloadScalingPolicyRequestWithBody(c.Server, clusterId, policyId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WorkloadOptimizationAPIPatchWorkloadScalingPolicy(ctx context.Context, clusterId string, policyId string, body WorkloadOptimizationAPIPatchWorkloadScalingPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWorkloadOptimizationAPIPatchWorkloadScalingPolicyRequest(c.Server, clusterId, policyId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithBody(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewWorkloadOptimizationAPIUpdateWorkloadScalingPolicyRequestWithBody(c.Server, clusterId, policyId, contentType, body)
 	if err != nil {
@@ -5165,6 +4589,18 @@ func (c *Client) WorkloadOptimizationAPIGetWorkloadNativeVpaSpec(ctx context.Con
 
 func (c *Client) WorkloadOptimizationAPIGetWorkloadRecommendationManifest(ctx context.Context, clusterId string, workloadId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewWorkloadOptimizationAPIGetWorkloadRecommendationManifestRequest(c.Server, clusterId, workloadId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetrics(ctx context.Context, clusterId string, workloadId string, params *WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsRequest(c.Server, clusterId, workloadId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5407,6 +4843,54 @@ func NewRbacServiceAPIListPermissionGroupsRequest(server string, organizationId 
 		if params.Product != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "product", runtime.ParamLocationQuery, *params.Product); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "scope", runtime.ParamLocationQuery, *params.Scope); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.TargetScopesScopeKind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "targetScopes.scopeKind", runtime.ParamLocationQuery, *params.TargetScopesScopeKind); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.TargetScopesResourceIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "targetScopes.resourceIds", runtime.ParamLocationQuery, *params.TargetScopesResourceIds); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -6016,6 +5500,53 @@ func NewAuthTokenAPIUpdateAuthTokenRequestWithBody(server string, id string, con
 	}
 
 	operationPath := fmt.Sprintf("/v1/auth/tokens/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAuthTokenAPIRotateAuthTokenRequest calls the generic AuthTokenAPIRotateAuthToken builder with application/json body
+func NewAuthTokenAPIRotateAuthTokenRequest(server string, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAuthTokenAPIRotateAuthTokenRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewAuthTokenAPIRotateAuthTokenRequestWithBody generates requests for AuthTokenAPIRotateAuthToken with any type of body
+func NewAuthTokenAPIRotateAuthTokenRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/auth/tokens/%s:rotate", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -7171,2554 +6702,6 @@ func NewAllocationGroupAPIUpdateAllocationGroupRequestWithBody(server string, id
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPIListAccountsRequest generates requests for DboAPIListAccounts
-func NewDboAPIListAccountsRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/accounts")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIListCacheGroupsRequest generates requests for DboAPIListCacheGroups
-func NewDboAPIListCacheGroupsRequest(server string, params *DboAPIListCacheGroupsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.InstanceId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "instanceId", runtime.ParamLocationQuery, *params.InstanceId); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.ClusterId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "clusterId", runtime.ParamLocationQuery, *params.ClusterId); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.MetricsRangeStart != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.start", runtime.ParamLocationQuery, *params.MetricsRangeStart); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.MetricsRangeEnd != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.end", runtime.ParamLocationQuery, *params.MetricsRangeEnd); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Deployed != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "deployed", runtime.ParamLocationQuery, *params.Deployed); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPICreateCacheGroupRequest calls the generic DboAPICreateCacheGroup builder with application/json body
-func NewDboAPICreateCacheGroupRequest(server string, body DboAPICreateCacheGroupJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPICreateCacheGroupRequestWithBody(server, "application/json", bodyReader)
-}
-
-// NewDboAPICreateCacheGroupRequestWithBody generates requests for DboAPICreateCacheGroup with any type of body
-func NewDboAPICreateCacheGroupRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPIListCacheConfigurationsRequest generates requests for DboAPIListCacheConfigurations
-func NewDboAPIListCacheConfigurationsRequest(server string, groupId string, params *DboAPIListCacheConfigurationsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.DatabaseName != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "databaseName", runtime.ParamLocationQuery, *params.DatabaseName); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPICreateCacheConfigurationRequest calls the generic DboAPICreateCacheConfiguration builder with application/json body
-func NewDboAPICreateCacheConfigurationRequest(server string, groupId string, body DboAPICreateCacheConfigurationJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPICreateCacheConfigurationRequestWithBody(server, groupId, "application/json", bodyReader)
-}
-
-// NewDboAPICreateCacheConfigurationRequestWithBody generates requests for DboAPICreateCacheConfiguration with any type of body
-func NewDboAPICreateCacheConfigurationRequestWithBody(server string, groupId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheEfficiencyRequest generates requests for DboAPIGetCacheEfficiency
-func NewDboAPIGetCacheEfficiencyRequest(server string, groupId string, cacheId string, params *DboAPIGetCacheEfficiencyParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/efficiency", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, params.StartTime); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, params.EndTime); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "stepSeconds", runtime.ParamLocationQuery, params.StepSeconds); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if params.TemplateHash != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "templateHash", runtime.ParamLocationQuery, *params.TemplateHash); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Username != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "username", runtime.ParamLocationQuery, *params.Username); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheQueriesRequest generates requests for DboAPIGetCacheQueries
-func NewDboAPIGetCacheQueriesRequest(server string, groupId string, cacheId string, params *DboAPIGetCacheQueriesParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/queries", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.PageLimit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "page.limit", runtime.ParamLocationQuery, *params.PageLimit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.PageCursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "page.cursor", runtime.ParamLocationQuery, *params.PageCursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.SortField != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort.field", runtime.ParamLocationQuery, *params.SortField); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.SortOrder != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort.order", runtime.ParamLocationQuery, *params.SortOrder); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.StartTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, *params.StartTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, *params.EndTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.QueryContains != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "queryContains", runtime.ParamLocationQuery, *params.QueryContains); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheQueryRequest generates requests for DboAPIGetCacheQuery
-func NewDboAPIGetCacheQueryRequest(server string, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "templateHash", runtime.ParamLocationPath, templateHash)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/queries/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.MetricsRangeStart != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.start", runtime.ParamLocationQuery, *params.MetricsRangeStart); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.MetricsRangeEnd != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.end", runtime.ParamLocationQuery, *params.MetricsRangeEnd); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheQueryInsightsRequest generates requests for DboAPIGetCacheQueryInsights
-func NewDboAPIGetCacheQueryInsightsRequest(server string, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryInsightsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "templateHash", runtime.ParamLocationPath, templateHash)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/queries/%s/insights", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.MetricsRangeStart != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.start", runtime.ParamLocationQuery, *params.MetricsRangeStart); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.MetricsRangeEnd != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.end", runtime.ParamLocationQuery, *params.MetricsRangeEnd); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "stepSeconds", runtime.ParamLocationQuery, params.StepSeconds); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheQueryTemplateRequest generates requests for DboAPIGetCacheQueryTemplate
-func NewDboAPIGetCacheQueryTemplateRequest(server string, groupId string, cacheId string, templateHash string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "templateHash", runtime.ParamLocationPath, templateHash)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/queries/%s/template", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIListCacheTTLsRequest generates requests for DboAPIListCacheTTLs
-func NewDboAPIListCacheTTLsRequest(server string, groupId string, cacheId string, params *DboAPIListCacheTTLsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/rules", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Table != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "table", runtime.ParamLocationQuery, *params.Table); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.TemplateHash != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "templateHash", runtime.ParamLocationQuery, *params.TemplateHash); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIDeleteCacheTTLRequest generates requests for DboAPIDeleteCacheTTL
-func NewDboAPIDeleteCacheTTLRequest(server string, groupId string, cacheId string, id string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/rules/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIUpdateCacheTTLRequest calls the generic DboAPIUpdateCacheTTL builder with application/json body
-func NewDboAPIUpdateCacheTTLRequest(server string, groupId string, cacheId string, id string, body DboAPIUpdateCacheTTLJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPIUpdateCacheTTLRequestWithBody(server, groupId, cacheId, id, "application/json", bodyReader)
-}
-
-// NewDboAPIUpdateCacheTTLRequestWithBody generates requests for DboAPIUpdateCacheTTL with any type of body
-func NewDboAPIUpdateCacheTTLRequestWithBody(server string, groupId string, cacheId string, id string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/rules/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheSummaryRequest generates requests for DboAPIGetCacheSummary
-func NewDboAPIGetCacheSummaryRequest(server string, groupId string, cacheId string, params *DboAPIGetCacheSummaryParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "cacheId", runtime.ParamLocationPath, cacheId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/summary", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.StartTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, *params.StartTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, *params.EndTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Username != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "username", runtime.ParamLocationQuery, *params.Username); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheConfigurationRequest generates requests for DboAPIGetCacheConfiguration
-func NewDboAPIGetCacheConfigurationRequest(server string, groupId string, databaseName string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "databaseName", runtime.ParamLocationPath, databaseName)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIDeleteCacheConfigurationRequest generates requests for DboAPIDeleteCacheConfiguration
-func NewDboAPIDeleteCacheConfigurationRequest(server string, groupId string, id string, params *DboAPIDeleteCacheConfigurationParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Roxy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "roxy", runtime.ParamLocationQuery, *params.Roxy); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIUpdateCacheConfigurationRequest calls the generic DboAPIUpdateCacheConfiguration builder with application/json body
-func NewDboAPIUpdateCacheConfigurationRequest(server string, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, body DboAPIUpdateCacheConfigurationJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPIUpdateCacheConfigurationRequestWithBody(server, groupId, id, params, "application/json", bodyReader)
-}
-
-// NewDboAPIUpdateCacheConfigurationRequestWithBody generates requests for DboAPIUpdateCacheConfiguration with any type of body
-func NewDboAPIUpdateCacheConfigurationRequestWithBody(server string, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Roxy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "roxy", runtime.ParamLocationQuery, *params.Roxy); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPICreateCacheTTLRequest calls the generic DboAPICreateCacheTTL builder with application/json body
-func NewDboAPICreateCacheTTLRequest(server string, groupId string, id string, body DboAPICreateCacheTTLJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPICreateCacheTTLRequestWithBody(server, groupId, id, "application/json", bodyReader)
-}
-
-// NewDboAPICreateCacheTTLRequestWithBody generates requests for DboAPICreateCacheTTL with any type of body
-func NewDboAPICreateCacheTTLRequestWithBody(server string, groupId string, id string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-configurations/%s/rules", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPICreateCacheDiagnosticUploadURLRequest generates requests for DboAPICreateCacheDiagnosticUploadURL
-func NewDboAPICreateCacheDiagnosticUploadURLRequest(server string, groupId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "groupId", runtime.ParamLocationPath, groupId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/diagnostics/upload-url", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIDeleteCacheGroupRequest generates requests for DboAPIDeleteCacheGroup
-func NewDboAPIDeleteCacheGroupRequest(server string, id string, params *DboAPIDeleteCacheGroupParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Roxy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "roxy", runtime.ParamLocationQuery, *params.Roxy); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheGroupRequest generates requests for DboAPIGetCacheGroup
-func NewDboAPIGetCacheGroupRequest(server string, id string, params *DboAPIGetCacheGroupParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.MetricsRangeStart != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.start", runtime.ParamLocationQuery, *params.MetricsRangeStart); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.MetricsRangeEnd != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.end", runtime.ParamLocationQuery, *params.MetricsRangeEnd); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Roxy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "roxy", runtime.ParamLocationQuery, *params.Roxy); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIUpdateCacheGroupRequest calls the generic DboAPIUpdateCacheGroup builder with application/json body
-func NewDboAPIUpdateCacheGroupRequest(server string, id string, body DboAPIUpdateCacheGroupJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPIUpdateCacheGroupRequestWithBody(server, id, "application/json", bodyReader)
-}
-
-// NewDboAPIUpdateCacheGroupRequestWithBody generates requests for DboAPIUpdateCacheGroup with any type of body
-func NewDboAPIUpdateCacheGroupRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheGroupPerformanceRequest generates requests for DboAPIGetCacheGroupPerformance
-func NewDboAPIGetCacheGroupPerformanceRequest(server string, id string, params *DboAPIGetCacheGroupPerformanceParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-performance", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, params.StartTime); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, params.EndTime); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "stepSeconds", runtime.ParamLocationQuery, params.StepSeconds); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if params.DatabaseId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "databaseId", runtime.ParamLocationQuery, *params.DatabaseId); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndpointName != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endpointName", runtime.ParamLocationQuery, *params.EndpointName); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Username != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "username", runtime.ParamLocationQuery, *params.Username); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Roxy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "roxy", runtime.ParamLocationQuery, *params.Roxy); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheGroupPerformanceSummaryRequest generates requests for DboAPIGetCacheGroupPerformanceSummary
-func NewDboAPIGetCacheGroupPerformanceSummaryRequest(server string, id string, params *DboAPIGetCacheGroupPerformanceSummaryParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/cache-performance/summary", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.MetricsRangeStart != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.start", runtime.ParamLocationQuery, *params.MetricsRangeStart); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.MetricsRangeEnd != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.end", runtime.ParamLocationQuery, *params.MetricsRangeEnd); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.DatabaseId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "databaseId", runtime.ParamLocationQuery, *params.DatabaseId); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndpointName != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endpointName", runtime.ParamLocationQuery, *params.EndpointName); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Username != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "username", runtime.ParamLocationQuery, *params.Username); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Roxy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "roxy", runtime.ParamLocationQuery, *params.Roxy); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheGroupMetricsFilterOptionsRequest generates requests for DboAPIGetCacheGroupMetricsFilterOptions
-func NewDboAPIGetCacheGroupMetricsFilterOptionsRequest(server string, id string, params *DboAPIGetCacheGroupMetricsFilterOptionsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/metrics-filter-options", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.TimeRangeStart != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "timeRange.start", runtime.ParamLocationQuery, *params.TimeRangeStart); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.TimeRangeEnd != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "timeRange.end", runtime.ParamLocationQuery, *params.TimeRangeEnd); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.DatabaseId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "databaseId", runtime.ParamLocationQuery, *params.DatabaseId); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheGroupOperationalMetricsRequest generates requests for DboAPIGetCacheGroupOperationalMetrics
-func NewDboAPIGetCacheGroupOperationalMetricsRequest(server string, id string, params *DboAPIGetCacheGroupOperationalMetricsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/operational-metrics", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.MetricsRangeStart != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.start", runtime.ParamLocationQuery, *params.MetricsRangeStart); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.MetricsRangeEnd != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "metricsRange.end", runtime.ParamLocationQuery, *params.MetricsRangeEnd); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "stepSeconds", runtime.ParamLocationQuery, params.StepSeconds); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if params.ConfigurationId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "configurationId", runtime.ParamLocationQuery, *params.ConfigurationId); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndpointName != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endpointName", runtime.ParamLocationQuery, *params.EndpointName); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Username != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "username", runtime.ParamLocationQuery, *params.Username); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetCacheGroupPoolingEligibilityRequest generates requests for DboAPIGetCacheGroupPoolingEligibility
-func NewDboAPIGetCacheGroupPoolingEligibilityRequest(server string, id string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "id", runtime.ParamLocationPath, id)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-groups/%s/pooling-eligibility", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIExchangeCacheStateRequest calls the generic DboAPIExchangeCacheState builder with application/json body
-func NewDboAPIExchangeCacheStateRequest(server string, cacheGroupId string, body DboAPIExchangeCacheStateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPIExchangeCacheStateRequestWithBody(server, cacheGroupId, "application/json", bodyReader)
-}
-
-// NewDboAPIExchangeCacheStateRequestWithBody generates requests for DboAPIExchangeCacheState with any type of body
-func NewDboAPIExchangeCacheStateRequestWithBody(server string, cacheGroupId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "cacheGroupId", runtime.ParamLocationPath, cacheGroupId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/cache-state-exchange/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPIGetDatabaseClusterRequest generates requests for DboAPIGetDatabaseCluster
-func NewDboAPIGetDatabaseClusterRequest(server string, clusterId string, params *DboAPIGetDatabaseClusterParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "clusterId", runtime.ParamLocationPath, clusterId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/db-clusters/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.StartTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, *params.StartTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, *params.EndTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIListDatabaseComponentsRequest generates requests for DboAPIListDatabaseComponents
-func NewDboAPIListDatabaseComponentsRequest(server string, params *DboAPIListDatabaseComponentsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/db-components")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.StartTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, *params.StartTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, *params.EndTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetDatabaseInstanceRequest generates requests for DboAPIGetDatabaseInstance
-func NewDboAPIGetDatabaseInstanceRequest(server string, instanceId string, params *DboAPIGetDatabaseInstanceParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "instanceId", runtime.ParamLocationPath, instanceId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/db-instances/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.StartTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, *params.StartTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.EndTime != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, *params.EndTime); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetDatabaseInstanceInfrastructureMetricsRequest generates requests for DboAPIGetDatabaseInstanceInfrastructureMetrics
-func NewDboAPIGetDatabaseInstanceInfrastructureMetricsRequest(server string, instanceId string, params *DboAPIGetDatabaseInstanceInfrastructureMetricsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "instanceId", runtime.ParamLocationPath, instanceId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/db-instances/%s/infrastructure-metrics", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "startTime", runtime.ParamLocationQuery, params.StartTime); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "endTime", runtime.ParamLocationQuery, params.EndTime); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "stepSeconds", runtime.ParamLocationQuery, params.StepSeconds); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPICreateRegistrationRequest calls the generic DboAPICreateRegistration builder with application/json body
-func NewDboAPICreateRegistrationRequest(server string, body DboAPICreateRegistrationJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPICreateRegistrationRequestWithBody(server, "application/json", bodyReader)
-}
-
-// NewDboAPICreateRegistrationRequestWithBody generates requests for DboAPICreateRegistration with any type of body
-func NewDboAPICreateRegistrationRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/registrations")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDboAPIGetRegistrationScriptRequest generates requests for DboAPIGetRegistrationScript
-func NewDboAPIGetRegistrationScriptRequest(server string, registrationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "registrationId", runtime.ParamLocationPath, registrationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/registrations/%s/script", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPIGetRegistrationStatusRequest generates requests for DboAPIGetRegistrationStatus
-func NewDboAPIGetRegistrationStatusRequest(server string, registrationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "registrationId", runtime.ParamLocationPath, registrationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/registrations/%s/status", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDboAPICreateRegistrationStatusUpdateRequest calls the generic DboAPICreateRegistrationStatusUpdate builder with application/json body
-func NewDboAPICreateRegistrationStatusUpdateRequest(server string, registrationId string, body DboAPICreateRegistrationStatusUpdateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDboAPICreateRegistrationStatusUpdateRequestWithBody(server, registrationId, "application/json", bodyReader)
-}
-
-// NewDboAPICreateRegistrationStatusUpdateRequestWithBody generates requests for DboAPICreateRegistrationStatusUpdate with any type of body
-func NewDboAPICreateRegistrationStatusUpdateRequestWithBody(server string, registrationId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "registrationId", runtime.ParamLocationPath, registrationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v1/dbo/registrations/%s/status", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -13348,7 +10331,7 @@ func NewExternalClusterAPIUpdateClusterTagsRequestWithBody(server string, cluste
 }
 
 // NewExternalClusterAPICreateClusterTokenRequest generates requests for ExternalClusterAPICreateClusterToken
-func NewExternalClusterAPICreateClusterTokenRequest(server string, clusterId string) (*http.Request, error) {
+func NewExternalClusterAPICreateClusterTokenRequest(server string, clusterId string, params *ExternalClusterAPICreateClusterTokenParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -13371,6 +10354,44 @@ func NewExternalClusterAPICreateClusterTokenRequest(server string, clusterId str
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.TokenType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "tokenType", runtime.ParamLocationQuery, *params.TokenType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Rotate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "rotate", runtime.ParamLocationQuery, *params.Rotate); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), nil)
@@ -14087,7 +11108,7 @@ func NewRbacServiceAPIGetGroupRequest(server string, organizationId string, id s
 }
 
 // NewUsersAPILeaveOrganizationRequest generates requests for UsersAPILeaveOrganization
-func NewUsersAPILeaveOrganizationRequest(server string, organizationId string) (*http.Request, error) {
+func NewUsersAPILeaveOrganizationRequest(server string, organizationId string, params *UsersAPILeaveOrganizationParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -14110,6 +11131,28 @@ func NewUsersAPILeaveOrganizationRequest(server string, organizationId string) (
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Product != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "product", runtime.ParamLocationQuery, *params.Product); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
@@ -14891,6 +11934,102 @@ func NewServiceAccountsAPIListServiceAccountsRequest(server string, organization
 
 		}
 
+		if params.ManagedBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "managedBy", runtime.ParamLocationQuery, *params.ManagedBy); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PermissionGroups != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "permissionGroups", runtime.ParamLocationQuery, *params.PermissionGroups); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Actions != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "actions", runtime.ParamLocationQuery, *params.Actions); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ScopeKind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "scopeKind", runtime.ParamLocationQuery, *params.ScopeKind); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ScopeClusterId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "scopeClusterId", runtime.ParamLocationQuery, *params.ScopeClusterId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.RoleId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "roleId", runtime.ParamLocationQuery, *params.RoleId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		queryURL.RawQuery = queryValues.Encode()
 	}
 
@@ -15447,6 +12586,67 @@ func NewServiceAccountsAPIGetServiceAccountKeyRequest(server string, organizatio
 	return req, nil
 }
 
+// NewServiceAccountsAPIRotateServiceAccountKeyRequest calls the generic ServiceAccountsAPIRotateServiceAccountKey builder with application/json body
+func NewServiceAccountsAPIRotateServiceAccountKeyRequest(server string, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewServiceAccountsAPIRotateServiceAccountKeyRequestWithBody(server, organizationId, serviceAccountId, keyId, "application/json", bodyReader)
+}
+
+// NewServiceAccountsAPIRotateServiceAccountKeyRequestWithBody generates requests for ServiceAccountsAPIRotateServiceAccountKey with any type of body
+func NewServiceAccountsAPIRotateServiceAccountKeyRequestWithBody(server string, organizationId string, serviceAccountId string, keyId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "serviceAccountId", runtime.ParamLocationPath, serviceAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "keyId", runtime.ParamLocationPath, keyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/organizations/%s/service-accounts/%s/keys/%s:rotate", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewUsersAPIRemoveOrganizationUsersRequest generates requests for UsersAPIRemoveOrganizationUsers
 func NewUsersAPIRemoveOrganizationUsersRequest(server string, organizationId string, params *UsersAPIRemoveOrganizationUsersParams) (*http.Request, error) {
 	var err error
@@ -15486,6 +12686,22 @@ func NewUsersAPIRemoveOrganizationUsersRequest(server string, organizationId str
 					queryValues.Add(k, v2)
 				}
 			}
+		}
+
+		if params.Product != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "product", runtime.ParamLocationQuery, *params.Product); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
 		}
 
 		queryURL.RawQuery = queryValues.Encode()
@@ -15560,6 +12776,22 @@ func NewUsersAPIListOrganizationUsersRequest(server string, organizationId strin
 
 		}
 
+		if params.Product != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "product", runtime.ParamLocationQuery, *params.Product); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		queryURL.RawQuery = queryValues.Encode()
 	}
 
@@ -15619,7 +12851,7 @@ func NewUsersAPIAddUserToOrganizationRequestWithBody(server string, organization
 }
 
 // NewUsersAPIRemoveUserFromOrganizationRequest generates requests for UsersAPIRemoveUserFromOrganization
-func NewUsersAPIRemoveUserFromOrganizationRequest(server string, organizationId string, userId string) (*http.Request, error) {
+func NewUsersAPIRemoveUserFromOrganizationRequest(server string, organizationId string, userId string, params *UsersAPIRemoveUserFromOrganizationParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -15649,6 +12881,28 @@ func NewUsersAPIRemoveUserFromOrganizationRequest(server string, organizationId 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Product != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "product", runtime.ParamLocationQuery, *params.Product); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
@@ -20058,6 +17312,60 @@ func NewWorkloadOptimizationAPIGetWorkloadScalingPolicyRequest(server string, cl
 	return req, nil
 }
 
+// NewWorkloadOptimizationAPIPatchWorkloadScalingPolicyRequest calls the generic WorkloadOptimizationAPIPatchWorkloadScalingPolicy builder with application/json body
+func NewWorkloadOptimizationAPIPatchWorkloadScalingPolicyRequest(server string, clusterId string, policyId string, body WorkloadOptimizationAPIPatchWorkloadScalingPolicyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewWorkloadOptimizationAPIPatchWorkloadScalingPolicyRequestWithBody(server, clusterId, policyId, "application/json", bodyReader)
+}
+
+// NewWorkloadOptimizationAPIPatchWorkloadScalingPolicyRequestWithBody generates requests for WorkloadOptimizationAPIPatchWorkloadScalingPolicy with any type of body
+func NewWorkloadOptimizationAPIPatchWorkloadScalingPolicyRequestWithBody(server string, clusterId string, policyId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "clusterId", runtime.ParamLocationPath, clusterId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "policyId", runtime.ParamLocationPath, policyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/workload-autoscaling/clusters/%s/policies/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewWorkloadOptimizationAPIUpdateWorkloadScalingPolicyRequest calls the generic WorkloadOptimizationAPIUpdateWorkloadScalingPolicy builder with application/json body
 func NewWorkloadOptimizationAPIUpdateWorkloadScalingPolicyRequest(server string, clusterId string, policyId string, body WorkloadOptimizationAPIUpdateWorkloadScalingPolicyJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -21293,6 +18601,22 @@ func NewWorkloadOptimizationAPIGetWorkloadRequest(server string, clusterId strin
 
 		}
 
+		if params.ScopeValue != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "scopeValue", runtime.ParamLocationQuery, *params.ScopeValue); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		queryURL.RawQuery = queryValues.Encode()
 	}
 
@@ -21455,6 +18779,97 @@ func NewWorkloadOptimizationAPIGetWorkloadRecommendationManifestRequest(server s
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewWorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsRequest generates requests for WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetrics
+func NewWorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsRequest(server string, clusterId string, workloadId string, params *WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "clusterId", runtime.ParamLocationPath, clusterId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "workloadId", runtime.ParamLocationPath, workloadId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/workload-autoscaling/clusters/%s/workloads/%s/scoped-recommendation-metrics", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "scopeValues", runtime.ParamLocationQuery, params.ScopeValues); err != nil {
+			return nil, err
+		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+			return nil, err
+		} else {
+			for k, v := range parsed {
+				for _, v2 := range v {
+					queryValues.Add(k, v2)
+				}
+			}
+		}
+
+		if params.FromTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fromTime", runtime.ParamLocationQuery, *params.FromTime); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ToTime != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "toTime", runtime.ParamLocationQuery, *params.ToTime); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -22310,6 +19725,11 @@ type ClientWithResponsesInterface interface {
 
 	AuthTokenAPIUpdateAuthTokenWithResponse(ctx context.Context, id string, body AuthTokenAPIUpdateAuthTokenJSONRequestBody) (*AuthTokenAPIUpdateAuthTokenResponse, error)
 
+	// AuthTokenAPIRotateAuthToken request  with any body
+	AuthTokenAPIRotateAuthTokenWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader) (*AuthTokenAPIRotateAuthTokenResponse, error)
+
+	AuthTokenAPIRotateAuthTokenWithResponse(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody) (*AuthTokenAPIRotateAuthTokenResponse, error)
+
 	// AllocationGroupAPIGetAllocationGroupCostTimedSummaries request
 	AllocationGroupAPIGetAllocationGroupCostTimedSummariesWithResponse(ctx context.Context, params *AllocationGroupAPIGetAllocationGroupCostTimedSummariesParams) (*AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse, error)
 
@@ -22352,132 +19772,6 @@ type ClientWithResponsesInterface interface {
 	AllocationGroupAPIUpdateAllocationGroupWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader) (*AllocationGroupAPIUpdateAllocationGroupResponse, error)
 
 	AllocationGroupAPIUpdateAllocationGroupWithResponse(ctx context.Context, id string, body AllocationGroupAPIUpdateAllocationGroupJSONRequestBody) (*AllocationGroupAPIUpdateAllocationGroupResponse, error)
-
-	// DboAPIListAccounts request
-	DboAPIListAccountsWithResponse(ctx context.Context) (*DboAPIListAccountsResponse, error)
-
-	// DboAPIListCacheGroups request
-	DboAPIListCacheGroupsWithResponse(ctx context.Context, params *DboAPIListCacheGroupsParams) (*DboAPIListCacheGroupsResponse, error)
-
-	// DboAPICreateCacheGroup request  with any body
-	DboAPICreateCacheGroupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader) (*DboAPICreateCacheGroupResponse, error)
-
-	DboAPICreateCacheGroupWithResponse(ctx context.Context, body DboAPICreateCacheGroupJSONRequestBody) (*DboAPICreateCacheGroupResponse, error)
-
-	// DboAPIListCacheConfigurations request
-	DboAPIListCacheConfigurationsWithResponse(ctx context.Context, groupId string, params *DboAPIListCacheConfigurationsParams) (*DboAPIListCacheConfigurationsResponse, error)
-
-	// DboAPICreateCacheConfiguration request  with any body
-	DboAPICreateCacheConfigurationWithBodyWithResponse(ctx context.Context, groupId string, contentType string, body io.Reader) (*DboAPICreateCacheConfigurationResponse, error)
-
-	DboAPICreateCacheConfigurationWithResponse(ctx context.Context, groupId string, body DboAPICreateCacheConfigurationJSONRequestBody) (*DboAPICreateCacheConfigurationResponse, error)
-
-	// DboAPIGetCacheEfficiency request
-	DboAPIGetCacheEfficiencyWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheEfficiencyParams) (*DboAPIGetCacheEfficiencyResponse, error)
-
-	// DboAPIGetCacheQueries request
-	DboAPIGetCacheQueriesWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheQueriesParams) (*DboAPIGetCacheQueriesResponse, error)
-
-	// DboAPIGetCacheQuery request
-	DboAPIGetCacheQueryWithResponse(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryParams) (*DboAPIGetCacheQueryResponse, error)
-
-	// DboAPIGetCacheQueryInsights request
-	DboAPIGetCacheQueryInsightsWithResponse(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryInsightsParams) (*DboAPIGetCacheQueryInsightsResponse, error)
-
-	// DboAPIGetCacheQueryTemplate request
-	DboAPIGetCacheQueryTemplateWithResponse(ctx context.Context, groupId string, cacheId string, templateHash string) (*DboAPIGetCacheQueryTemplateResponse, error)
-
-	// DboAPIListCacheTTLs request
-	DboAPIListCacheTTLsWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIListCacheTTLsParams) (*DboAPIListCacheTTLsResponse, error)
-
-	// DboAPIDeleteCacheTTL request
-	DboAPIDeleteCacheTTLWithResponse(ctx context.Context, groupId string, cacheId string, id string) (*DboAPIDeleteCacheTTLResponse, error)
-
-	// DboAPIUpdateCacheTTL request  with any body
-	DboAPIUpdateCacheTTLWithBodyWithResponse(ctx context.Context, groupId string, cacheId string, id string, contentType string, body io.Reader) (*DboAPIUpdateCacheTTLResponse, error)
-
-	DboAPIUpdateCacheTTLWithResponse(ctx context.Context, groupId string, cacheId string, id string, body DboAPIUpdateCacheTTLJSONRequestBody) (*DboAPIUpdateCacheTTLResponse, error)
-
-	// DboAPIGetCacheSummary request
-	DboAPIGetCacheSummaryWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheSummaryParams) (*DboAPIGetCacheSummaryResponse, error)
-
-	// DboAPIGetCacheConfiguration request
-	DboAPIGetCacheConfigurationWithResponse(ctx context.Context, groupId string, databaseName string) (*DboAPIGetCacheConfigurationResponse, error)
-
-	// DboAPIDeleteCacheConfiguration request
-	DboAPIDeleteCacheConfigurationWithResponse(ctx context.Context, groupId string, id string, params *DboAPIDeleteCacheConfigurationParams) (*DboAPIDeleteCacheConfigurationResponse, error)
-
-	// DboAPIUpdateCacheConfiguration request  with any body
-	DboAPIUpdateCacheConfigurationWithBodyWithResponse(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, contentType string, body io.Reader) (*DboAPIUpdateCacheConfigurationResponse, error)
-
-	DboAPIUpdateCacheConfigurationWithResponse(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, body DboAPIUpdateCacheConfigurationJSONRequestBody) (*DboAPIUpdateCacheConfigurationResponse, error)
-
-	// DboAPICreateCacheTTL request  with any body
-	DboAPICreateCacheTTLWithBodyWithResponse(ctx context.Context, groupId string, id string, contentType string, body io.Reader) (*DboAPICreateCacheTTLResponse, error)
-
-	DboAPICreateCacheTTLWithResponse(ctx context.Context, groupId string, id string, body DboAPICreateCacheTTLJSONRequestBody) (*DboAPICreateCacheTTLResponse, error)
-
-	// DboAPICreateCacheDiagnosticUploadURL request
-	DboAPICreateCacheDiagnosticUploadURLWithResponse(ctx context.Context, groupId string) (*DboAPICreateCacheDiagnosticUploadURLResponse, error)
-
-	// DboAPIDeleteCacheGroup request
-	DboAPIDeleteCacheGroupWithResponse(ctx context.Context, id string, params *DboAPIDeleteCacheGroupParams) (*DboAPIDeleteCacheGroupResponse, error)
-
-	// DboAPIGetCacheGroup request
-	DboAPIGetCacheGroupWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupParams) (*DboAPIGetCacheGroupResponse, error)
-
-	// DboAPIUpdateCacheGroup request  with any body
-	DboAPIUpdateCacheGroupWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader) (*DboAPIUpdateCacheGroupResponse, error)
-
-	DboAPIUpdateCacheGroupWithResponse(ctx context.Context, id string, body DboAPIUpdateCacheGroupJSONRequestBody) (*DboAPIUpdateCacheGroupResponse, error)
-
-	// DboAPIGetCacheGroupPerformance request
-	DboAPIGetCacheGroupPerformanceWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceParams) (*DboAPIGetCacheGroupPerformanceResponse, error)
-
-	// DboAPIGetCacheGroupPerformanceSummary request
-	DboAPIGetCacheGroupPerformanceSummaryWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceSummaryParams) (*DboAPIGetCacheGroupPerformanceSummaryResponse, error)
-
-	// DboAPIGetCacheGroupMetricsFilterOptions request
-	DboAPIGetCacheGroupMetricsFilterOptionsWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupMetricsFilterOptionsParams) (*DboAPIGetCacheGroupMetricsFilterOptionsResponse, error)
-
-	// DboAPIGetCacheGroupOperationalMetrics request
-	DboAPIGetCacheGroupOperationalMetricsWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupOperationalMetricsParams) (*DboAPIGetCacheGroupOperationalMetricsResponse, error)
-
-	// DboAPIGetCacheGroupPoolingEligibility request
-	DboAPIGetCacheGroupPoolingEligibilityWithResponse(ctx context.Context, id string) (*DboAPIGetCacheGroupPoolingEligibilityResponse, error)
-
-	// DboAPIExchangeCacheState request  with any body
-	DboAPIExchangeCacheStateWithBodyWithResponse(ctx context.Context, cacheGroupId string, contentType string, body io.Reader) (*DboAPIExchangeCacheStateResponse, error)
-
-	DboAPIExchangeCacheStateWithResponse(ctx context.Context, cacheGroupId string, body DboAPIExchangeCacheStateJSONRequestBody) (*DboAPIExchangeCacheStateResponse, error)
-
-	// DboAPIGetDatabaseCluster request
-	DboAPIGetDatabaseClusterWithResponse(ctx context.Context, clusterId string, params *DboAPIGetDatabaseClusterParams) (*DboAPIGetDatabaseClusterResponse, error)
-
-	// DboAPIListDatabaseComponents request
-	DboAPIListDatabaseComponentsWithResponse(ctx context.Context, params *DboAPIListDatabaseComponentsParams) (*DboAPIListDatabaseComponentsResponse, error)
-
-	// DboAPIGetDatabaseInstance request
-	DboAPIGetDatabaseInstanceWithResponse(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceParams) (*DboAPIGetDatabaseInstanceResponse, error)
-
-	// DboAPIGetDatabaseInstanceInfrastructureMetrics request
-	DboAPIGetDatabaseInstanceInfrastructureMetricsWithResponse(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceInfrastructureMetricsParams) (*DboAPIGetDatabaseInstanceInfrastructureMetricsResponse, error)
-
-	// DboAPICreateRegistration request  with any body
-	DboAPICreateRegistrationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader) (*DboAPICreateRegistrationResponse, error)
-
-	DboAPICreateRegistrationWithResponse(ctx context.Context, body DboAPICreateRegistrationJSONRequestBody) (*DboAPICreateRegistrationResponse, error)
-
-	// DboAPIGetRegistrationScript request
-	DboAPIGetRegistrationScriptWithResponse(ctx context.Context, registrationId string) (*DboAPIGetRegistrationScriptResponse, error)
-
-	// DboAPIGetRegistrationStatus request
-	DboAPIGetRegistrationStatusWithResponse(ctx context.Context, registrationId string) (*DboAPIGetRegistrationStatusResponse, error)
-
-	// DboAPICreateRegistrationStatusUpdate request  with any body
-	DboAPICreateRegistrationStatusUpdateWithBodyWithResponse(ctx context.Context, registrationId string, contentType string, body io.Reader) (*DboAPICreateRegistrationStatusUpdateResponse, error)
-
-	DboAPICreateRegistrationStatusUpdateWithResponse(ctx context.Context, registrationId string, body DboAPICreateRegistrationStatusUpdateJSONRequestBody) (*DboAPICreateRegistrationStatusUpdateResponse, error)
 
 	// InventoryAPIListInstanceTypeNames request
 	InventoryAPIListInstanceTypeNamesWithResponse(ctx context.Context, params *InventoryAPIListInstanceTypeNamesParams) (*InventoryAPIListInstanceTypeNamesResponse, error)
@@ -22716,7 +20010,7 @@ type ClientWithResponsesInterface interface {
 	ExternalClusterAPIUpdateClusterTagsWithResponse(ctx context.Context, clusterId string, body ExternalClusterAPIUpdateClusterTagsJSONRequestBody) (*ExternalClusterAPIUpdateClusterTagsResponse, error)
 
 	// ExternalClusterAPICreateClusterToken request
-	ExternalClusterAPICreateClusterTokenWithResponse(ctx context.Context, clusterId string) (*ExternalClusterAPICreateClusterTokenResponse, error)
+	ExternalClusterAPICreateClusterTokenWithResponse(ctx context.Context, clusterId string, params *ExternalClusterAPICreateClusterTokenParams) (*ExternalClusterAPICreateClusterTokenResponse, error)
 
 	// NodeConfigurationAPIListMaxPodsPresets request
 	NodeConfigurationAPIListMaxPodsPresetsWithResponse(ctx context.Context) (*NodeConfigurationAPIListMaxPodsPresetsResponse, error)
@@ -22782,7 +20076,7 @@ type ClientWithResponsesInterface interface {
 	RbacServiceAPIGetGroupWithResponse(ctx context.Context, organizationId string, id string) (*RbacServiceAPIGetGroupResponse, error)
 
 	// UsersAPILeaveOrganization request
-	UsersAPILeaveOrganizationWithResponse(ctx context.Context, organizationId string) (*UsersAPILeaveOrganizationResponse, error)
+	UsersAPILeaveOrganizationWithResponse(ctx context.Context, organizationId string, params *UsersAPILeaveOrganizationParams) (*UsersAPILeaveOrganizationResponse, error)
 
 	// InventoryAPIGetReservations request
 	InventoryAPIGetReservationsWithResponse(ctx context.Context, organizationId string) (*InventoryAPIGetReservationsResponse, error)
@@ -22869,6 +20163,11 @@ type ClientWithResponsesInterface interface {
 	// ServiceAccountsAPIGetServiceAccountKey request
 	ServiceAccountsAPIGetServiceAccountKeyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, keyId string) (*ServiceAccountsAPIGetServiceAccountKeyResponse, error)
 
+	// ServiceAccountsAPIRotateServiceAccountKey request  with any body
+	ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, keyId string, contentType string, body io.Reader) (*ServiceAccountsAPIRotateServiceAccountKeyResponse, error)
+
+	ServiceAccountsAPIRotateServiceAccountKeyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody) (*ServiceAccountsAPIRotateServiceAccountKeyResponse, error)
+
 	// UsersAPIRemoveOrganizationUsers request
 	UsersAPIRemoveOrganizationUsersWithResponse(ctx context.Context, organizationId string, params *UsersAPIRemoveOrganizationUsersParams) (*UsersAPIRemoveOrganizationUsersResponse, error)
 
@@ -22881,7 +20180,7 @@ type ClientWithResponsesInterface interface {
 	UsersAPIAddUserToOrganizationWithResponse(ctx context.Context, organizationId string, body UsersAPIAddUserToOrganizationJSONRequestBody) (*UsersAPIAddUserToOrganizationResponse, error)
 
 	// UsersAPIRemoveUserFromOrganization request
-	UsersAPIRemoveUserFromOrganizationWithResponse(ctx context.Context, organizationId string, userId string) (*UsersAPIRemoveUserFromOrganizationResponse, error)
+	UsersAPIRemoveUserFromOrganizationWithResponse(ctx context.Context, organizationId string, userId string, params *UsersAPIRemoveUserFromOrganizationParams) (*UsersAPIRemoveUserFromOrganizationResponse, error)
 
 	// UsersAPIListUserGroups request
 	UsersAPIListUserGroupsWithResponse(ctx context.Context, organizationId string, userId string) (*UsersAPIListUserGroupsResponse, error)
@@ -23151,6 +20450,11 @@ type ClientWithResponsesInterface interface {
 	// WorkloadOptimizationAPIGetWorkloadScalingPolicy request
 	WorkloadOptimizationAPIGetWorkloadScalingPolicyWithResponse(ctx context.Context, clusterId string, policyId string) (*WorkloadOptimizationAPIGetWorkloadScalingPolicyResponse, error)
 
+	// WorkloadOptimizationAPIPatchWorkloadScalingPolicy request  with any body
+	WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithBodyWithResponse(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader) (*WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse, error)
+
+	WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithResponse(ctx context.Context, clusterId string, policyId string, body WorkloadOptimizationAPIPatchWorkloadScalingPolicyJSONRequestBody) (*WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse, error)
+
 	// WorkloadOptimizationAPIUpdateWorkloadScalingPolicy request  with any body
 	WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithBodyWithResponse(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader) (*WorkloadOptimizationAPIUpdateWorkloadScalingPolicyResponse, error)
 
@@ -23205,6 +20509,9 @@ type ClientWithResponsesInterface interface {
 
 	// WorkloadOptimizationAPIGetWorkloadRecommendationManifest request
 	WorkloadOptimizationAPIGetWorkloadRecommendationManifestWithResponse(ctx context.Context, clusterId string, workloadId string) (*WorkloadOptimizationAPIGetWorkloadRecommendationManifestResponse, error)
+
+	// WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetrics request
+	WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsWithResponse(ctx context.Context, clusterId string, workloadId string, params *WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsParams) (*WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse, error)
 
 	// WorkloadOptimizationAPIGetWorkloadSpec request
 	WorkloadOptimizationAPIGetWorkloadSpecWithResponse(ctx context.Context, clusterId string, workloadId string) (*WorkloadOptimizationAPIGetWorkloadSpecResponse, error)
@@ -23613,6 +20920,36 @@ func (r AuthTokenAPIUpdateAuthTokenResponse) GetBody() []byte {
 
 // TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
+type AuthTokenAPIRotateAuthTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CastaiAuthtokenV1beta1AuthToken
+}
+
+// Status returns HTTPResponse.Status
+func (r AuthTokenAPIRotateAuthTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AuthTokenAPIRotateAuthTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r AuthTokenAPIRotateAuthTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -23998,1086 +21335,6 @@ func (r AllocationGroupAPIUpdateAllocationGroupResponse) StatusCode() int {
 // TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 // Body returns body of byte array
 func (r AllocationGroupAPIUpdateAllocationGroupResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIListAccountsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *[]DboV1Account
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIListAccountsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIListAccountsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIListAccountsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIListCacheGroupsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1ListCacheGroupsResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIListCacheGroupsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIListCacheGroupsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIListCacheGroupsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPICreateCacheGroupResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CacheGroup
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPICreateCacheGroupResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPICreateCacheGroupResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPICreateCacheGroupResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIListCacheConfigurationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1ListCacheConfigurationsResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIListCacheConfigurationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIListCacheConfigurationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIListCacheConfigurationsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPICreateCacheConfigurationResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CacheConfiguration
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPICreateCacheConfigurationResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPICreateCacheConfigurationResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPICreateCacheConfigurationResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheEfficiencyResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheEfficiencyResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheEfficiencyResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheEfficiencyResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheEfficiencyResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheQueriesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheQueriesResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheQueriesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheQueriesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheQueriesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheQueryResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CacheQuery
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheQueryResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheQueryResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheQueryResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheQueryInsightsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheQueryInsightsResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheQueryInsightsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheQueryInsightsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheQueryInsightsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheQueryTemplateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheQueryTemplateResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheQueryTemplateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheQueryTemplateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheQueryTemplateResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIListCacheTTLsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1ListCacheTTLsResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIListCacheTTLsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIListCacheTTLsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIListCacheTTLsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIDeleteCacheTTLResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1DeleteCacheTTLResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIDeleteCacheTTLResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIDeleteCacheTTLResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIDeleteCacheTTLResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIUpdateCacheTTLResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1TTLConfiguration
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIUpdateCacheTTLResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIUpdateCacheTTLResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIUpdateCacheTTLResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheSummaryResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheSummaryResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheSummaryResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheSummaryResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheSummaryResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheConfigurationResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheConfigurationResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheConfigurationResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheConfigurationResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheConfigurationResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIDeleteCacheConfigurationResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1DeleteCacheConfigurationResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIDeleteCacheConfigurationResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIDeleteCacheConfigurationResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIDeleteCacheConfigurationResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIUpdateCacheConfigurationResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CacheConfiguration
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIUpdateCacheConfigurationResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIUpdateCacheConfigurationResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIUpdateCacheConfigurationResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPICreateCacheTTLResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1TTLConfiguration
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPICreateCacheTTLResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPICreateCacheTTLResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPICreateCacheTTLResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPICreateCacheDiagnosticUploadURLResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CreateCacheDiagnosticUploadURLResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPICreateCacheDiagnosticUploadURLResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPICreateCacheDiagnosticUploadURLResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPICreateCacheDiagnosticUploadURLResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIDeleteCacheGroupResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1DeleteCacheGroupResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIDeleteCacheGroupResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIDeleteCacheGroupResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIDeleteCacheGroupResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheGroupResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CacheGroup
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheGroupResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheGroupResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheGroupResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIUpdateCacheGroupResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CacheGroup
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIUpdateCacheGroupResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIUpdateCacheGroupResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIUpdateCacheGroupResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheGroupPerformanceResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheGroupPerformanceResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheGroupPerformanceResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheGroupPerformanceResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheGroupPerformanceResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheGroupPerformanceSummaryResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheGroupPerformanceSummaryResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheGroupPerformanceSummaryResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheGroupPerformanceSummaryResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheGroupPerformanceSummaryResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheGroupMetricsFilterOptionsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheGroupMetricsFilterOptionsResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheGroupMetricsFilterOptionsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheGroupMetricsFilterOptionsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheGroupMetricsFilterOptionsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheGroupOperationalMetricsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheGroupOperationalMetricsResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheGroupOperationalMetricsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheGroupOperationalMetricsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheGroupOperationalMetricsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetCacheGroupPoolingEligibilityResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1GetCacheGroupPoolingEligibilityResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetCacheGroupPoolingEligibilityResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetCacheGroupPoolingEligibilityResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetCacheGroupPoolingEligibilityResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIExchangeCacheStateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1ExchangeCacheStateResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIExchangeCacheStateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIExchangeCacheStateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIExchangeCacheStateResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetDatabaseClusterResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1DatabaseCluster
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetDatabaseClusterResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetDatabaseClusterResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetDatabaseClusterResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIListDatabaseComponentsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1ListDatabaseComponentsResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIListDatabaseComponentsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIListDatabaseComponentsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIListDatabaseComponentsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetDatabaseInstanceResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1DatabaseInstance
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetDatabaseInstanceResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetDatabaseInstanceResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetDatabaseInstanceResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetDatabaseInstanceInfrastructureMetricsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *[]DboV1InstanceMetrics
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetDatabaseInstanceInfrastructureMetricsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetDatabaseInstanceInfrastructureMetricsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetDatabaseInstanceInfrastructureMetricsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPICreateRegistrationResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1Registration
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPICreateRegistrationResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPICreateRegistrationResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPICreateRegistrationResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetRegistrationScriptResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *GoogleApiHttpBody
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetRegistrationScriptResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetRegistrationScriptResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetRegistrationScriptResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPIGetRegistrationStatusResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1RegistrationStatusUpdate
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPIGetRegistrationStatusResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPIGetRegistrationStatusResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPIGetRegistrationStatusResponse) GetBody() []byte {
-	return r.Body
-}
-
-// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-
-type DboAPICreateRegistrationStatusUpdateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DboV1CreateRegistrationStatusUpdateResponse
-}
-
-// Status returns HTTPResponse.Status
-func (r DboAPICreateRegistrationStatusUpdateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DboAPICreateRegistrationStatusUpdateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
-// Body returns body of byte array
-func (r DboAPICreateRegistrationStatusUpdateResponse) GetBody() []byte {
 	return r.Body
 }
 
@@ -28205,6 +24462,37 @@ func (r ServiceAccountsAPIGetServiceAccountKeyResponse) GetBody() []byte {
 
 // TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
+type ServiceAccountsAPIRotateServiceAccountKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse
+	JSON201      *CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsAPIRotateServiceAccountKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsAPIRotateServiceAccountKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ServiceAccountsAPIRotateServiceAccountKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type UsersAPIRemoveOrganizationUsersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -30482,6 +26770,36 @@ func (r WorkloadOptimizationAPIGetWorkloadScalingPolicyResponse) GetBody() []byt
 
 // TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
+type WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WorkloadoptimizationV1WorkloadScalingPolicy
+}
+
+// Status returns HTTPResponse.Status
+func (r WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type WorkloadOptimizationAPIUpdateWorkloadScalingPolicyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -30992,6 +27310,36 @@ func (r WorkloadOptimizationAPIGetWorkloadRecommendationManifestResponse) GetBod
 
 // TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
+type WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WorkloadoptimizationV1GetWorkloadScopedRecommendationMetricsResponse
+}
+
+// Status returns HTTPResponse.Status
+func (r WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type WorkloadOptimizationAPIGetWorkloadSpecResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -31440,6 +27788,23 @@ func (c *ClientWithResponses) AuthTokenAPIUpdateAuthTokenWithResponse(ctx contex
 	return ParseAuthTokenAPIUpdateAuthTokenResponse(rsp)
 }
 
+// AuthTokenAPIRotateAuthTokenWithBodyWithResponse request with arbitrary body returning *AuthTokenAPIRotateAuthTokenResponse
+func (c *ClientWithResponses) AuthTokenAPIRotateAuthTokenWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader) (*AuthTokenAPIRotateAuthTokenResponse, error) {
+	rsp, err := c.AuthTokenAPIRotateAuthTokenWithBody(ctx, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthTokenAPIRotateAuthTokenResponse(rsp)
+}
+
+func (c *ClientWithResponses) AuthTokenAPIRotateAuthTokenWithResponse(ctx context.Context, id string, body AuthTokenAPIRotateAuthTokenJSONRequestBody) (*AuthTokenAPIRotateAuthTokenResponse, error) {
+	rsp, err := c.AuthTokenAPIRotateAuthToken(ctx, id, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAuthTokenAPIRotateAuthTokenResponse(rsp)
+}
+
 // AllocationGroupAPIGetAllocationGroupCostTimedSummariesWithResponse request returning *AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse
 func (c *ClientWithResponses) AllocationGroupAPIGetAllocationGroupCostTimedSummariesWithResponse(ctx context.Context, params *AllocationGroupAPIGetAllocationGroupCostTimedSummariesParams) (*AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse, error) {
 	rsp, err := c.AllocationGroupAPIGetAllocationGroupCostTimedSummaries(ctx, params)
@@ -31571,402 +27936,6 @@ func (c *ClientWithResponses) AllocationGroupAPIUpdateAllocationGroupWithRespons
 		return nil, err
 	}
 	return ParseAllocationGroupAPIUpdateAllocationGroupResponse(rsp)
-}
-
-// DboAPIListAccountsWithResponse request returning *DboAPIListAccountsResponse
-func (c *ClientWithResponses) DboAPIListAccountsWithResponse(ctx context.Context) (*DboAPIListAccountsResponse, error) {
-	rsp, err := c.DboAPIListAccounts(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIListAccountsResponse(rsp)
-}
-
-// DboAPIListCacheGroupsWithResponse request returning *DboAPIListCacheGroupsResponse
-func (c *ClientWithResponses) DboAPIListCacheGroupsWithResponse(ctx context.Context, params *DboAPIListCacheGroupsParams) (*DboAPIListCacheGroupsResponse, error) {
-	rsp, err := c.DboAPIListCacheGroups(ctx, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIListCacheGroupsResponse(rsp)
-}
-
-// DboAPICreateCacheGroupWithBodyWithResponse request with arbitrary body returning *DboAPICreateCacheGroupResponse
-func (c *ClientWithResponses) DboAPICreateCacheGroupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader) (*DboAPICreateCacheGroupResponse, error) {
-	rsp, err := c.DboAPICreateCacheGroupWithBody(ctx, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateCacheGroupResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPICreateCacheGroupWithResponse(ctx context.Context, body DboAPICreateCacheGroupJSONRequestBody) (*DboAPICreateCacheGroupResponse, error) {
-	rsp, err := c.DboAPICreateCacheGroup(ctx, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateCacheGroupResponse(rsp)
-}
-
-// DboAPIListCacheConfigurationsWithResponse request returning *DboAPIListCacheConfigurationsResponse
-func (c *ClientWithResponses) DboAPIListCacheConfigurationsWithResponse(ctx context.Context, groupId string, params *DboAPIListCacheConfigurationsParams) (*DboAPIListCacheConfigurationsResponse, error) {
-	rsp, err := c.DboAPIListCacheConfigurations(ctx, groupId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIListCacheConfigurationsResponse(rsp)
-}
-
-// DboAPICreateCacheConfigurationWithBodyWithResponse request with arbitrary body returning *DboAPICreateCacheConfigurationResponse
-func (c *ClientWithResponses) DboAPICreateCacheConfigurationWithBodyWithResponse(ctx context.Context, groupId string, contentType string, body io.Reader) (*DboAPICreateCacheConfigurationResponse, error) {
-	rsp, err := c.DboAPICreateCacheConfigurationWithBody(ctx, groupId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateCacheConfigurationResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPICreateCacheConfigurationWithResponse(ctx context.Context, groupId string, body DboAPICreateCacheConfigurationJSONRequestBody) (*DboAPICreateCacheConfigurationResponse, error) {
-	rsp, err := c.DboAPICreateCacheConfiguration(ctx, groupId, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateCacheConfigurationResponse(rsp)
-}
-
-// DboAPIGetCacheEfficiencyWithResponse request returning *DboAPIGetCacheEfficiencyResponse
-func (c *ClientWithResponses) DboAPIGetCacheEfficiencyWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheEfficiencyParams) (*DboAPIGetCacheEfficiencyResponse, error) {
-	rsp, err := c.DboAPIGetCacheEfficiency(ctx, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheEfficiencyResponse(rsp)
-}
-
-// DboAPIGetCacheQueriesWithResponse request returning *DboAPIGetCacheQueriesResponse
-func (c *ClientWithResponses) DboAPIGetCacheQueriesWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheQueriesParams) (*DboAPIGetCacheQueriesResponse, error) {
-	rsp, err := c.DboAPIGetCacheQueries(ctx, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheQueriesResponse(rsp)
-}
-
-// DboAPIGetCacheQueryWithResponse request returning *DboAPIGetCacheQueryResponse
-func (c *ClientWithResponses) DboAPIGetCacheQueryWithResponse(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryParams) (*DboAPIGetCacheQueryResponse, error) {
-	rsp, err := c.DboAPIGetCacheQuery(ctx, groupId, cacheId, templateHash, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheQueryResponse(rsp)
-}
-
-// DboAPIGetCacheQueryInsightsWithResponse request returning *DboAPIGetCacheQueryInsightsResponse
-func (c *ClientWithResponses) DboAPIGetCacheQueryInsightsWithResponse(ctx context.Context, groupId string, cacheId string, templateHash string, params *DboAPIGetCacheQueryInsightsParams) (*DboAPIGetCacheQueryInsightsResponse, error) {
-	rsp, err := c.DboAPIGetCacheQueryInsights(ctx, groupId, cacheId, templateHash, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheQueryInsightsResponse(rsp)
-}
-
-// DboAPIGetCacheQueryTemplateWithResponse request returning *DboAPIGetCacheQueryTemplateResponse
-func (c *ClientWithResponses) DboAPIGetCacheQueryTemplateWithResponse(ctx context.Context, groupId string, cacheId string, templateHash string) (*DboAPIGetCacheQueryTemplateResponse, error) {
-	rsp, err := c.DboAPIGetCacheQueryTemplate(ctx, groupId, cacheId, templateHash)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheQueryTemplateResponse(rsp)
-}
-
-// DboAPIListCacheTTLsWithResponse request returning *DboAPIListCacheTTLsResponse
-func (c *ClientWithResponses) DboAPIListCacheTTLsWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIListCacheTTLsParams) (*DboAPIListCacheTTLsResponse, error) {
-	rsp, err := c.DboAPIListCacheTTLs(ctx, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIListCacheTTLsResponse(rsp)
-}
-
-// DboAPIDeleteCacheTTLWithResponse request returning *DboAPIDeleteCacheTTLResponse
-func (c *ClientWithResponses) DboAPIDeleteCacheTTLWithResponse(ctx context.Context, groupId string, cacheId string, id string) (*DboAPIDeleteCacheTTLResponse, error) {
-	rsp, err := c.DboAPIDeleteCacheTTL(ctx, groupId, cacheId, id)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIDeleteCacheTTLResponse(rsp)
-}
-
-// DboAPIUpdateCacheTTLWithBodyWithResponse request with arbitrary body returning *DboAPIUpdateCacheTTLResponse
-func (c *ClientWithResponses) DboAPIUpdateCacheTTLWithBodyWithResponse(ctx context.Context, groupId string, cacheId string, id string, contentType string, body io.Reader) (*DboAPIUpdateCacheTTLResponse, error) {
-	rsp, err := c.DboAPIUpdateCacheTTLWithBody(ctx, groupId, cacheId, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIUpdateCacheTTLResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPIUpdateCacheTTLWithResponse(ctx context.Context, groupId string, cacheId string, id string, body DboAPIUpdateCacheTTLJSONRequestBody) (*DboAPIUpdateCacheTTLResponse, error) {
-	rsp, err := c.DboAPIUpdateCacheTTL(ctx, groupId, cacheId, id, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIUpdateCacheTTLResponse(rsp)
-}
-
-// DboAPIGetCacheSummaryWithResponse request returning *DboAPIGetCacheSummaryResponse
-func (c *ClientWithResponses) DboAPIGetCacheSummaryWithResponse(ctx context.Context, groupId string, cacheId string, params *DboAPIGetCacheSummaryParams) (*DboAPIGetCacheSummaryResponse, error) {
-	rsp, err := c.DboAPIGetCacheSummary(ctx, groupId, cacheId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheSummaryResponse(rsp)
-}
-
-// DboAPIGetCacheConfigurationWithResponse request returning *DboAPIGetCacheConfigurationResponse
-func (c *ClientWithResponses) DboAPIGetCacheConfigurationWithResponse(ctx context.Context, groupId string, databaseName string) (*DboAPIGetCacheConfigurationResponse, error) {
-	rsp, err := c.DboAPIGetCacheConfiguration(ctx, groupId, databaseName)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheConfigurationResponse(rsp)
-}
-
-// DboAPIDeleteCacheConfigurationWithResponse request returning *DboAPIDeleteCacheConfigurationResponse
-func (c *ClientWithResponses) DboAPIDeleteCacheConfigurationWithResponse(ctx context.Context, groupId string, id string, params *DboAPIDeleteCacheConfigurationParams) (*DboAPIDeleteCacheConfigurationResponse, error) {
-	rsp, err := c.DboAPIDeleteCacheConfiguration(ctx, groupId, id, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIDeleteCacheConfigurationResponse(rsp)
-}
-
-// DboAPIUpdateCacheConfigurationWithBodyWithResponse request with arbitrary body returning *DboAPIUpdateCacheConfigurationResponse
-func (c *ClientWithResponses) DboAPIUpdateCacheConfigurationWithBodyWithResponse(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, contentType string, body io.Reader) (*DboAPIUpdateCacheConfigurationResponse, error) {
-	rsp, err := c.DboAPIUpdateCacheConfigurationWithBody(ctx, groupId, id, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIUpdateCacheConfigurationResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPIUpdateCacheConfigurationWithResponse(ctx context.Context, groupId string, id string, params *DboAPIUpdateCacheConfigurationParams, body DboAPIUpdateCacheConfigurationJSONRequestBody) (*DboAPIUpdateCacheConfigurationResponse, error) {
-	rsp, err := c.DboAPIUpdateCacheConfiguration(ctx, groupId, id, params, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIUpdateCacheConfigurationResponse(rsp)
-}
-
-// DboAPICreateCacheTTLWithBodyWithResponse request with arbitrary body returning *DboAPICreateCacheTTLResponse
-func (c *ClientWithResponses) DboAPICreateCacheTTLWithBodyWithResponse(ctx context.Context, groupId string, id string, contentType string, body io.Reader) (*DboAPICreateCacheTTLResponse, error) {
-	rsp, err := c.DboAPICreateCacheTTLWithBody(ctx, groupId, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateCacheTTLResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPICreateCacheTTLWithResponse(ctx context.Context, groupId string, id string, body DboAPICreateCacheTTLJSONRequestBody) (*DboAPICreateCacheTTLResponse, error) {
-	rsp, err := c.DboAPICreateCacheTTL(ctx, groupId, id, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateCacheTTLResponse(rsp)
-}
-
-// DboAPICreateCacheDiagnosticUploadURLWithResponse request returning *DboAPICreateCacheDiagnosticUploadURLResponse
-func (c *ClientWithResponses) DboAPICreateCacheDiagnosticUploadURLWithResponse(ctx context.Context, groupId string) (*DboAPICreateCacheDiagnosticUploadURLResponse, error) {
-	rsp, err := c.DboAPICreateCacheDiagnosticUploadURL(ctx, groupId)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateCacheDiagnosticUploadURLResponse(rsp)
-}
-
-// DboAPIDeleteCacheGroupWithResponse request returning *DboAPIDeleteCacheGroupResponse
-func (c *ClientWithResponses) DboAPIDeleteCacheGroupWithResponse(ctx context.Context, id string, params *DboAPIDeleteCacheGroupParams) (*DboAPIDeleteCacheGroupResponse, error) {
-	rsp, err := c.DboAPIDeleteCacheGroup(ctx, id, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIDeleteCacheGroupResponse(rsp)
-}
-
-// DboAPIGetCacheGroupWithResponse request returning *DboAPIGetCacheGroupResponse
-func (c *ClientWithResponses) DboAPIGetCacheGroupWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupParams) (*DboAPIGetCacheGroupResponse, error) {
-	rsp, err := c.DboAPIGetCacheGroup(ctx, id, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheGroupResponse(rsp)
-}
-
-// DboAPIUpdateCacheGroupWithBodyWithResponse request with arbitrary body returning *DboAPIUpdateCacheGroupResponse
-func (c *ClientWithResponses) DboAPIUpdateCacheGroupWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader) (*DboAPIUpdateCacheGroupResponse, error) {
-	rsp, err := c.DboAPIUpdateCacheGroupWithBody(ctx, id, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIUpdateCacheGroupResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPIUpdateCacheGroupWithResponse(ctx context.Context, id string, body DboAPIUpdateCacheGroupJSONRequestBody) (*DboAPIUpdateCacheGroupResponse, error) {
-	rsp, err := c.DboAPIUpdateCacheGroup(ctx, id, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIUpdateCacheGroupResponse(rsp)
-}
-
-// DboAPIGetCacheGroupPerformanceWithResponse request returning *DboAPIGetCacheGroupPerformanceResponse
-func (c *ClientWithResponses) DboAPIGetCacheGroupPerformanceWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceParams) (*DboAPIGetCacheGroupPerformanceResponse, error) {
-	rsp, err := c.DboAPIGetCacheGroupPerformance(ctx, id, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheGroupPerformanceResponse(rsp)
-}
-
-// DboAPIGetCacheGroupPerformanceSummaryWithResponse request returning *DboAPIGetCacheGroupPerformanceSummaryResponse
-func (c *ClientWithResponses) DboAPIGetCacheGroupPerformanceSummaryWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupPerformanceSummaryParams) (*DboAPIGetCacheGroupPerformanceSummaryResponse, error) {
-	rsp, err := c.DboAPIGetCacheGroupPerformanceSummary(ctx, id, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheGroupPerformanceSummaryResponse(rsp)
-}
-
-// DboAPIGetCacheGroupMetricsFilterOptionsWithResponse request returning *DboAPIGetCacheGroupMetricsFilterOptionsResponse
-func (c *ClientWithResponses) DboAPIGetCacheGroupMetricsFilterOptionsWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupMetricsFilterOptionsParams) (*DboAPIGetCacheGroupMetricsFilterOptionsResponse, error) {
-	rsp, err := c.DboAPIGetCacheGroupMetricsFilterOptions(ctx, id, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheGroupMetricsFilterOptionsResponse(rsp)
-}
-
-// DboAPIGetCacheGroupOperationalMetricsWithResponse request returning *DboAPIGetCacheGroupOperationalMetricsResponse
-func (c *ClientWithResponses) DboAPIGetCacheGroupOperationalMetricsWithResponse(ctx context.Context, id string, params *DboAPIGetCacheGroupOperationalMetricsParams) (*DboAPIGetCacheGroupOperationalMetricsResponse, error) {
-	rsp, err := c.DboAPIGetCacheGroupOperationalMetrics(ctx, id, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheGroupOperationalMetricsResponse(rsp)
-}
-
-// DboAPIGetCacheGroupPoolingEligibilityWithResponse request returning *DboAPIGetCacheGroupPoolingEligibilityResponse
-func (c *ClientWithResponses) DboAPIGetCacheGroupPoolingEligibilityWithResponse(ctx context.Context, id string) (*DboAPIGetCacheGroupPoolingEligibilityResponse, error) {
-	rsp, err := c.DboAPIGetCacheGroupPoolingEligibility(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetCacheGroupPoolingEligibilityResponse(rsp)
-}
-
-// DboAPIExchangeCacheStateWithBodyWithResponse request with arbitrary body returning *DboAPIExchangeCacheStateResponse
-func (c *ClientWithResponses) DboAPIExchangeCacheStateWithBodyWithResponse(ctx context.Context, cacheGroupId string, contentType string, body io.Reader) (*DboAPIExchangeCacheStateResponse, error) {
-	rsp, err := c.DboAPIExchangeCacheStateWithBody(ctx, cacheGroupId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIExchangeCacheStateResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPIExchangeCacheStateWithResponse(ctx context.Context, cacheGroupId string, body DboAPIExchangeCacheStateJSONRequestBody) (*DboAPIExchangeCacheStateResponse, error) {
-	rsp, err := c.DboAPIExchangeCacheState(ctx, cacheGroupId, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIExchangeCacheStateResponse(rsp)
-}
-
-// DboAPIGetDatabaseClusterWithResponse request returning *DboAPIGetDatabaseClusterResponse
-func (c *ClientWithResponses) DboAPIGetDatabaseClusterWithResponse(ctx context.Context, clusterId string, params *DboAPIGetDatabaseClusterParams) (*DboAPIGetDatabaseClusterResponse, error) {
-	rsp, err := c.DboAPIGetDatabaseCluster(ctx, clusterId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetDatabaseClusterResponse(rsp)
-}
-
-// DboAPIListDatabaseComponentsWithResponse request returning *DboAPIListDatabaseComponentsResponse
-func (c *ClientWithResponses) DboAPIListDatabaseComponentsWithResponse(ctx context.Context, params *DboAPIListDatabaseComponentsParams) (*DboAPIListDatabaseComponentsResponse, error) {
-	rsp, err := c.DboAPIListDatabaseComponents(ctx, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIListDatabaseComponentsResponse(rsp)
-}
-
-// DboAPIGetDatabaseInstanceWithResponse request returning *DboAPIGetDatabaseInstanceResponse
-func (c *ClientWithResponses) DboAPIGetDatabaseInstanceWithResponse(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceParams) (*DboAPIGetDatabaseInstanceResponse, error) {
-	rsp, err := c.DboAPIGetDatabaseInstance(ctx, instanceId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetDatabaseInstanceResponse(rsp)
-}
-
-// DboAPIGetDatabaseInstanceInfrastructureMetricsWithResponse request returning *DboAPIGetDatabaseInstanceInfrastructureMetricsResponse
-func (c *ClientWithResponses) DboAPIGetDatabaseInstanceInfrastructureMetricsWithResponse(ctx context.Context, instanceId string, params *DboAPIGetDatabaseInstanceInfrastructureMetricsParams) (*DboAPIGetDatabaseInstanceInfrastructureMetricsResponse, error) {
-	rsp, err := c.DboAPIGetDatabaseInstanceInfrastructureMetrics(ctx, instanceId, params)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetDatabaseInstanceInfrastructureMetricsResponse(rsp)
-}
-
-// DboAPICreateRegistrationWithBodyWithResponse request with arbitrary body returning *DboAPICreateRegistrationResponse
-func (c *ClientWithResponses) DboAPICreateRegistrationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader) (*DboAPICreateRegistrationResponse, error) {
-	rsp, err := c.DboAPICreateRegistrationWithBody(ctx, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateRegistrationResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPICreateRegistrationWithResponse(ctx context.Context, body DboAPICreateRegistrationJSONRequestBody) (*DboAPICreateRegistrationResponse, error) {
-	rsp, err := c.DboAPICreateRegistration(ctx, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateRegistrationResponse(rsp)
-}
-
-// DboAPIGetRegistrationScriptWithResponse request returning *DboAPIGetRegistrationScriptResponse
-func (c *ClientWithResponses) DboAPIGetRegistrationScriptWithResponse(ctx context.Context, registrationId string) (*DboAPIGetRegistrationScriptResponse, error) {
-	rsp, err := c.DboAPIGetRegistrationScript(ctx, registrationId)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetRegistrationScriptResponse(rsp)
-}
-
-// DboAPIGetRegistrationStatusWithResponse request returning *DboAPIGetRegistrationStatusResponse
-func (c *ClientWithResponses) DboAPIGetRegistrationStatusWithResponse(ctx context.Context, registrationId string) (*DboAPIGetRegistrationStatusResponse, error) {
-	rsp, err := c.DboAPIGetRegistrationStatus(ctx, registrationId)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPIGetRegistrationStatusResponse(rsp)
-}
-
-// DboAPICreateRegistrationStatusUpdateWithBodyWithResponse request with arbitrary body returning *DboAPICreateRegistrationStatusUpdateResponse
-func (c *ClientWithResponses) DboAPICreateRegistrationStatusUpdateWithBodyWithResponse(ctx context.Context, registrationId string, contentType string, body io.Reader) (*DboAPICreateRegistrationStatusUpdateResponse, error) {
-	rsp, err := c.DboAPICreateRegistrationStatusUpdateWithBody(ctx, registrationId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateRegistrationStatusUpdateResponse(rsp)
-}
-
-func (c *ClientWithResponses) DboAPICreateRegistrationStatusUpdateWithResponse(ctx context.Context, registrationId string, body DboAPICreateRegistrationStatusUpdateJSONRequestBody) (*DboAPICreateRegistrationStatusUpdateResponse, error) {
-	rsp, err := c.DboAPICreateRegistrationStatusUpdate(ctx, registrationId, body)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDboAPICreateRegistrationStatusUpdateResponse(rsp)
 }
 
 // InventoryAPIListInstanceTypeNamesWithResponse request returning *InventoryAPIListInstanceTypeNamesResponse
@@ -32728,8 +28697,8 @@ func (c *ClientWithResponses) ExternalClusterAPIUpdateClusterTagsWithResponse(ct
 }
 
 // ExternalClusterAPICreateClusterTokenWithResponse request returning *ExternalClusterAPICreateClusterTokenResponse
-func (c *ClientWithResponses) ExternalClusterAPICreateClusterTokenWithResponse(ctx context.Context, clusterId string) (*ExternalClusterAPICreateClusterTokenResponse, error) {
-	rsp, err := c.ExternalClusterAPICreateClusterToken(ctx, clusterId)
+func (c *ClientWithResponses) ExternalClusterAPICreateClusterTokenWithResponse(ctx context.Context, clusterId string, params *ExternalClusterAPICreateClusterTokenParams) (*ExternalClusterAPICreateClusterTokenResponse, error) {
+	rsp, err := c.ExternalClusterAPICreateClusterToken(ctx, clusterId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -32938,8 +28907,8 @@ func (c *ClientWithResponses) RbacServiceAPIGetGroupWithResponse(ctx context.Con
 }
 
 // UsersAPILeaveOrganizationWithResponse request returning *UsersAPILeaveOrganizationResponse
-func (c *ClientWithResponses) UsersAPILeaveOrganizationWithResponse(ctx context.Context, organizationId string) (*UsersAPILeaveOrganizationResponse, error) {
-	rsp, err := c.UsersAPILeaveOrganization(ctx, organizationId)
+func (c *ClientWithResponses) UsersAPILeaveOrganizationWithResponse(ctx context.Context, organizationId string, params *UsersAPILeaveOrganizationParams) (*UsersAPILeaveOrganizationResponse, error) {
+	rsp, err := c.UsersAPILeaveOrganization(ctx, organizationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -33217,6 +29186,23 @@ func (c *ClientWithResponses) ServiceAccountsAPIGetServiceAccountKeyWithResponse
 	return ParseServiceAccountsAPIGetServiceAccountKeyResponse(rsp)
 }
 
+// ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse request with arbitrary body returning *ServiceAccountsAPIRotateServiceAccountKeyResponse
+func (c *ClientWithResponses) ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, keyId string, contentType string, body io.Reader) (*ServiceAccountsAPIRotateServiceAccountKeyResponse, error) {
+	rsp, err := c.ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx, organizationId, serviceAccountId, keyId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsAPIRotateServiceAccountKeyResponse(rsp)
+}
+
+func (c *ClientWithResponses) ServiceAccountsAPIRotateServiceAccountKeyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody) (*ServiceAccountsAPIRotateServiceAccountKeyResponse, error) {
+	rsp, err := c.ServiceAccountsAPIRotateServiceAccountKey(ctx, organizationId, serviceAccountId, keyId, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsAPIRotateServiceAccountKeyResponse(rsp)
+}
+
 // UsersAPIRemoveOrganizationUsersWithResponse request returning *UsersAPIRemoveOrganizationUsersResponse
 func (c *ClientWithResponses) UsersAPIRemoveOrganizationUsersWithResponse(ctx context.Context, organizationId string, params *UsersAPIRemoveOrganizationUsersParams) (*UsersAPIRemoveOrganizationUsersResponse, error) {
 	rsp, err := c.UsersAPIRemoveOrganizationUsers(ctx, organizationId, params)
@@ -33253,8 +29239,8 @@ func (c *ClientWithResponses) UsersAPIAddUserToOrganizationWithResponse(ctx cont
 }
 
 // UsersAPIRemoveUserFromOrganizationWithResponse request returning *UsersAPIRemoveUserFromOrganizationResponse
-func (c *ClientWithResponses) UsersAPIRemoveUserFromOrganizationWithResponse(ctx context.Context, organizationId string, userId string) (*UsersAPIRemoveUserFromOrganizationResponse, error) {
-	rsp, err := c.UsersAPIRemoveUserFromOrganization(ctx, organizationId, userId)
+func (c *ClientWithResponses) UsersAPIRemoveUserFromOrganizationWithResponse(ctx context.Context, organizationId string, userId string, params *UsersAPIRemoveUserFromOrganizationParams) (*UsersAPIRemoveUserFromOrganizationResponse, error) {
+	rsp, err := c.UsersAPIRemoveUserFromOrganization(ctx, organizationId, userId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -34117,6 +30103,23 @@ func (c *ClientWithResponses) WorkloadOptimizationAPIGetWorkloadScalingPolicyWit
 	return ParseWorkloadOptimizationAPIGetWorkloadScalingPolicyResponse(rsp)
 }
 
+// WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithBodyWithResponse request with arbitrary body returning *WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse
+func (c *ClientWithResponses) WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithBodyWithResponse(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader) (*WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse, error) {
+	rsp, err := c.WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithBody(ctx, clusterId, policyId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse(rsp)
+}
+
+func (c *ClientWithResponses) WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithResponse(ctx context.Context, clusterId string, policyId string, body WorkloadOptimizationAPIPatchWorkloadScalingPolicyJSONRequestBody) (*WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse, error) {
+	rsp, err := c.WorkloadOptimizationAPIPatchWorkloadScalingPolicy(ctx, clusterId, policyId, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse(rsp)
+}
+
 // WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithBodyWithResponse request with arbitrary body returning *WorkloadOptimizationAPIUpdateWorkloadScalingPolicyResponse
 func (c *ClientWithResponses) WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithBodyWithResponse(ctx context.Context, clusterId string, policyId string, contentType string, body io.Reader) (*WorkloadOptimizationAPIUpdateWorkloadScalingPolicyResponse, error) {
 	rsp, err := c.WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithBody(ctx, clusterId, policyId, contentType, body)
@@ -34284,6 +30287,15 @@ func (c *ClientWithResponses) WorkloadOptimizationAPIGetWorkloadRecommendationMa
 		return nil, err
 	}
 	return ParseWorkloadOptimizationAPIGetWorkloadRecommendationManifestResponse(rsp)
+}
+
+// WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsWithResponse request returning *WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse
+func (c *ClientWithResponses) WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsWithResponse(ctx context.Context, clusterId string, workloadId string, params *WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsParams) (*WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse, error) {
+	rsp, err := c.WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetrics(ctx, clusterId, workloadId, params)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse(rsp)
 }
 
 // WorkloadOptimizationAPIGetWorkloadSpecWithResponse request returning *WorkloadOptimizationAPIGetWorkloadSpecResponse
@@ -34710,6 +30722,32 @@ func ParseAuthTokenAPIUpdateAuthTokenResponse(rsp *http.Response) (*AuthTokenAPI
 	return response, nil
 }
 
+// ParseAuthTokenAPIRotateAuthTokenResponse parses an HTTP response from a AuthTokenAPIRotateAuthTokenWithResponse call
+func ParseAuthTokenAPIRotateAuthTokenResponse(rsp *http.Response) (*AuthTokenAPIRotateAuthTokenResponse, error) {
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AuthTokenAPIRotateAuthTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CastaiAuthtokenV1beta1AuthToken
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse parses an HTTP response from a AllocationGroupAPIGetAllocationGroupCostTimedSummariesWithResponse call
 func ParseAllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse(rsp *http.Response) (*AllocationGroupAPIGetAllocationGroupCostTimedSummariesResponse, error) {
 	bodyBytes, err := ioutil.ReadAll(rsp.Body)
@@ -35038,942 +31076,6 @@ func ParseAllocationGroupAPIUpdateAllocationGroupResponse(rsp *http.Response) (*
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest CostreportV1beta1AllocationGroup
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIListAccountsResponse parses an HTTP response from a DboAPIListAccountsWithResponse call
-func ParseDboAPIListAccountsResponse(rsp *http.Response) (*DboAPIListAccountsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIListAccountsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []DboV1Account
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIListCacheGroupsResponse parses an HTTP response from a DboAPIListCacheGroupsWithResponse call
-func ParseDboAPIListCacheGroupsResponse(rsp *http.Response) (*DboAPIListCacheGroupsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIListCacheGroupsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1ListCacheGroupsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPICreateCacheGroupResponse parses an HTTP response from a DboAPICreateCacheGroupWithResponse call
-func ParseDboAPICreateCacheGroupResponse(rsp *http.Response) (*DboAPICreateCacheGroupResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPICreateCacheGroupResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CacheGroup
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIListCacheConfigurationsResponse parses an HTTP response from a DboAPIListCacheConfigurationsWithResponse call
-func ParseDboAPIListCacheConfigurationsResponse(rsp *http.Response) (*DboAPIListCacheConfigurationsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIListCacheConfigurationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1ListCacheConfigurationsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPICreateCacheConfigurationResponse parses an HTTP response from a DboAPICreateCacheConfigurationWithResponse call
-func ParseDboAPICreateCacheConfigurationResponse(rsp *http.Response) (*DboAPICreateCacheConfigurationResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPICreateCacheConfigurationResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CacheConfiguration
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheEfficiencyResponse parses an HTTP response from a DboAPIGetCacheEfficiencyWithResponse call
-func ParseDboAPIGetCacheEfficiencyResponse(rsp *http.Response) (*DboAPIGetCacheEfficiencyResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheEfficiencyResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheEfficiencyResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheQueriesResponse parses an HTTP response from a DboAPIGetCacheQueriesWithResponse call
-func ParseDboAPIGetCacheQueriesResponse(rsp *http.Response) (*DboAPIGetCacheQueriesResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheQueriesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheQueriesResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheQueryResponse parses an HTTP response from a DboAPIGetCacheQueryWithResponse call
-func ParseDboAPIGetCacheQueryResponse(rsp *http.Response) (*DboAPIGetCacheQueryResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheQueryResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CacheQuery
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheQueryInsightsResponse parses an HTTP response from a DboAPIGetCacheQueryInsightsWithResponse call
-func ParseDboAPIGetCacheQueryInsightsResponse(rsp *http.Response) (*DboAPIGetCacheQueryInsightsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheQueryInsightsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheQueryInsightsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheQueryTemplateResponse parses an HTTP response from a DboAPIGetCacheQueryTemplateWithResponse call
-func ParseDboAPIGetCacheQueryTemplateResponse(rsp *http.Response) (*DboAPIGetCacheQueryTemplateResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheQueryTemplateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheQueryTemplateResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIListCacheTTLsResponse parses an HTTP response from a DboAPIListCacheTTLsWithResponse call
-func ParseDboAPIListCacheTTLsResponse(rsp *http.Response) (*DboAPIListCacheTTLsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIListCacheTTLsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1ListCacheTTLsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIDeleteCacheTTLResponse parses an HTTP response from a DboAPIDeleteCacheTTLWithResponse call
-func ParseDboAPIDeleteCacheTTLResponse(rsp *http.Response) (*DboAPIDeleteCacheTTLResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIDeleteCacheTTLResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1DeleteCacheTTLResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIUpdateCacheTTLResponse parses an HTTP response from a DboAPIUpdateCacheTTLWithResponse call
-func ParseDboAPIUpdateCacheTTLResponse(rsp *http.Response) (*DboAPIUpdateCacheTTLResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIUpdateCacheTTLResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1TTLConfiguration
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheSummaryResponse parses an HTTP response from a DboAPIGetCacheSummaryWithResponse call
-func ParseDboAPIGetCacheSummaryResponse(rsp *http.Response) (*DboAPIGetCacheSummaryResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheSummaryResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheSummaryResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheConfigurationResponse parses an HTTP response from a DboAPIGetCacheConfigurationWithResponse call
-func ParseDboAPIGetCacheConfigurationResponse(rsp *http.Response) (*DboAPIGetCacheConfigurationResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheConfigurationResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheConfigurationResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIDeleteCacheConfigurationResponse parses an HTTP response from a DboAPIDeleteCacheConfigurationWithResponse call
-func ParseDboAPIDeleteCacheConfigurationResponse(rsp *http.Response) (*DboAPIDeleteCacheConfigurationResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIDeleteCacheConfigurationResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1DeleteCacheConfigurationResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIUpdateCacheConfigurationResponse parses an HTTP response from a DboAPIUpdateCacheConfigurationWithResponse call
-func ParseDboAPIUpdateCacheConfigurationResponse(rsp *http.Response) (*DboAPIUpdateCacheConfigurationResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIUpdateCacheConfigurationResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CacheConfiguration
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPICreateCacheTTLResponse parses an HTTP response from a DboAPICreateCacheTTLWithResponse call
-func ParseDboAPICreateCacheTTLResponse(rsp *http.Response) (*DboAPICreateCacheTTLResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPICreateCacheTTLResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1TTLConfiguration
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPICreateCacheDiagnosticUploadURLResponse parses an HTTP response from a DboAPICreateCacheDiagnosticUploadURLWithResponse call
-func ParseDboAPICreateCacheDiagnosticUploadURLResponse(rsp *http.Response) (*DboAPICreateCacheDiagnosticUploadURLResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPICreateCacheDiagnosticUploadURLResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CreateCacheDiagnosticUploadURLResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIDeleteCacheGroupResponse parses an HTTP response from a DboAPIDeleteCacheGroupWithResponse call
-func ParseDboAPIDeleteCacheGroupResponse(rsp *http.Response) (*DboAPIDeleteCacheGroupResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIDeleteCacheGroupResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1DeleteCacheGroupResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheGroupResponse parses an HTTP response from a DboAPIGetCacheGroupWithResponse call
-func ParseDboAPIGetCacheGroupResponse(rsp *http.Response) (*DboAPIGetCacheGroupResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheGroupResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CacheGroup
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIUpdateCacheGroupResponse parses an HTTP response from a DboAPIUpdateCacheGroupWithResponse call
-func ParseDboAPIUpdateCacheGroupResponse(rsp *http.Response) (*DboAPIUpdateCacheGroupResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIUpdateCacheGroupResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CacheGroup
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheGroupPerformanceResponse parses an HTTP response from a DboAPIGetCacheGroupPerformanceWithResponse call
-func ParseDboAPIGetCacheGroupPerformanceResponse(rsp *http.Response) (*DboAPIGetCacheGroupPerformanceResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheGroupPerformanceResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheGroupPerformanceResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheGroupPerformanceSummaryResponse parses an HTTP response from a DboAPIGetCacheGroupPerformanceSummaryWithResponse call
-func ParseDboAPIGetCacheGroupPerformanceSummaryResponse(rsp *http.Response) (*DboAPIGetCacheGroupPerformanceSummaryResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheGroupPerformanceSummaryResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheGroupPerformanceSummaryResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheGroupMetricsFilterOptionsResponse parses an HTTP response from a DboAPIGetCacheGroupMetricsFilterOptionsWithResponse call
-func ParseDboAPIGetCacheGroupMetricsFilterOptionsResponse(rsp *http.Response) (*DboAPIGetCacheGroupMetricsFilterOptionsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheGroupMetricsFilterOptionsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheGroupMetricsFilterOptionsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheGroupOperationalMetricsResponse parses an HTTP response from a DboAPIGetCacheGroupOperationalMetricsWithResponse call
-func ParseDboAPIGetCacheGroupOperationalMetricsResponse(rsp *http.Response) (*DboAPIGetCacheGroupOperationalMetricsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheGroupOperationalMetricsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheGroupOperationalMetricsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetCacheGroupPoolingEligibilityResponse parses an HTTP response from a DboAPIGetCacheGroupPoolingEligibilityWithResponse call
-func ParseDboAPIGetCacheGroupPoolingEligibilityResponse(rsp *http.Response) (*DboAPIGetCacheGroupPoolingEligibilityResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetCacheGroupPoolingEligibilityResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1GetCacheGroupPoolingEligibilityResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIExchangeCacheStateResponse parses an HTTP response from a DboAPIExchangeCacheStateWithResponse call
-func ParseDboAPIExchangeCacheStateResponse(rsp *http.Response) (*DboAPIExchangeCacheStateResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIExchangeCacheStateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1ExchangeCacheStateResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetDatabaseClusterResponse parses an HTTP response from a DboAPIGetDatabaseClusterWithResponse call
-func ParseDboAPIGetDatabaseClusterResponse(rsp *http.Response) (*DboAPIGetDatabaseClusterResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetDatabaseClusterResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1DatabaseCluster
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIListDatabaseComponentsResponse parses an HTTP response from a DboAPIListDatabaseComponentsWithResponse call
-func ParseDboAPIListDatabaseComponentsResponse(rsp *http.Response) (*DboAPIListDatabaseComponentsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIListDatabaseComponentsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1ListDatabaseComponentsResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetDatabaseInstanceResponse parses an HTTP response from a DboAPIGetDatabaseInstanceWithResponse call
-func ParseDboAPIGetDatabaseInstanceResponse(rsp *http.Response) (*DboAPIGetDatabaseInstanceResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetDatabaseInstanceResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1DatabaseInstance
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetDatabaseInstanceInfrastructureMetricsResponse parses an HTTP response from a DboAPIGetDatabaseInstanceInfrastructureMetricsWithResponse call
-func ParseDboAPIGetDatabaseInstanceInfrastructureMetricsResponse(rsp *http.Response) (*DboAPIGetDatabaseInstanceInfrastructureMetricsResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetDatabaseInstanceInfrastructureMetricsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []DboV1InstanceMetrics
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPICreateRegistrationResponse parses an HTTP response from a DboAPICreateRegistrationWithResponse call
-func ParseDboAPICreateRegistrationResponse(rsp *http.Response) (*DboAPICreateRegistrationResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPICreateRegistrationResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1Registration
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetRegistrationScriptResponse parses an HTTP response from a DboAPIGetRegistrationScriptWithResponse call
-func ParseDboAPIGetRegistrationScriptResponse(rsp *http.Response) (*DboAPIGetRegistrationScriptResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetRegistrationScriptResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GoogleApiHttpBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPIGetRegistrationStatusResponse parses an HTTP response from a DboAPIGetRegistrationStatusWithResponse call
-func ParseDboAPIGetRegistrationStatusResponse(rsp *http.Response) (*DboAPIGetRegistrationStatusResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPIGetRegistrationStatusResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1RegistrationStatusUpdate
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDboAPICreateRegistrationStatusUpdateResponse parses an HTTP response from a DboAPICreateRegistrationStatusUpdateWithResponse call
-func ParseDboAPICreateRegistrationStatusUpdateResponse(rsp *http.Response) (*DboAPICreateRegistrationStatusUpdateResponse, error) {
-	bodyBytes, err := ioutil.ReadAll(rsp.Body)
-	defer rsp.Body.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DboAPICreateRegistrationStatusUpdateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DboV1CreateRegistrationStatusUpdateResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -38699,6 +33801,39 @@ func ParseServiceAccountsAPIGetServiceAccountKeyResponse(rsp *http.Response) (*S
 	return response, nil
 }
 
+// ParseServiceAccountsAPIRotateServiceAccountKeyResponse parses an HTTP response from a ServiceAccountsAPIRotateServiceAccountKeyWithResponse call
+func ParseServiceAccountsAPIRotateServiceAccountKeyResponse(rsp *http.Response) (*ServiceAccountsAPIRotateServiceAccountKeyResponse, error) {
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsAPIRotateServiceAccountKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseUsersAPIRemoveOrganizationUsersResponse parses an HTTP response from a UsersAPIRemoveOrganizationUsersWithResponse call
 func ParseUsersAPIRemoveOrganizationUsersResponse(rsp *http.Response) (*UsersAPIRemoveOrganizationUsersResponse, error) {
 	bodyBytes, err := ioutil.ReadAll(rsp.Body)
@@ -40645,6 +35780,32 @@ func ParseWorkloadOptimizationAPIGetWorkloadScalingPolicyResponse(rsp *http.Resp
 	return response, nil
 }
 
+// ParseWorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse parses an HTTP response from a WorkloadOptimizationAPIPatchWorkloadScalingPolicyWithResponse call
+func ParseWorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse(rsp *http.Response) (*WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse, error) {
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WorkloadOptimizationAPIPatchWorkloadScalingPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkloadoptimizationV1WorkloadScalingPolicy
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseWorkloadOptimizationAPIUpdateWorkloadScalingPolicyResponse parses an HTTP response from a WorkloadOptimizationAPIUpdateWorkloadScalingPolicyWithResponse call
 func ParseWorkloadOptimizationAPIUpdateWorkloadScalingPolicyResponse(rsp *http.Response) (*WorkloadOptimizationAPIUpdateWorkloadScalingPolicyResponse, error) {
 	bodyBytes, err := ioutil.ReadAll(rsp.Body)
@@ -41077,6 +36238,32 @@ func ParseWorkloadOptimizationAPIGetWorkloadRecommendationManifestResponse(rsp *
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest WorkloadoptimizationV1GetWorkloadRecommendationManifestResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse parses an HTTP response from a WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsWithResponse call
+func ParseWorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse(rsp *http.Response) (*WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse, error) {
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WorkloadOptimizationAPIGetWorkloadScopedRecommendationMetricsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkloadoptimizationV1GetWorkloadScopedRecommendationMetricsResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

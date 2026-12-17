@@ -89,6 +89,9 @@ data "castai_workload_scaling_policy" "all" {
 	- Deployment's rollout strategy allows for downtime.
 	- Recommendation apply type is "immediate".
 	- Cluster has workload-autoscaler component version v0.35.3 or higher. (see [below for nested schema](#nestedatt--rollout_behavior))
+- `scope` (List of Object) Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+    Applies to DaemonSet workloads only. JVM workloads are not supported.
+	Minimum required workload-autoscaler version: v1.11.0. (see [below for nested schema](#nestedatt--scope))
 - `startup` (List of Object) (see [below for nested schema](#nestedatt--startup))
 
 <a id="nestedatt--anomaly_detection"></a>
@@ -97,6 +100,7 @@ data "castai_workload_scaling_policy" "all" {
 Read-Only:
 
 - `cpu_pressure` (List of Object) (see [below for nested schema](#nestedobjatt--anomaly_detection--cpu_pressure))
+- `infinite_memory_scaling` (List of Object) (see [below for nested schema](#nestedobjatt--anomaly_detection--infinite_memory_scaling))
 
 <a id="nestedobjatt--anomaly_detection--cpu_pressure"></a>
 ### Nested Schema for `anomaly_detection.cpu_pressure`
@@ -105,6 +109,14 @@ Read-Only:
 
 - `cpu_stall_threshold_percentage` (Number)
 - `min_pressured_pod_percentage` (Number)
+
+
+<a id="nestedobjatt--anomaly_detection--infinite_memory_scaling"></a>
+### Nested Schema for `anomaly_detection.infinite_memory_scaling`
+
+Read-Only:
+
+- `enabled` (Boolean)
 
 
 
@@ -380,6 +392,14 @@ Read-Only:
 - `delay_seconds` (Number)
 - `prefer_one_by_one` (Boolean)
 - `type` (String)
+
+
+<a id="nestedatt--scope"></a>
+### Nested Schema for `scope`
+
+Read-Only:
+
+- `preset` (String)
 
 
 <a id="nestedatt--startup"></a>

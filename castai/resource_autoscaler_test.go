@@ -26,6 +26,117 @@ import (
 	"github.com/castai/terraform-provider-castai/castai/types"
 )
 
+func TestAutoscalerResource_ReadNotFound(t *testing.T) {
+	r := require.New(t)
+	mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+	clusterID := "cluster_id"
+
+	provider := &ProviderConfig{
+		api: &sdk.ClientWithResponses{ClientInterface: mockClient},
+	}
+
+	mockClient.EXPECT().
+		PoliciesAPIGetClusterPolicies(gomock.Any(), clusterID, gomock.Any()).
+		Return(&http.Response{
+			StatusCode: http.StatusNotFound,
+			Body:       io.NopCloser(strings.NewReader(`{"message":"policies not found"}`)),
+		}, nil)
+
+	res := resourceAutoscaler()
+	state := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+		FieldClusterId: cty.StringVal(clusterID),
+	}), 0)
+	state.ID = clusterID
+	data := res.Data(state)
+
+	diags := res.ReadContext(t.Context(), data, provider)
+
+	r.False(diags.HasError())
+	r.Empty(data.Id())
+}
+
+func TestAutoscalerResource_ReadError(t *testing.T) {
+	r := require.New(t)
+	mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+	clusterID := "cluster_id"
+
+	provider := &ProviderConfig{
+		api: &sdk.ClientWithResponses{ClientInterface: mockClient},
+	}
+
+	mockClient.EXPECT().
+		PoliciesAPIGetClusterPolicies(gomock.Any(), clusterID, gomock.Any()).
+		Return(nil, fmt.Errorf("network error"))
+
+	res := resourceAutoscaler()
+	state := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+		FieldClusterId: cty.StringVal(clusterID),
+	}), 0)
+	state.ID = clusterID
+	data := res.Data(state)
+
+	diags := res.ReadContext(t.Context(), data, provider)
+
+	r.True(diags.HasError())
+	r.Equal(clusterID, data.Id())
+}
+
+func TestAutoscalerResource_DeleteNotFound(t *testing.T) {
+	r := require.New(t)
+	mockClient := mock_sdk.NewMockClientWithResponsesInterface(gomock.NewController(t))
+	clusterID := "cluster_id"
+
+	provider := &ProviderConfig{api: mockClient}
+
+	mockClient.EXPECT().
+		PoliciesAPIUpsertClusterPoliciesWithBodyWithResponse(gomock.Any(), clusterID, "application/json", gomock.Any()).
+		Return(&sdk.PoliciesAPIUpsertClusterPoliciesResponse{
+			HTTPResponse: &http.Response{StatusCode: http.StatusNotFound},
+			Body:         []byte(`{"message":"policies not found"}`),
+		}, nil)
+
+	res := resourceAutoscaler()
+	state := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+		FieldClusterId: cty.StringVal(clusterID),
+	}), 0)
+	state.ID = clusterID
+	data := res.Data(state)
+
+	diags := res.DeleteContext(t.Context(), data, provider)
+
+	r.False(diags.HasError())
+}
+
+func TestAutoscalerResource_GetChangedPoliciesNotFound(t *testing.T) {
+	r := require.New(t)
+	mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+	clusterID := "cluster_id"
+	policyChanges := `{"enabled":true}`
+
+	provider := &ProviderConfig{
+		api: &sdk.ClientWithResponses{ClientInterface: mockClient},
+	}
+
+	mockClient.EXPECT().
+		PoliciesAPIGetClusterPolicies(gomock.Any(), clusterID, gomock.Any()).
+		Return(&http.Response{
+			StatusCode: http.StatusNotFound,
+			Body:       io.NopCloser(strings.NewReader(`{"message":"policies not found"}`)),
+		}, nil)
+
+	res := resourceAutoscaler()
+	state := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+		FieldClusterId:              cty.StringVal(clusterID),
+		FieldAutoscalerPoliciesJSON: cty.StringVal(policyChanges),
+	}), 0)
+	data := res.Data(state)
+
+	policies, err := getChangedPolicies(t.Context(), data, provider, clusterID)
+
+	r.NoError(err)
+	r.JSONEq(policyChanges, string(policies))
+}
+
 func TestAutoscalerResource_PoliciesUpdateAction(t *testing.T) {
 	currentPolicies := `
 		{
@@ -1156,7 +1267,7 @@ func JSONBytesEqual(a, b []byte) (bool, error) {
 
 func TestAccEKS_ResourceAutoscaler_basic(t *testing.T) {
 	rName := fmt.Sprintf("%v-autoscaler-%v", ResourcePrefix, acctest.RandString(8))
-	clusterName, _ := lo.Coalesce(os.Getenv("CLUSTER_NAME"), "cost-terraform")
+	clusterName, _ := lo.Coalesce(os.Getenv("CLUSTER_NAME"), "core-tf-acc-21-08-2025")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { testAccPreCheck(t) },
@@ -1234,6 +1345,9 @@ func TestAccEKS_ResourceAutoscaler_basic(t *testing.T) {
 				},
 				ImportState:       true,
 				ImportStateVerify: true,
+				// The state built from config keeps the duration as written (e.g. "1m"),
+				// while the importer stores the API's canonical form (e.g. "1m0s").
+				ImportStateVerifyIgnore: []string{"autoscaler_settings.0.node_downscaler.0.evictor.0.cycle_interval"},
 			},
 			// Step 4: Enable pod_pinner and evictor and verify state reflects changes
 			{
@@ -1839,6 +1953,87 @@ func TestAutoscalerResource_FilterVolatileFields_StatusFields(t *testing.T) {
 			r.NoError(err, "should unmarshal filtered result")
 
 			tt.checkFn(filtered)
+		})
+	}
+}
+
+func TestAutoscalerResource_NormalizePolicyDurations(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{
+			name:     "canonicalizes minutes form",
+			input:    `{"nodeDownscaler":{"evictor":{"cycleInterval":"1m"}}}`,
+			expected: `{"nodeDownscaler":{"evictor":{"cycleInterval":"1m0s"}}}`,
+		},
+		{
+			name:     "canonicalizes seconds form to the same result",
+			input:    `{"nodeDownscaler":{"evictor":{"cycleInterval":"60s"}}}`,
+			expected: `{"nodeDownscaler":{"evictor":{"cycleInterval":"1m0s"}}}`,
+		},
+		{
+			name:     "keeps already canonical value",
+			input:    `{"nodeDownscaler":{"evictor":{"cycleInterval":"5m10s"}}}`,
+			expected: `{"nodeDownscaler":{"evictor":{"cycleInterval":"5m10s"}}}`,
+		},
+		{
+			name:     "canonicalizes pod eviction failure back off interval",
+			input:    `{"nodeDownscaler":{"evictor":{"podEvictionFailureBackOffInterval":"1m"}}}`,
+			expected: `{"nodeDownscaler":{"evictor":{"podEvictionFailureBackOffInterval":"1m0s"}}}`,
+		},
+		{
+			name:     "leaves invalid duration untouched",
+			input:    `{"nodeDownscaler":{"evictor":{"cycleInterval":"fast"}}}`,
+			expected: `{"nodeDownscaler":{"evictor":{"cycleInterval":"fast"}}}`,
+		},
+		{
+			name:     "leaves non-duration fields untouched",
+			input:    `{"enabled":true,"nodeDownscaler":{"enabled":true,"evictor":{"enabled":true,"dryRun":false,"nodeGracePeriodMinutes":5}}}`,
+			expected: `{"enabled":true,"nodeDownscaler":{"enabled":true,"evictor":{"enabled":true,"dryRun":false,"nodeGracePeriodMinutes":5}}}`,
+		},
+		{
+			name:     "leaves policies without evictor untouched",
+			input:    `{"enabled":true,"unschedulablePods":{"enabled":true}}`,
+			expected: `{"enabled":true,"unschedulablePods":{"enabled":true}}`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := require.New(t)
+			r.JSONEq(tt.expected, string(normalizePolicyDurations([]byte(tt.input))))
+		})
+	}
+}
+
+func TestAutoscalerResource_NormalizePolicyDurations_InvalidJSON(t *testing.T) {
+	r := require.New(t)
+
+	input := []byte("invalid json")
+	r.Equal(input, normalizePolicyDurations(input))
+}
+
+func TestAutoscalerResource_CanonicalizeDurationString(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    interface{}
+		expected string
+	}{
+		{name: "minutes form", input: "1m", expected: "1m0s"},
+		{name: "seconds form", input: "60s", expected: "1m0s"},
+		{name: "already canonical", input: "5m10s", expected: "5m10s"},
+		{name: "seconds only", input: "5s", expected: "5s"},
+		{name: "empty string", input: "", expected: ""},
+		{name: "invalid duration", input: "fast", expected: "fast"},
+		{name: "non-string", input: 42, expected: ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := require.New(t)
+			r.Equal(tt.expected, canonicalizeDurationString(tt.input))
 		})
 	}
 }

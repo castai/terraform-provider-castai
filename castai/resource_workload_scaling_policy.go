@@ -67,6 +67,8 @@ const (
 	FieldRolloutBehaviorDelaySeconds                      = "delay_seconds"
 	FieldJVM                                              = "jvm"
 	FieldPredictiveScaling                                = "predictive_scaling"
+	FieldScope                                            = "scope"
+	FieldScopePreset                                      = "preset"
 	FieldMemoryEvent                                      = "memory_event"
 	FieldApplyType                                        = "apply_type"
 	FieldConfidenceThreshold                              = "threshold"
@@ -83,6 +85,8 @@ const (
 	FieldAssignmentRules                                  = "assignment_rules"
 	FieldAnomalyDetection                                 = "anomaly_detection"
 	FieldAnomalyDetectionCpuPressure                      = "cpu_pressure"
+	FieldAnomalyDetectionInfiniteMemoryScaling            = "infinite_memory_scaling"
+	FieldInfiniteMemoryScalingEnabled                     = "enabled"
 	FieldCpuStallThresholdPercentage                      = "cpu_stall_threshold_percentage"
 	FieldMinPressuredPodPercentage                        = "min_pressured_pod_percentage"
 	FieldConstraints                                      = "constraints"
@@ -466,6 +470,42 @@ It can be either:
 								},
 							},
 						},
+						FieldAnomalyDetectionInfiniteMemoryScaling: {
+							Type:             schema.TypeList,
+							Optional:         true,
+							MaxItems:         1,
+							Description:      "Configures the infinite memory scaling detector. When enabled, the detection is performed for workloads using this scaling policy. Omitting the block leaves the setting to the API default; set enabled = false to opt out explicitly.",
+							DiffSuppressFunc: suppressInfiniteMemoryScalingRemovalDiff,
+							Elem: &schema.Resource{
+								Schema: map[string]*schema.Schema{
+									FieldInfiniteMemoryScalingEnabled: {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Default:     true,
+										Description: "Opts the workload into infinite memory scaling detection. When false, the detector skips this workload. Defaults to true.",
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			FieldScope: {
+				Type:     schema.TypeList,
+				Optional: true,
+				MaxItems: 1,
+				Description: `Defines the scope used to group recommendations per scope value. When unset, recommendations are not scoped.
+    Applies to DaemonSet workloads only. JVM workloads are not supported.
+	Minimum required workload-autoscaler version: v1.11.0.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						FieldScopePreset: {
+							Type:     schema.TypeString,
+							Required: true,
+							Description: `Defines the scope preset used to group recommendations.
+	- SCOPE_PRESET_INSTANCE_TYPE - recommendations are calculated per node instance type.`,
+							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE)}, false)),
+						},
 					},
 				},
 			},
@@ -836,6 +876,8 @@ func resourceWorkloadScalingPolicyCreate(ctx context.Context, d *schema.Resource
 
 	req.RecommendationPolicies.HpaConverters = toHpaConverters(d.Get(FieldHpaConverters).([]any))
 
+	req.RecommendationPolicies.Scope = toScope(toSection(d, FieldScope))
+
 	ar, err := toAssignmentRules(toSection(d, FieldAssignmentRules))
 	if err != nil {
 		return diag.FromErr(err)
@@ -994,6 +1036,9 @@ func flattenWorkloadScalingPolicy(d *schema.ResourceData, sp *sdk.Workloadoptimi
 	if err := d.Set(FieldAnomalyDetection, toAnomalyDetectionMap(sp.RecommendationPolicies.AnomalyDetection)); err != nil {
 		return fmt.Errorf("setting anomaly detection: %w", err)
 	}
+	if err := d.Set(FieldScope, toScopeMap(sp.RecommendationPolicies.Scope)); err != nil {
+		return fmt.Errorf("setting scope: %w", err)
+	}
 	if err := d.Set(FieldAssignmentRules, toAssignmentRulesMap(getResourceFrom(d, FieldAssignmentRules), sp.AssignmentRules)); err != nil {
 		return fmt.Errorf("setting assignment rules: %w", err)
 	}
@@ -1035,6 +1080,7 @@ func updateScalingPolicy(ctx context.Context, d *schema.ResourceData, meta any) 
 		FieldAnomalyDetection,
 		FieldExcludedContainers,
 		FieldHpaConverters,
+		FieldScope,
 	) {
 		tflog.Info(ctx, "scaling policy up to date")
 		return nil, nil
@@ -1074,6 +1120,7 @@ func updateScalingPolicy(ctx context.Context, d *schema.ResourceData, meta any) 
 			AnomalyDetection:   toAnomalyDetection(toSection(d, FieldAnomalyDetection)),
 			ExcludedContainers: toExcludedContainers(d),
 			HpaConverters:      toHpaConverters(d.Get(FieldHpaConverters).([]any)),
+			Scope:              toScope(toSection(d, FieldScope)),
 		},
 	}
 
@@ -1478,6 +1525,13 @@ func suppressAnomalyDetectionDefaultValueDiff(oldValue, newValue string, d *sche
 	}
 
 	return oldValue == newValue
+}
+
+func suppressInfiniteMemoryScalingRemovalDiff(_, _, _ string, d *schema.ResourceData) bool {
+	if d != nil && rawConfigHasField(d.GetRawConfig(), FieldAnomalyDetection, FieldAnomalyDetectionInfiniteMemoryScaling) {
+		return false
+	}
+	return true
 }
 
 func isEmpty(value string) bool {
@@ -2024,6 +2078,35 @@ func toPredictiveScaling(m map[string]any) *sdk.WorkloadoptimizationV1Predictive
 	}
 }
 
+func toScopeMap(s *sdk.WorkloadoptimizationV1ScopeSettings) []map[string]any {
+	if s == nil || s.Preset == nil {
+		return nil
+	}
+
+	return []map[string]any{
+		{
+			FieldScopePreset: string(*s.Preset),
+		},
+	}
+}
+
+func toScope(m map[string]any) *sdk.WorkloadoptimizationV1ScopeSettings {
+	if len(m) == 0 {
+		return nil
+	}
+
+	preset, ok := m[FieldScopePreset].(string)
+	if !ok || preset == "" {
+		return nil
+	}
+
+	presetValue := sdk.WorkloadoptimizationV1ScopePreset(preset)
+
+	return &sdk.WorkloadoptimizationV1ScopeSettings{
+		Preset: &presetValue,
+	}
+}
+
 func toPredictiveScalingResourceMap(s *sdk.WorkloadoptimizationV1PredictiveScaling) []map[string]any {
 	if s == nil {
 		return nil
@@ -2108,6 +2191,11 @@ func toAnomalyDetection(m map[string]any) *sdk.WorkloadoptimizationV1AnomalyDete
 			MinPressuredPodPercentage:   cpuPressure[FieldMinPressuredPodPercentage].(float64),
 		}
 	}
+	if ims := getFirstElem(m, FieldAnomalyDetectionInfiniteMemoryScaling); ims != nil {
+		result.InfiniteMemoryScaling = &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+			Enabled: ims[FieldInfiniteMemoryScalingEnabled].(bool),
+		}
+	}
 	return result
 }
 
@@ -2121,6 +2209,13 @@ func toAnomalyDetectionMap(s *sdk.WorkloadoptimizationV1AnomalyDetectionSettings
 			{
 				FieldCpuStallThresholdPercentage: s.CpuPressure.CpuStallThresholdPercentage,
 				FieldMinPressuredPodPercentage:   s.CpuPressure.MinPressuredPodPercentage,
+			},
+		}
+	}
+	if s.InfiniteMemoryScaling != nil {
+		m[FieldAnomalyDetectionInfiniteMemoryScaling] = []map[string]any{
+			{
+				FieldInfiniteMemoryScalingEnabled: s.InfiniteMemoryScaling.Enabled,
 			},
 		}
 	}

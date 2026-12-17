@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -16,12 +17,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/castai/terraform-provider-castai/castai/sdk"
+	"github.com/samber/lo"
 )
 
 func TestAccEKS_ResourceNodeConfiguration(t *testing.T) {
 	rName := fmt.Sprintf("%v-node-config-%v", ResourcePrefix, acctest.RandString(8))
 	resourceName := "castai_node_configuration.test"
-	clusterName := "core-tf-acc-21-08-2025"
+	clusterName, _ := lo.Coalesce(os.Getenv("CLUSTER_NAME"), "core-tf-acc-21-08-2025")
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { testAccPreCheck(t) },
@@ -68,6 +70,7 @@ func TestAccEKS_ResourceNodeConfiguration(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.cast.0.device_role", "DEVICE_ROLE_EPHEMERAL"),
 					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.cast.0.pooling_mode", "POOLING_MODE_RAID0"),
 					resource.TestCheckResourceAttr(resourceName, "eks.0.local_storage.0.customer.#", "0"),
+					resource.TestCheckResourceAttr(resourceName, "eks.0.nested_virtualisation", "enabled"),
 				),
 			},
 			{
@@ -133,7 +136,7 @@ resource "castai_node_configuration" "test" {
   cluster_id        = castai_eks_cluster.test.id
   disk_cpu_ratio    = 35
   min_disk_size     = 122
-  subnets   	    = data.aws_subnets.core.ids
+  subnets   	    = data.aws_eks_cluster.core.vpc_config[0].subnet_ids
   init_script       = base64encode(var.init_script)
   docker_config     = jsonencode({
     "insecure-registries"      = ["registry.com:5000"],
@@ -151,7 +154,7 @@ resource "castai_node_configuration" "test" {
 	  instance_profile_arn = aws_iam_instance_profile.test.arn
     node_group_arn = "arn:aws:iam::000000000000:role/aws_node_group"
     dns_cluster_ip       = "10.100.0.10"
-	  security_groups      = [aws_security_group.test.id]
+	  security_groups      = [data.aws_security_group.test.id]
 	  volume_type 		 = "gp3"
     volume_iops		     = 3100
 	  volume_throughput 	 = 131
@@ -171,12 +174,8 @@ resource "castai_node_configuration" "test" {
 		    pooling_mode = "POOLING_MODE_RAID0"
 		  }
 		}
+		nested_virtualisation = "enabled"
   }
-}
-
-resource "castai_node_configuration_default" "test" {
-  cluster_id       = castai_eks_cluster.test.id
-  configuration_id = castai_node_configuration.test.id
 }
 `, rName))
 }
@@ -187,7 +186,7 @@ resource "castai_node_configuration" "test" {
   name   		    = %[1]q
   cluster_id        = castai_eks_cluster.test.id
   drain_timeout_sec = 120
-  subnets   	    = data.aws_subnets.core.ids
+  subnets   	    = data.aws_eks_cluster.core.vpc_config[0].subnet_ids
   image             = "amazon-eks-node-al2023-x86_64-standard-1.36-v20260810" 
   container_runtime = "containerd"
   kubelet_config     = jsonencode({
@@ -195,7 +194,7 @@ resource "castai_node_configuration" "test" {
   })
   eks {
 	instance_profile_arn = aws_iam_instance_profile.test.arn
-    security_groups      = [aws_security_group.test.id]
+    security_groups      = [data.aws_security_group.test.id]
     volume_throughput 	 = 130
     max_pods_per_node_formula = "NUM_IP_PER_PREFIX+NUM_MAX_NET_INTERFACES"
 	ips_per_prefix = 3
@@ -406,6 +405,10 @@ func TestEKSLocalStorageCrossFieldValidation(t *testing.T) {
 
 func testAccEKSClusterConfig(rName string, clusterName string) string {
 	return ConfigCompose(testAccAWSConfig(rName), fmt.Sprintf(`
+data "aws_eks_cluster" "core" {
+  name = %[1]q
+}
+
 resource "castai_eks_clusterid" "test" {
   account_id   = data.aws_caller_identity.current.account_id
   region       = "eu-central-1"
@@ -433,38 +436,15 @@ provider "aws" {
 
 data "aws_caller_identity" "current" {}
 
-resource "aws_vpc" "test" {
-  cidr_block           = "10.0.0.0/16"
-  enable_dns_hostnames = true
-  enable_dns_support   = true
+# Pre-created by IaC e2e-core/eks-tf-acc.tf.
+data "aws_iam_policy" "castai" {
+  name = "terraform-provider-acc-castai"
+}
+
+# Pre-created by IaC e2e-core/eks-tf-acc.tf in the shared e2e VPC.
+data "aws_security_group" "test" {
   tags = {
-    name = %[1]q
-  }
-}
-
-data "aws_subnets" "core" {
-	tags = {
-		Name = "*core-tf-acc-21-08-2025-private*" # private subnet is the one with NAT gateway for internet access.
-	}
-}
-
-resource "aws_security_group" "test" {
-  name        = %[1]q
-  vpc_id      = aws_vpc.test.id
-
-  ingress {
-    from_port        = 443
-    to_port          = 443
-    protocol         = "tcp"
-    cidr_blocks      = [aws_vpc.test.cidr_block]
-  }
-
-  egress {
-    from_port        = 0
-    to_port          = 0
-    protocol         = "-1"
-    cidr_blocks      = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
+    Name = "terraform-provider-acc"
   }
 }
 
@@ -491,9 +471,19 @@ resource "aws_iam_role" "test" {
   }
 }
 
-resource "aws_iam_role_policy_attachment" "test" {
+resource "aws_iam_role_policy_attachment" "test_castai" {
   role       = aws_iam_role.test.name
-  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+  policy_arn = data.aws_iam_policy.castai.arn
+}
+
+resource "aws_iam_role_policy_attachment" "test_ec2_readonly" {
+  role       = aws_iam_role.test.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ReadOnlyAccess"
+}
+
+resource "aws_iam_role_policy_attachment" "test_iam_readonly" {
+  role       = aws_iam_role.test.name
+  policy_arn = "arn:aws:iam::aws:policy/IAMReadOnlyAccess"
 }
 
 resource "aws_iam_instance_profile" "test" {

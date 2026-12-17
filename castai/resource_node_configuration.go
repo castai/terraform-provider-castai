@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -52,6 +53,7 @@ const (
 	FieldNodeConfigurationAKSPodSubnetID               = "pod_subnet_id"
 	FieldNodeConfigurationAKSEncryptionAtHost          = "enable_encryption_at_host"
 	FieldNodeConfigurationAKSAcceleratedNetworking     = "accelerated_networking"
+	FieldNodeConfigurationEKSNestedVirtualisation      = "nested_virtualisation"
 )
 
 const (
@@ -61,6 +63,11 @@ const (
 	eksLocalStorageDeviceRoleEphemeral = "DEVICE_ROLE_EPHEMERAL"
 	eksLocalStorageDeviceRoleLocalDisk = "DEVICE_ROLE_LOCAL_DISK"
 	eksLocalStoragePoolingModeRAID0    = "POOLING_MODE_RAID0"
+)
+
+const (
+	eksNestedVirtualisationEnabled  = "enabled"
+	eksNestedVirtualisationDisabled = "disabled"
 )
 
 const (
@@ -79,6 +86,14 @@ const (
 
 const (
 	nodeConfigurationGKEMaxPodsPerNodeDefault = 110
+)
+
+const (
+	gkeDiskTypeHyperdiskBalanced = "hyperdisk-balanced"
+	gkeProvisionedIopsMin        = 3000
+	gkeProvisionedIopsMax        = 160000
+	gkeProvisionedThroughputMin  = 140  // MiB/s
+	gkeProvisionedThroughputMax  = 2400 // MiB/s
 )
 
 func resourceNodeConfiguration() *schema.Resource {
@@ -241,13 +256,13 @@ func resourceNodeConfiguration() *schema.Resource {
 							Type:             schema.TypeInt,
 							Optional:         true,
 							Description:      "AWS EBS volume IOPS to be used for CAST provisioned nodes",
-							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(100, 100000)),
+							ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
 						},
 						"volume_throughput": {
 							Type:             schema.TypeInt,
 							Optional:         true,
 							Description:      "AWS EBS volume throughput in MiB/s to be used for CAST provisioned nodes",
-							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(125, 1000)),
+							ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(1)),
 						},
 						"imds_v1": {
 							Type:        schema.TypeBool,
@@ -404,6 +419,12 @@ func resourceNodeConfiguration() *schema.Resource {
 									},
 								},
 							},
+						},
+						FieldNodeConfigurationEKSNestedVirtualisation: {
+							Type:             schema.TypeString,
+							Optional:         true,
+							Description:      "Controls EC2 nested virtualisation on provisioned nodes. Allowed values: `enabled`, `disabled`. When omitted, the field is not sent to the API and the API default (nested virtualisation off) applies.",
+							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{eksNestedVirtualisationEnabled, eksNestedVirtualisationDisabled}, false)),
 						},
 					},
 				},
@@ -632,7 +653,7 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 						"max_pods_per_node": {
 							Type:             schema.TypeInt,
 							Optional:         true,
-							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(10, 256)),
+							ValidateDiagFunc: validation.ToDiagFunc(validation.IntAtLeast(8)),
 							Description:      "Maximum number of pods that can be run on a node, which affects how many IP addresses you will need for each node. Defaults to 110",
 							ConflictsWith:    []string{FieldNodeConfigurationGKE + ".0.max_pods_per_node_formula"},
 						},
@@ -648,8 +669,30 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 						"disk_type": {
 							Type:             schema.TypeString,
 							Optional:         true,
-							Description:      "Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme ",
-							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"pd-standard", "pd-balanced", "pd-ssd", "pd-extreme"}, false)),
+							Description:      "Type of boot disk attached to the node. (See [disk types](https://cloud.google.com/compute/docs/disks#pdspecs)). One of: pd-standard, pd-balanced, pd-ssd, pd-extreme, hyperdisk-balanced ",
+							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"pd-standard", "pd-balanced", "pd-ssd", "pd-extreme", gkeDiskTypeHyperdiskBalanced}, false)),
+						},
+						"provisioned_iops": {
+							Type:             schema.TypeInt,
+							Optional:         true,
+							Description:      "Provisioned IOPS for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 3000-160000. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.",
+							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(gkeProvisionedIopsMin, gkeProvisionedIopsMax)),
+						},
+						"provisioned_throughput": {
+							Type:             schema.TypeInt,
+							Optional:         true,
+							Description:      "Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.",
+							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(gkeProvisionedThroughputMin, gkeProvisionedThroughputMax)),
+						},
+						"secure_boot": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Enables Secure Boot (Shielded VM) verification of all boot components' signatures, ensuring only software signed with authentic and expected keys is allowed to run. When not set, the setting is derived from the CAST AI node pool. (See [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot))",
+						},
+						"enable_private_nodes": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "Controls node IP access. Set to true to provision nodes with internal IPs only (no external IP). Set to false to always give CAST-created nodes an ephemeral external IP. When not set, the setting is derived from the CAST AI node pool.",
 						},
 						"zones": {
 							Type:     schema.TypeList,
@@ -764,14 +807,49 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 	}
 }
 
-func customizeNodeConfigurationDiff(ctx context.Context, d *schema.ResourceDiff, meta interface{}) error {
-	if err := customizeGKEMaxPodsField(ctx, d, meta); err != nil {
+func customizeNodeConfigurationDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	if err := validateGKEProvisionedDiskDiff(d); err != nil {
 		return err
 	}
-	return customizeEKSLocalStorageField(ctx, d, meta)
+	if err := validateEKSLocalStorageDiff(d); err != nil {
+		return err
+	}
+	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok {
+		gkeList := v.([]interface{})
+		if len(gkeList) == 0 {
+			return nil
+		}
+		gke, _ := gkeList[0].(map[string]interface{})
+		if gke == nil {
+			gke = map[string]interface{}{}
+		}
+
+		static, formula := gke["max_pods_per_node"], gke["max_pods_per_node_formula"]
+		staticNotSet := static == nil || static.(int) == 0
+		formulaNotSet := formula == nil || formula.(string) == ""
+		if staticNotSet && formulaNotSet {
+			gke["max_pods_per_node"] = nodeConfigurationGKEMaxPodsPerNodeDefault
+			gkeList = []interface{}{gke}
+			if err := d.SetNew(FieldNodeConfigurationGKE, gkeList); err != nil {
+				return err
+			}
+			return nil
+		}
+		if !formulaNotSet {
+			gke["max_pods_per_node"] = nil
+			gkeList = []interface{}{gke}
+			if err := d.SetNew(FieldNodeConfigurationGKE, gkeList); err != nil {
+				return err
+			}
+			return nil
+
+		}
+	}
+	return nil
 }
 
-func customizeEKSLocalStorageField(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+// validateEKSLocalStorageDiff checks cross-field rules of eks.local_storage.cast at plan time.
+func validateEKSLocalStorageDiff(d *schema.ResourceDiff) error {
 	v, ok := d.GetOk(FieldNodeConfigurationEKS)
 	if !ok {
 		return nil
@@ -816,31 +894,64 @@ func validateEKSLocalStorageCast(deviceRole, poolingMode, mountPath string) erro
 	return nil
 }
 
-func customizeGKEMaxPodsField(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
-	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok {
-		gkeList := v.([]interface{})
-		gke := gkeList[0].(map[string]interface{})
+// validateGKEProvisionedDiskDiff rejects plans where the provisioned boot disk
+// performance values contradict each other or the configured disk type. The checks
+// mirror the CAST AI API validation so users get feedback at plan time instead of
+// at apply.
+func validateGKEProvisionedDiskDiff(d *schema.ResourceDiff) error {
+	v, ok := d.GetOk(FieldNodeConfigurationGKE)
+	if !ok {
+		return nil
+	}
+	gkeList := v.([]interface{})
+	if len(gkeList) == 0 || gkeList[0] == nil {
+		return nil
+	}
+	gke := gkeList[0].(map[string]interface{})
 
-		static, formula := gke["max_pods_per_node"], gke["max_pods_per_node_formula"]
-		staticNotSet := static == nil || static.(int) == 0
-		formulaNotSet := formula == nil || formula.(string) == ""
-		if staticNotSet && formulaNotSet {
-			gke["max_pods_per_node"] = nodeConfigurationGKEMaxPodsPerNodeDefault
-			gkeList = []interface{}{gke}
-			if err := d.SetNew(FieldNodeConfigurationGKE, gkeList); err != nil {
-				return err
-			}
-			return nil
-		}
-		if !formulaNotSet {
-			gke["max_pods_per_node"] = nil
-			gkeList = []interface{}{gke}
-			if err := d.SetNew(FieldNodeConfigurationGKE, gkeList); err != nil {
-				return err
-			}
-			return nil
+	iops, iopsSet := gke["provisioned_iops"].(int)
+	throughput, throughputSet := gke["provisioned_throughput"].(int)
+	hasProvisionedValues := (iopsSet && iops > 0) || (throughputSet && throughput > 0)
+	if !hasProvisionedValues {
+		return nil
+	}
 
+	if diskType, _ := gke["disk_type"].(string); diskType != "" {
+		if err := validateGKEProvisionedDiskType(diskType); err != nil {
+			return err
 		}
+	}
+
+	if iopsSet && throughputSet && iops > 0 && throughput > 0 {
+		return validateGKEProvisionedDiskCoupling(iops, throughput)
+	}
+	return nil
+}
+
+// validateGKEProvisionedDiskType rejects provisioned boot disk performance values
+// when the disk type is explicitly set to something other than hyperdisk-balanced.
+// When the disk type is not set, the check is deferred to provisioning time, where
+// the service resolves the boot disk type.
+func validateGKEProvisionedDiskType(diskType string) error {
+	if diskType != gkeDiskTypeHyperdiskBalanced {
+		return fmt.Errorf("provisioned_iops and provisioned_throughput are only supported with disk_type %q, got %q; unset the provisioned values or change the disk type", gkeDiskTypeHyperdiskBalanced, diskType)
+	}
+	return nil
+}
+
+// validateGKEProvisionedDiskCoupling enforces the GCP Hyperdisk Balanced coupling
+// constraint: MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4).
+func validateGKEProvisionedDiskCoupling(iops, throughput int) error {
+	minThroughput := gkeProvisionedThroughputMin
+	if v := iops / 256; v > minThroughput {
+		minThroughput = v
+	}
+	maxThroughput := gkeProvisionedThroughputMax
+	if v := iops / 4; v < maxThroughput {
+		maxThroughput = v
+	}
+	if throughput < minThroughput || throughput > maxThroughput {
+		return fmt.Errorf("provisioned_throughput must be between %d and %d MiB/s for provisioned_iops %d (GCP Hyperdisk Balanced coupling constraint: MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4))", minThroughput, maxThroughput, iops)
 	}
 	return nil
 }
@@ -901,6 +1012,7 @@ func resourceNodeConfigurationCreate(ctx context.Context, d *schema.ResourceData
 	}
 	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok && len(v.([]interface{})) > 0 {
 		req.Gke = toGKEConfig(v.([]interface{})[0].(map[string]interface{}))
+		clearGKEFieldsAbsentFromConfig(req.Gke, d.GetRawConfig())
 	}
 
 	resp, err := client.NodeConfigurationAPICreateConfigurationWithResponse(ctx, clusterID, req)
@@ -1073,6 +1185,7 @@ func resourceNodeConfigurationUpdate(ctx context.Context, d *schema.ResourceData
 	}
 	if v, ok := d.GetOk(FieldNodeConfigurationGKE); ok && len(v.([]interface{})) > 0 {
 		req.Gke = toGKEConfig(v.([]interface{})[0].(map[string]interface{}))
+		clearGKEFieldsAbsentFromConfig(req.Gke, d.GetRawConfig())
 	}
 
 	resp, err := client.NodeConfigurationAPIUpdateConfigurationWithResponse(ctx, clusterID, d.Id(), req)
@@ -1196,6 +1309,10 @@ func toEKSConfig(obj map[string]interface{}) *sdk.NodeconfigV1EKSConfig {
 		out.LocalStorage = toEKSLocalStorage(v[0].(map[string]interface{}))
 	}
 
+	if v, ok := obj[FieldNodeConfigurationEKSNestedVirtualisation].(string); ok && v != "" {
+		out.NestedVirtualisation = toEKSNodeConfigNestedVirtualisationMode(v)
+	}
+
 	return out
 }
 
@@ -1235,6 +1352,28 @@ func toEKSLocalStorage(obj map[string]interface{}) *sdk.NodeconfigV1EC2LocalStor
 	}
 
 	return nil
+}
+
+func toEKSNodeConfigNestedVirtualisationMode(v string) *sdk.NodeconfigV1EKSConfigNestedVirtualisationMode {
+	switch strings.ToLower(v) {
+	case eksNestedVirtualisationEnabled:
+		return lo.ToPtr(sdk.NodeconfigV1EKSConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEENABLED)
+	case eksNestedVirtualisationDisabled:
+		return lo.ToPtr(sdk.NodeconfigV1EKSConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEDISABLED)
+	default:
+		return nil
+	}
+}
+
+func fromEKSNodeConfigNestedVirtualisationMode(v sdk.NodeconfigV1EKSConfigNestedVirtualisationMode) string {
+	switch v {
+	case sdk.NodeconfigV1EKSConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEENABLED:
+		return eksNestedVirtualisationEnabled
+	case sdk.NodeconfigV1EKSConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEDISABLED:
+		return eksNestedVirtualisationDisabled
+	default:
+		return ""
+	}
 }
 
 func toEKSImageFamily(v string) *sdk.NodeconfigV1EKSConfigImageFamily {
@@ -1336,6 +1475,12 @@ func flattenEKSConfig(config *sdk.NodeconfigV1EKSConfig) []map[string]interface{
 
 	if v := config.LocalStorage; v != nil {
 		m[FieldNodeConfigurationEKSLocalStorage] = flattenEKSLocalStorage(v)
+	}
+
+	if v := config.NestedVirtualisation; v != nil {
+		if s := fromEKSNodeConfigNestedVirtualisationMode(*v); s != "" {
+			m[FieldNodeConfigurationEKSNestedVirtualisation] = s
+		}
 	}
 
 	return []map[string]interface{}{m}
@@ -1837,6 +1982,19 @@ func fromAKSImageFamily(family sdk.NodeconfigV1AKSConfigImageFamily) string {
 	}
 }
 
+// clearGKEFieldsAbsentFromConfig drops tri-state GKE fields that the user did not set.
+// Framework v2 does not support "nullable" fields natively, only the plugin framework does.
+// => any primitive fields like TypeBool use the default value when unset.
+// Which is not always desired behavior as the API might distinguish "not set" from "default value set".
+func clearGKEFieldsAbsentFromConfig(cfg *sdk.NodeconfigV1GKEConfig, rawConfig cty.Value) {
+	if !rawConfigHasField(rawConfig, FieldNodeConfigurationGKE, "secure_boot") {
+		cfg.SecureBoot = nil
+	}
+	if !rawConfigHasField(rawConfig, FieldNodeConfigurationGKE, "enable_private_nodes") {
+		cfg.EnablePrivateNodes = nil
+	}
+}
+
 func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 	if obj == nil {
 		return nil
@@ -1854,6 +2012,18 @@ func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 	}
 	if v, ok := obj["disk_type"].(string); ok && v != "" {
 		out.DiskType = toPtr(v)
+	}
+	if v, ok := obj["provisioned_iops"].(int); ok && v != 0 {
+		out.ProvisionedIops = toPtr(int64(v))
+	}
+	if v, ok := obj["provisioned_throughput"].(int); ok && v != 0 {
+		out.ProvisionedThroughput = toPtr(int64(v))
+	}
+	if v, ok := obj["secure_boot"].(bool); ok {
+		out.SecureBoot = toPtr(v)
+	}
+	if v, ok := obj["enable_private_nodes"].(bool); ok {
+		out.EnablePrivateNodes = toPtr(v)
 	}
 	if v, ok := obj["zones"].([]interface{}); ok {
 		out.Zones = toPtr(toStringList(v))
@@ -1988,6 +2158,18 @@ func flattenGKEConfig(config *sdk.NodeconfigV1GKEConfig) []map[string]interface{
 	}
 	if v := config.DiskType; v != nil {
 		m["disk_type"] = *v
+	}
+	if v := config.ProvisionedIops; v != nil {
+		m["provisioned_iops"] = *v
+	}
+	if v := config.ProvisionedThroughput; v != nil {
+		m["provisioned_throughput"] = *v
+	}
+	if v := config.SecureBoot; v != nil {
+		m["secure_boot"] = *v
+	}
+	if v := config.EnablePrivateNodes; v != nil {
+		m["enable_private_nodes"] = *v
 	}
 	if v := config.Zones; v != nil {
 		m["zones"] = *v

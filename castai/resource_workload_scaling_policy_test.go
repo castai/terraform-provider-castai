@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -35,6 +36,9 @@ func TestAccGKE_ResourceWorkloadScalingPolicy(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
+			if os.Getenv("CASTAI_GCP_CREDENTIALS") == "" {
+				t.Skipf("missing required env var: CASTAI_GCP_CREDENTIALS")
+			}
 			cleanupLeftoverHelmReleases(t)
 		},
 		ProviderFactories: providerFactories,
@@ -85,6 +89,8 @@ func TestAccGKE_ResourceWorkloadScalingPolicy(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "assignment_rules.0.rules.1.workload.0.labels_expressions.1.key", "helm.sh/chart"),
 					resource.TestCheckResourceAttr(resourceName, "assignment_rules.0.rules.1.workload.0.labels_expressions.1.operator", "Exists"),
 					resource.TestCheckResourceAttr(resourceName, "hpa_converters.0.type", FieldHpaConverterTypeAverageValueFromOriginalRequests),
+					resource.TestCheckResourceAttr(resourceName, "scope.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "scope.0.preset", "SCOPE_PRESET_INSTANCE_TYPE"),
 				),
 			},
 			{
@@ -143,7 +149,10 @@ func TestAccGKE_ResourceWorkloadScalingPolicy(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "jvm.0.memory.0.optimization", "true"),
 					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.cpu_pressure.0.cpu_stall_threshold_percentage", "50"),
 					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.cpu_pressure.0.min_pressured_pod_percentage", "30"),
+					resource.TestCheckResourceAttr(resourceName, "anomaly_detection.0.infinite_memory_scaling.0.enabled", "false"),
 					resource.TestCheckResourceAttr(resourceName, "hpa_converters.0.type", FieldHpaConverterTypeAverageValueFromOriginalRequests),
+					// scope was set in the previous step and is absent from this config: the update must clear it server-side.
+					resource.TestCheckResourceAttr(resourceName, "scope.#", "0"),
 				),
 			},
 			// Final step: verify legacy fields still work by creating a new policy
@@ -161,14 +170,6 @@ func TestAccGKE_ResourceWorkloadScalingPolicy(t *testing.T) {
 			},
 		},
 		ExternalProviders: map[string]resource.ExternalProvider{
-			"google": {
-				Source:            "hashicorp/google",
-				VersionConstraint: "> 4.75.0",
-			},
-			"google-beta": {
-				Source:            "hashicorp/google-beta",
-				VersionConstraint: "> 4.75.0",
-			},
 			"helm": {
 				Source:            "hashicorp/helm",
 				VersionConstraint: "~> 2.17.0",
@@ -194,30 +195,30 @@ func clusterComponentsConfig(clusterName, projectID, name string) string {
 		cleanup_on_fail  = true
 		wait             = true
 		replace          = true
-	
+
 		set {
 			name  = "provider"
 			value = "gke"
 		}
-	
+
 		set_sensitive {
 			name  = "apiKey"
-			value = %[1]q
+			value = castai_gke_cluster.test.cluster_token
 		}
-	
+
 		set {
 			name  = "apiURL"
-			value = %[2]q
+			value = %[1]q
 		}
-	
+
 		set {
 			name  = "createNamespace"
 			value = "false"
 		}
-	
+
 		depends_on = [castai_gke_cluster.test]
 	}
-	
+
 	resource "helm_release" "castai_cluster_controller" {
 		depends_on       = [helm_release.castai_agent]
 		name             = "castai-cluster-controller"
@@ -231,25 +232,25 @@ func clusterComponentsConfig(clusterName, projectID, name string) string {
 
 		set_sensitive {
 			name  = "castai.apiKey"
-			value = %[1]q
+			value = castai_gke_cluster.test.cluster_token
 		}
-	
+
 		set {
 			name  = "castai.apiURL"
-			value = %[2]q
+			value = %[1]q
 		}
-	
+
 		set {
 			name  = "castai.clusterID"
 			value = castai_gke_cluster.test.id
 		}
-	
+
 		set {
 			name  = "autoscaling.enabled"
 			value = "false"
 		}
 	}
-	
+
 	resource "helm_release" "castai_workload_autoscaler" {
 		depends_on       = [helm_release.castai_agent, helm_release.castai_cluster_controller]
 		name             = "castai-workload-autoscaler"
@@ -263,19 +264,19 @@ func clusterComponentsConfig(clusterName, projectID, name string) string {
 
 		set_sensitive {
 			name  = "castai.apiKey"
-			value = %[1]q
+			value = castai_gke_cluster.test.cluster_token
 		}
-	
+
 		set {
 			name  = "castai.apiURL"
-			value = %[2]q
+			value = %[1]q
 		}
-	
+
 		set {
 			name  = "castai.clusterID"
 			value = castai_gke_cluster.test.id
 		}
-	}`, getAPIToken(), getAPIUrl())
+	}`, getAPIUrl())
 	return ConfigCompose(clusterConnectConfig(clusterName, projectID, name), cfg)
 }
 
@@ -291,6 +292,9 @@ func scalingPolicyConfig(clusterName, projectID, name string) string {
 		excluded_containers = ["a", "b"]
 		hpa_converters {
 			type = "AVERAGE_VALUE_FROM_ORIGINAL_REQUESTS"
+		}
+		scope {
+			preset = "SCOPE_PRESET_INSTANCE_TYPE"
 		}
 		confidence {
 			threshold = 0.4
@@ -453,6 +457,9 @@ func scalingPolicyConfigUpdated(clusterName, projectID, name string) string {
 				cpu_stall_threshold_percentage = 50
 				min_pressured_pod_percentage   = 30
 			}
+			infinite_memory_scaling {
+				enabled = false
+			}
 		}
 		jvm {
 			memory {
@@ -520,10 +527,6 @@ func testAccCheckScalingPolicyDestroy(s *terraform.State) error {
 	}
 
 	return nil
-}
-
-func getAPIToken() string {
-	return os.Getenv("CASTAI_API_TOKEN")
 }
 
 func getAPIUrl() string {
@@ -1126,6 +1129,78 @@ func Test_toPredictiveScaling(t *testing.T) {
 	}
 }
 
+func Test_toScope(t *testing.T) {
+	testCases := map[string]struct {
+		args map[string]any
+		exp  *sdk.WorkloadoptimizationV1ScopeSettings
+	}{
+		"should return scope settings for instance type preset": {
+			args: map[string]any{
+				FieldScopePreset: string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			},
+			exp: &sdk.WorkloadoptimizationV1ScopeSettings{
+				Preset: lo.ToPtr(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			},
+		},
+		"should return nil on empty map": {
+			args: map[string]any{},
+			exp:  nil,
+		},
+		"should return nil when preset is missing": {
+			args: map[string]any{
+				"unknown": "value",
+			},
+			exp: nil,
+		},
+		"should return nil when preset is empty": {
+			args: map[string]any{
+				FieldScopePreset: "",
+			},
+			exp: nil,
+		},
+	}
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			r := require.New(t)
+			got := toScope(tc.args)
+			r.Equal(tc.exp, got)
+		})
+	}
+}
+
+func Test_toScopeMap(t *testing.T) {
+	testCases := map[string]struct {
+		args *sdk.WorkloadoptimizationV1ScopeSettings
+		exp  []map[string]any
+	}{
+		"should return scope map for instance type preset": {
+			args: &sdk.WorkloadoptimizationV1ScopeSettings{
+				Preset: lo.ToPtr(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			},
+			exp: []map[string]any{
+				{
+					FieldScopePreset: string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+				},
+			},
+		},
+		"should return nil for nil input": {
+			args: nil,
+			exp:  nil,
+		},
+		"should return nil for empty settings": {
+			args: &sdk.WorkloadoptimizationV1ScopeSettings{},
+			exp:  nil,
+		},
+	}
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			r := require.New(t)
+			got := toScopeMap(tc.args)
+			r.Equal(tc.exp, got)
+		})
+	}
+}
+
 func Test_toRolloutBehavior(t *testing.T) {
 	tests := map[string]struct {
 		args map[string]any
@@ -1567,6 +1642,58 @@ func Test_toAnomalyDetection(t *testing.T) {
 				},
 			},
 		},
+		"should return anomaly detection settings with infinite_memory_scaling enabled": {
+			args: map[string]any{
+				FieldAnomalyDetectionInfiniteMemoryScaling: []any{
+					map[string]any{
+						FieldInfiniteMemoryScalingEnabled: true,
+					},
+				},
+			},
+			exp: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: true,
+				},
+			},
+		},
+		"should return anomaly detection settings with infinite_memory_scaling disabled": {
+			args: map[string]any{
+				FieldAnomalyDetectionInfiniteMemoryScaling: []any{
+					map[string]any{
+						FieldInfiniteMemoryScalingEnabled: false,
+					},
+				},
+			},
+			exp: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+		},
+		"should return anomaly detection settings with both cpu_pressure and infinite_memory_scaling": {
+			args: map[string]any{
+				FieldAnomalyDetectionCpuPressure: []any{
+					map[string]any{
+						FieldCpuStallThresholdPercentage: float64(50),
+						FieldMinPressuredPodPercentage:   float64(30),
+					},
+				},
+				FieldAnomalyDetectionInfiniteMemoryScaling: []any{
+					map[string]any{
+						FieldInfiniteMemoryScalingEnabled: false,
+					},
+				},
+			},
+			exp: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: 50,
+					MinPressuredPodPercentage:   30,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+		},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -1604,6 +1731,64 @@ func Test_toAnomalyDetectionMap(t *testing.T) {
 				},
 			},
 		},
+		"should return anomaly detection map with infinite_memory_scaling enabled": {
+			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: true,
+				},
+			},
+			exp: []map[string]any{
+				{
+					FieldAnomalyDetectionInfiniteMemoryScaling: []map[string]any{
+						{
+							FieldInfiniteMemoryScalingEnabled: true,
+						},
+					},
+				},
+			},
+		},
+		"should return anomaly detection map with infinite_memory_scaling disabled": {
+			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+			exp: []map[string]any{
+				{
+					FieldAnomalyDetectionInfiniteMemoryScaling: []map[string]any{
+						{
+							FieldInfiniteMemoryScalingEnabled: false,
+						},
+					},
+				},
+			},
+		},
+		"should return anomaly detection map with both cpu_pressure and infinite_memory_scaling": {
+			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: 50,
+					MinPressuredPodPercentage:   30,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+			exp: []map[string]any{
+				{
+					FieldAnomalyDetectionCpuPressure: []map[string]any{
+						{
+							FieldCpuStallThresholdPercentage: float64(50),
+							FieldMinPressuredPodPercentage:   float64(30),
+						},
+					},
+					FieldAnomalyDetectionInfiniteMemoryScaling: []map[string]any{
+						{
+							FieldInfiniteMemoryScalingEnabled: false,
+						},
+					},
+				},
+			},
+		},
 		"should return nil for empty settings": {
 			args: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{},
 			exp:  nil,
@@ -1615,6 +1800,153 @@ func Test_toAnomalyDetectionMap(t *testing.T) {
 			got := toAnomalyDetectionMap(tt.args)
 			r.Equal(tt.exp, got)
 		})
+	}
+}
+
+func Test_suppressInfiniteMemoryScalingRemovalDiff(t *testing.T) {
+	resource := &schema.Resource{Schema: infiniteMemoryScalingConfigSchema()}
+	configured := resource.Data(&sdkterraform.InstanceState{
+		RawConfig: cty.ObjectVal(map[string]cty.Value{
+			FieldAnomalyDetection: cty.ListVal([]cty.Value{
+				cty.ObjectVal(map[string]cty.Value{
+					FieldAnomalyDetectionInfiniteMemoryScaling: cty.ListVal([]cty.Value{
+						cty.ObjectVal(map[string]cty.Value{
+							FieldInfiniteMemoryScalingEnabled: cty.True,
+						}),
+					}),
+				}),
+			}),
+		}),
+	})
+	unconfigured := resource.Data(&sdkterraform.InstanceState{})
+
+	tests := map[string]struct {
+		d        *schema.ResourceData
+		oldValue string
+		newValue string
+		exp      bool
+	}{
+		"should suppress when the block is removed": {
+			oldValue: "1",
+			newValue: "0",
+			exp:      true,
+		},
+		"should suppress when enabled is dropped": {
+			oldValue: "true",
+			newValue: "",
+			exp:      true,
+		},
+		"should not suppress when enabled is set to false": {
+			d:        configured,
+			oldValue: "true",
+			newValue: "false",
+			exp:      false,
+		},
+		"should not suppress when the block is added": {
+			d:        configured,
+			oldValue: "0",
+			newValue: "1",
+			exp:      false,
+		},
+		"should suppress when the block is absent from the config": {
+			d:        unconfigured,
+			oldValue: "1",
+			newValue: "0",
+			exp:      true,
+		},
+		"should suppress when the block is absent from the config and the planned value is materialized by the schema default": {
+			d:        unconfigured,
+			oldValue: "false",
+			newValue: "true",
+			exp:      true,
+		},
+		"should not suppress when the block is present in the config": {
+			d:        configured,
+			oldValue: "1",
+			newValue: "0",
+			exp:      false,
+		},
+		"should not suppress a configured value change": {
+			d:        configured,
+			oldValue: "true",
+			newValue: "false",
+			exp:      false,
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			r := require.New(t)
+			r.Equal(tt.exp, suppressInfiniteMemoryScalingRemovalDiff("", tt.oldValue, tt.newValue, tt.d))
+		})
+	}
+}
+
+func Test_infiniteMemoryScalingBlockRemovalProducesNoDiff(t *testing.T) {
+	sch := infiniteMemoryScalingConfigSchema()
+	sch[FieldAnomalyDetection].Elem.(*schema.Resource).Schema[FieldAnomalyDetectionInfiniteMemoryScaling].DiffSuppressFunc = suppressInfiniteMemoryScalingRemovalDiff
+
+	blockPath := FieldAnomalyDetection + ".0." + FieldAnomalyDetectionInfiniteMemoryScaling
+	config := sdkterraform.NewResourceConfigRaw(map[string]any{})
+
+	tests := map[string]struct {
+		stateEnabled string
+	}{
+		"should not plan a diff for an unconfigured block when the API reports the detector enabled": {
+			stateEnabled: "true",
+		},
+		"should not plan a diff for an unconfigured block when the API reports the detector disabled": {
+			stateEnabled: "false",
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			state := &sdkterraform.InstanceState{
+				ID: "policy-id",
+				Attributes: map[string]string{
+					FieldAnomalyDetection + ".#":                          "1",
+					blockPath + ".#":                                      "1",
+					blockPath + ".0." + FieldInfiniteMemoryScalingEnabled: tt.stateEnabled,
+				},
+			}
+
+			diff, err := schema.InternalMap(sch).Diff(context.Background(), state, config, nil, nil, false)
+			r := require.New(t)
+			r.NoError(err)
+			r.Contains(diff.Attributes, FieldAnomalyDetection+".#")
+			for k := range diff.Attributes {
+				r.NotContains(k, FieldAnomalyDetectionInfiniteMemoryScaling,
+					"nested infinite_memory_scaling diff was not suppressed: %s", k)
+			}
+		})
+	}
+}
+
+func infiniteMemoryScalingConfigSchema() map[string]*schema.Schema {
+	return map[string]*schema.Schema{
+		FieldAnomalyDetection: {
+			Type:     schema.TypeList,
+			Optional: true,
+			MaxItems: 1,
+			Elem: &schema.Resource{
+				Schema: map[string]*schema.Schema{
+					FieldAnomalyDetectionInfiniteMemoryScaling: {
+						Type:     schema.TypeList,
+						Optional: true,
+						MaxItems: 1,
+						Elem: &schema.Resource{
+							Schema: map[string]*schema.Schema{
+								FieldInfiniteMemoryScalingEnabled: {
+									Type:     schema.TypeBool,
+									Optional: true,
+									Default:  true,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 	}
 }
 
@@ -1858,10 +2190,11 @@ func Test_resourceWorkloadScalingPolicyCreate(t *testing.T) {
 	policyId := "98173807-6568-4e2b-9fe1-bcece3301649"
 
 	tests := map[string]struct {
-		state         map[string]cty.Value
-		schemaVersion int
-		setup         func(r *require.Assertions, mockClient *mock_sdk.MockClientInterface)
-		expDiag       diag.Diagnostics
+		state          map[string]cty.Value
+		schemaVersion  int
+		setup          func(r *require.Assertions, mockClient *mock_sdk.MockClientInterface)
+		expDiag        diag.Diagnostics
+		expScopePreset string
 	}{
 		"should create scaling policy": {
 			schemaVersion: 0,
@@ -1884,6 +2217,51 @@ func Test_resourceWorkloadScalingPolicyCreate(t *testing.T) {
 					WorkloadOptimizationAPICreateWorkloadScalingPolicy(gomock.Any(), clusterId, gomock.Any()).
 					DoAndReturn(func(_ context.Context, cID string, req sdk.WorkloadOptimizationAPICreateWorkloadScalingPolicyJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
 						r.Equal(clusterId, cID)
+						return toResponse(r, policy, http.StatusOK)
+					})
+				mockClient.EXPECT().
+					WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterId, policyId).
+					DoAndReturn(func(_ context.Context, cID string, pID string, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+						r.Equal(clusterId, cID)
+						r.Equal(policyId, pID)
+						return toResponse(r, policy, http.StatusOK)
+					})
+			},
+		},
+		"should create scaling policy with scope in recommendation policies": {
+			schemaVersion: 0,
+			state: map[string]cty.Value{
+				"cluster_id": cty.StringVal(clusterId),
+				"name":       cty.StringVal(name),
+				"apply_type": cty.StringVal("IMMEDIATE"),
+				"scope": cty.ListVal([]cty.Value{
+					cty.ObjectVal(map[string]cty.Value{
+						"preset": cty.StringVal(string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE)),
+					}),
+				}),
+			},
+			expScopePreset: string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			setup: func(r *require.Assertions, mockClient *mock_sdk.MockClientInterface) {
+				applyType := sdk.WorkloadoptimizationV1ApplyType("IMMEDIATE")
+				policy := &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{
+					OrganizationId: organizationId,
+					ClusterId:      clusterId,
+					Id:             policyId,
+					Name:           name,
+					ApplyType:      applyType,
+					RecommendationPolicies: sdk.WorkloadoptimizationV1RecommendationPolicies{
+						Scope: &sdk.WorkloadoptimizationV1ScopeSettings{
+							Preset: lo.ToPtr(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+						},
+					},
+				}
+
+				mockClient.EXPECT().
+					WorkloadOptimizationAPICreateWorkloadScalingPolicy(gomock.Any(), clusterId, gomock.Any()).
+					DoAndReturn(func(_ context.Context, cID string, req sdk.WorkloadOptimizationAPICreateWorkloadScalingPolicyJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+						r.Equal(clusterId, cID)
+						r.NotNil(req.RecommendationPolicies.Scope)
+						r.Equal(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE, lo.FromPtr(req.RecommendationPolicies.Scope.Preset))
 						return toResponse(r, policy, http.StatusOK)
 					})
 				mockClient.EXPECT().
@@ -1982,7 +2360,108 @@ func Test_resourceWorkloadScalingPolicyCreate(t *testing.T) {
 				r.Nil(result)
 				r.False(result.HasError())
 				r.Equal(policyId, data.Id())
+
+				if tt.expScopePreset != "" {
+					scope, ok := data.Get(FieldScope).([]any)
+					r.True(ok)
+					r.Len(scope, 1)
+					r.Equal(tt.expScopePreset, scope[0].(map[string]any)[FieldScopePreset])
+				}
 			}
+		})
+	}
+}
+
+func Test_updateScalingPolicy_scope(t *testing.T) {
+	clusterId := "4e4cd9eb-82eb-407e-a926-e5fef81cab50"
+	name := "test-sp"
+	policyId := "98173807-6568-4e2b-9fe1-bcece3301649"
+
+	config := func(withScope bool) map[string]any {
+		cfg := map[string]any{
+			"name":              name,
+			"cluster_id":        clusterId,
+			"apply_type":        "IMMEDIATE",
+			"management_option": "MANAGED",
+			"cpu":               []any{map[string]any{"function": "MAX"}},
+			"memory":            []any{map[string]any{"function": "MAX"}},
+		}
+		if withScope {
+			cfg[FieldScope] = []any{map[string]any{
+				FieldScopePreset: string(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			}}
+		}
+
+		return cfg
+	}
+
+	tests := map[string]struct {
+		priorScope bool
+		nextScope  bool
+		expScope   *sdk.WorkloadoptimizationV1ScopeSettings
+	}{
+		"should send scope when the block is added": {
+			priorScope: false,
+			nextScope:  true,
+			expScope: &sdk.WorkloadoptimizationV1ScopeSettings{
+				Preset: lo.ToPtr(sdk.WorkloadoptimizationV1ScopePresetSCOPEPRESETINSTANCETYPE),
+			},
+		},
+		"should omit scope when the block is removed": {
+			priorScope: true,
+			nextScope:  false,
+			expScope:   nil,
+		},
+	}
+
+	for testName, tt := range tests {
+		t.Run(testName, func(t *testing.T) {
+			r := require.New(t)
+			mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+			provider := &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}}
+
+			scalingPolicyResource := resourceWorkloadScalingPolicy()
+			priorData := schema.TestResourceDataRaw(t, scalingPolicyResource.Schema, config(tt.priorScope))
+			priorData.SetId(policyId)
+
+			diff, err := scalingPolicyResource.Diff(
+				t.Context(),
+				priorData.State(),
+				sdkterraform.NewResourceConfigRaw(config(tt.nextScope)),
+				nil,
+			)
+			r.NoError(err)
+
+			data, err := schema.InternalMap(scalingPolicyResource.Schema).Data(priorData.State(), diff)
+			r.NoError(err)
+			data.SetId(policyId)
+
+			policy := &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{
+				ClusterId: clusterId,
+				Id:        policyId,
+				Name:      name,
+			}
+
+			mockClient.EXPECT().
+				WorkloadOptimizationAPIUpdateWorkloadScalingPolicy(gomock.Any(), clusterId, policyId, gomock.Any()).
+				DoAndReturn(func(_ context.Context, cID string, pID string, req sdk.WorkloadOptimizationAPIUpdateWorkloadScalingPolicyJSONRequestBody, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+					r.Equal(clusterId, cID)
+					r.Equal(policyId, pID)
+					r.Equal(tt.expScope, req.RecommendationPolicies.Scope)
+
+					return toResponse(r, policy, http.StatusOK)
+				})
+			mockClient.EXPECT().
+				WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterId, policyId).
+				DoAndReturn(func(_ context.Context, cID string, pID string, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+					r.Equal(clusterId, cID)
+					r.Equal(policyId, pID)
+
+					return toResponse(r, policy, http.StatusOK)
+				})
+
+			_, err = updateScalingPolicy(t.Context(), data, provider)
+			r.NoError(err)
 		})
 	}
 }

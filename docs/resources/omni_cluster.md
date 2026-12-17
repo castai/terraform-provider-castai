@@ -33,5 +33,9 @@ Omni cluster resource allows registering a cluster with CAST AI Omni provider.
 
 Required:
 
-- `omni_agent_version` (String) Version of the omni agent running on the cluster.
 - `pod_cidr` (String) Pod CIDR of the cluster.
+
+Optional:
+
+- `omni_agent_version` (String) Version of the omni agent running on the cluster. Required for VIRTUALNODE and omitted for NATIVE.
+- `provisioning_mode` (String) Cluster registration mode: VIRTUALNODE or NATIVE. Omit to preserve VIRTUALNODE behavior.
