@@ -8,6 +8,7 @@ export SWAGGER_LOCATION ?= https://$(API_HOST)/v1/spec/openapi.json
 SDK_SPECS := \
 	cluster_autoscaler:HibernationSchedulesAPI:https://$(API_HOST)/spec/cluster-autoscaler/openapi.yaml \
 	cluster_autoscaler_v2:AutoscalingHealthIndicatorsAPI,AutoscalingWatchdogAPI,ClusterAdvisorAPI,HibernationJobsAPI,HibernationSchedulesAPI,NodeTemplatesAPI,PoliciesV2API,RebalancingConfigAPI:https://$(API_HOST)/spec/cluster-autoscaler/openapi.yaml \
+	notifications:NotificationAPI:https://$(API_HOST)/v1/spec/openapi.json \
 	organization_management:EnterpriseAPI,SettingsAPI,SSOEmailDomainAPI:https://$(API_HOST)/spec/organization-management/openapi.yaml \
 	patching_engine:PodMutationsAPI:https://$(API_HOST)/spec/patching-engine/openapi.yaml
 
