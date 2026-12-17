@@ -13,9 +13,9 @@ jobs:
       acceptance-tests: ${{ steps.changes.outputs.acceptance-tests }}
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
       - name: Check for file changes
-        uses: dorny/paths-filter@v2
+        uses: dorny/paths-filter@v2.11.1
         id: changes
         with:
           token: ${{ github.token }}
@@ -33,16 +33,16 @@ jobs:
       id-token: write
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Authenticate to onyx
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: projects/883821977796/locations/global/workloadIdentityPools/onyx-github-pool/providers/onyx-github-terraform-provider
           project_id: onyx-fyvd
 
       - name: Read secrets from onyx
-        uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
+        uses: google-github-actions/get-secretmanager-secrets@v3.0.0
         with:
           export_to_environment: true
           secrets: |-
@@ -50,12 +50,12 @@ jobs:
             ARM_CLIENT_SECRET:onyx-fyvd/terraform-provider-azure-client-secret
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v6.5.0
         with:
           go-version: '1.25.8'
 
       - name: Cache Go modules
-        uses: actions/cache@v5
+        uses: actions/cache@v5.1.0
         with:
           path: ~/go/pkg/mod
           key: ${{ runner.os }}-build-${{ hashFiles('**/go.sum') }}
@@ -63,7 +63,7 @@ jobs:
             ${{ runner.os }}-build-
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@v4.0.1
         with:
           terraform_version: '1.11.*'
           terraform_wrapper: false
@@ -91,16 +91,16 @@ jobs:
       id-token: write
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Authenticate to onyx
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: projects/883821977796/locations/global/workloadIdentityPools/onyx-github-pool/providers/onyx-github-terraform-provider
           project_id: onyx-fyvd
 
       - name: Read secrets from onyx
-        uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
+        uses: google-github-actions/get-secretmanager-secrets@v3.0.0
         with:
           export_to_environment: true
           secrets: |-
@@ -109,19 +109,19 @@ jobs:
       - name: Configure AWS credentials
         # Role from IaC e2e-core/eks-tf-acc.tf; short-lived STS credentials
         # for the AWS provider blocks of the acceptance test configs.
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.2
         with:
           role-to-assume: arn:aws:iam::038471709730:role/terraform-provider-acc-github
           aws-region: eu-central-1
           role-duration-seconds: 14400
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v6.5.0
         with:
           go-version: '1.25.8'
 
       - name: Cache Go modules
-        uses: actions/cache@v5
+        uses: actions/cache@v5.1.0
         with:
           path: ~/go/pkg/mod
           key: ${{ runner.os }}-build-${{ hashFiles('**/go.sum') }}
@@ -129,7 +129,7 @@ jobs:
             ${{ runner.os }}-build-
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@v4.0.1
         with:
           terraform_version: '1.11.*'
           terraform_wrapper: false
@@ -151,16 +151,16 @@ jobs:
       id-token: write
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Authenticate to onyx
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: projects/883821977796/locations/global/workloadIdentityPools/onyx-github-pool/providers/onyx-github-terraform-provider
           project_id: onyx-fyvd
 
       - name: Read secrets from onyx
-        uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
+        uses: google-github-actions/get-secretmanager-secrets@v3.0.0
         with:
           export_to_environment: true
           secrets: |-
@@ -168,12 +168,12 @@ jobs:
             CASTAI_GCP_CREDENTIALS:onyx-fyvd/terraform-provider-castai-google-credentials
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v6.5.0
         with:
           go-version: '1.25.8'
 
       - name: Cache Go modules
-        uses: actions/cache@v5
+        uses: actions/cache@v5.1.0
         with:
           path: ~/go/pkg/mod
           key: ${{ runner.os }}-build-${{ hashFiles('**/go.sum') }}
@@ -181,7 +181,7 @@ jobs:
             ${{ runner.os }}-build-
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@v4.0.1
         with:
           terraform_version: '1.11.*'
           terraform_wrapper: false
@@ -190,13 +190,13 @@ jobs:
       # e2e-core/gke-tf-acc.tf); short-lived credentials for fetching the
       # cluster kubeconfig used by the tests' helm releases.
       - name: Authenticate to GCP
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: projects/1021023109524/locations/global/workloadIdentityPools/github-tf-acc/providers/github
           service_account: terraform-provider-acc@end2end-w1p4.iam.gserviceaccount.com
 
       - name: Get GKE credentials
-        uses: google-github-actions/get-gke-credentials@v3
+        uses: google-github-actions/get-gke-credentials@v3.0.0
         with:
           cluster_name: tf-core-acc-20230723
           location: us-central1-c
@@ -220,16 +220,16 @@ jobs:
       id-token: write
     steps:
       - name: Checkout source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
 
       - name: Authenticate to onyx
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: projects/883821977796/locations/global/workloadIdentityPools/onyx-github-pool/providers/onyx-github-terraform-provider
           project_id: onyx-fyvd
 
       - name: Read secrets from onyx
-        uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
+        uses: google-github-actions/get-secretmanager-secrets@v3.0.0
         with:
           export_to_environment: true
           secrets: |-
@@ -238,12 +238,12 @@ jobs:
             SSO_CLIENT_SECRET:onyx-fyvd/terraform-provider-sso-client-secret
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v6.5.0
         with:
           go-version: '1.25.8'
 
       - name: Cache Go modules
-        uses: actions/cache@v5
+        uses: actions/cache@v5.1.0
         with:
           path: ~/go/pkg/mod
           key: ${{ runner.os }}-build-${{ hashFiles('**/go.sum') }}
@@ -251,7 +251,7 @@ jobs:
             ${{ runner.os }}-build-
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@v4.0.1
         with:
           terraform_version: '1.11.*'
           terraform_wrapper: false
