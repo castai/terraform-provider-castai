@@ -909,8 +909,8 @@ func TestApplyCommitment_ComputedFieldsPopulatedFromAPI(t *testing.T) {
 					InstanceType:                types.StringValue("n2-standard-8"),
 					TotalInstanceCount:          types.Int64Value(1),
 					SpecificReservationRequired: types.BoolValue(false),
-					InUseInstanceCount:           types.Int64Null(),
-					AssuredInstanceCount:         types.Int64Null(),
+					InUseInstanceCount:          types.Int64Null(),
+					AssuredInstanceCount:        types.Int64Null(),
 				},
 			},
 			checkFunc: func(t *testing.T, m *commitmentModel) {
@@ -948,8 +948,8 @@ func TestApplyCommitment_ComputedFieldsPopulatedFromAPI(t *testing.T) {
 					InstanceType:                types.StringValue("n2-standard-8"),
 					TotalInstanceCount:          types.Int64Value(4),
 					SpecificReservationRequired: types.BoolValue(true),
-					InUseInstanceCount:           types.Int64Null(),
-					AssuredInstanceCount:         types.Int64Null(),
+					InUseInstanceCount:          types.Int64Null(),
+					AssuredInstanceCount:        types.Int64Null(),
 				},
 			},
 			checkFunc: func(t *testing.T, m *commitmentModel) {

@@ -38,6 +38,17 @@ resource "castai_autoscaler_policies" "policies" {
       enabled = true
     }
   }
+
+  stuck_pod_resize_reconciliation {
+    disallow_node_creation = true
+    max_nodes_per_cycle    = 5
+
+    backoff {
+      initial_delay = "600s"
+      max_delay     = "3600s"
+      factor        = 2
+    }
+  }
 }
 ```
 
@@ -95,6 +106,7 @@ The following V1 fields have no V2 equivalent. If you depend on them, continue u
 - `node_downscaler` (Block List) Node Downscaler defines policies for removing nodes based on the configured conditions. node_downscaler { empty_nodes_enabled = true, empty_nodes_delay = "300s" }. (see [below for nested schema](#nestedblock--node_downscaler))
 - `scoped_mode` (Boolean) Run the node autoscaler in scoped mode.
 - `soft_zonal_topology_spreading_enabled` (Boolean) Enables spreading across zones for pods with soft (ScheduleAnyway) topology spread constraints.
+- `stuck_pod_resize_reconciliation` (Block List) Stuck pod resize reconciliation execution settings. stuck_pod_resize_reconciliation { disallow_node_creation = true, max_nodes_per_cycle = 5, backoff { initial_delay = "600s", max_delay = "3600s", factor = 2 } }. Removing this block stops managing the section; the server-side value is retained. (see [below for nested schema](#nestedblock--stuck_pod_resize_reconciliation))
 - `unschedulable_pods` (Block List) Policy defining autoscaler's behavior when unschedulable pods were detected. unschedulable_pods { enabled = true, partial_template_matching_enabled = false, pod_pinner { enabled = true } }. (see [below for nested schema](#nestedblock--unschedulable_pods))
 
 ### Read-Only
@@ -130,6 +142,26 @@ Optional:
 
 - `empty_nodes_delay` (String) How long a node must be empty before it becomes eligible for downscaling, as a duration in seconds (e.g. "300s" for 5 minutes). Matches the server default when omitted.
 - `empty_nodes_enabled` (Boolean) Enable downscaling of empty nodes. The server treats absence as false; matching that here keeps plan and apply result in agreement.
+
+
+<a id="nestedblock--stuck_pod_resize_reconciliation"></a>
+### Nested Schema for `stuck_pod_resize_reconciliation`
+
+Optional:
+
+- `backoff` (Block List) Retry timing for unsuccessful SPR reconciliation attempts. Removing this block stops managing it; the server-side value is retained. (see [below for nested schema](#nestedblock--stuck_pod_resize_reconciliation--backoff))
+- `disallow_node_creation` (Boolean) When true, SPR rebalancing plans may only move workloads onto existing nodes and must not create new ones.
+- `max_nodes_per_cycle` (Number) Maximum number of stuck nodes to process in a single SPR cycle. 0 or unset = unlimited. Matches the server default when omitted.
+
+<a id="nestedblock--stuck_pod_resize_reconciliation--backoff"></a>
+### Nested Schema for `stuck_pod_resize_reconciliation.backoff`
+
+Optional:
+
+- `factor` (Number) Growth factor between consecutive failed reconciliation attempts. Matches the server default when omitted.
+- `initial_delay` (String) Delay after the first unsuccessful reconciliation attempt. Matches the server default when omitted.
+- `max_delay` (String) Upper limit for every retry delay. Matches the server default when omitted.
+
 
 
 <a id="nestedblock--unschedulable_pods"></a>

@@ -1527,15 +1527,11 @@ func suppressAnomalyDetectionDefaultValueDiff(oldValue, newValue string, d *sche
 	return oldValue == newValue
 }
 
-// suppressInfiniteMemoryScalingRemovalDiff hides the diff produced when the
-// infinite_memory_scaling block is not configured. The API fills a default for
-// every policy, so without this a policy with the block unconfigured would show
-// the block being removed on every plan.
-func suppressInfiniteMemoryScalingRemovalDiff(_, _, newValue string, d *schema.ResourceData) bool {
+func suppressInfiniteMemoryScalingRemovalDiff(_, _, _ string, d *schema.ResourceData) bool {
 	if d != nil && rawConfigHasField(d.GetRawConfig(), FieldAnomalyDetection, FieldAnomalyDetectionInfiniteMemoryScaling) {
 		return false
 	}
-	return isEmpty(newValue)
+	return true
 }
 
 func isEmpty(value string) bool {

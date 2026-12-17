@@ -212,6 +212,12 @@ const (
 	CastaiInventoryV1beta1NodeUsageAWSCapacityReservationTypeONDEMANDCAPACITYRESERVATION        CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
 )
 
+// Defines values for CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType.
+const (
+	CastaiInventoryV1beta1NodeUsageAzureCapacityReservationTypeCAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
+	CastaiInventoryV1beta1NodeUsageAzureCapacityReservationTypeONDEMANDCAPACITYRESERVATION        CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType = "ON_DEMAND_CAPACITY_RESERVATION"
+)
+
 // Defines values for CastaiInventoryV1beta1NodeUsageGCPCapacityReservationType.
 const (
 	CastaiInventoryV1beta1NodeUsageGCPCapacityReservationTypeCAPACITYRESERVATIONTYPEUNSPECIFIED CastaiInventoryV1beta1NodeUsageGCPCapacityReservationType = "CAPACITY_RESERVATION_TYPE_UNSPECIFIED"
@@ -3122,11 +3128,16 @@ type CastaiInventoryV1beta1InstanceZone struct {
 	// Id ID of the instance zone.
 	Id                *string    `json:"id,omitempty"`
 	LastUnavailableAt *time.Time `json:"lastUnavailableAt,omitempty"`
-	Price             *string    `json:"price,omitempty"`
-	RamPrice          *string    `json:"ramPrice,omitempty"`
-	Spot              *bool      `json:"spot,omitempty"`
-	SpotReliability   *float32   `json:"spotReliability"`
-	Unavailable       *bool      `json:"unavailable,omitempty"`
+
+	// LocalStoragePrice LocalStoragePrice represents $/GiB hour of local storage capacity.
+	// Bundled disks are already included in the zone price; configurable
+	// disks are priced on top of it at this rate.
+	LocalStoragePrice *string  `json:"localStoragePrice"`
+	Price             *string  `json:"price,omitempty"`
+	RamPrice          *string  `json:"ramPrice,omitempty"`
+	Spot              *bool    `json:"spot,omitempty"`
+	SpotReliability   *float32 `json:"spotReliability"`
+	Unavailable       *bool    `json:"unavailable,omitempty"`
 }
 
 // CastaiInventoryV1beta1InstanceZoneAttachableDisk defines model for castai.inventory.v1beta1.InstanceZone.AttachableDisk.
@@ -3192,6 +3203,7 @@ type CastaiInventoryV1beta1NeuronInfo struct {
 // CastaiInventoryV1beta1NodeUsage defines model for castai.inventory.v1beta1.NodeUsage.
 type CastaiInventoryV1beta1NodeUsage struct {
 	Aws               *CastaiInventoryV1beta1NodeUsageAWS      `json:"aws,omitempty"`
+	Azure             *CastaiInventoryV1beta1NodeUsageAzure    `json:"azure,omitempty"`
 	Gcp               *CastaiInventoryV1beta1NodeUsageGCP      `json:"gcp,omitempty"`
 	NodeId            *string                                  `json:"nodeId,omitempty"`
 	UsageDistribution *CastaiInventoryV1beta1UsageDistribution `json:"usageDistribution,omitempty"`
@@ -3211,6 +3223,19 @@ type CastaiInventoryV1beta1NodeUsageAWS struct {
 //   - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
 //   - CAPACITY_BLOCK: Capacity block
 type CastaiInventoryV1beta1NodeUsageAWSCapacityReservationType string
+
+// CastaiInventoryV1beta1NodeUsageAzure defines model for castai.inventory.v1beta1.NodeUsage.Azure.
+type CastaiInventoryV1beta1NodeUsageAzure struct {
+	CapacityReservationId *string `json:"capacityReservationId,omitempty"`
+
+	// CapacityReservationType - CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Capacity reservation type not specified
+	//  - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
+	CapacityReservationType *CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType `json:"capacityReservationType,omitempty"`
+}
+
+// CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType - CAPACITY_RESERVATION_TYPE_UNSPECIFIED: Capacity reservation type not specified
+//   - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
+type CastaiInventoryV1beta1NodeUsageAzureCapacityReservationType string
 
 // CastaiInventoryV1beta1NodeUsageGCP defines model for castai.inventory.v1beta1.NodeUsage.GCP.
 type CastaiInventoryV1beta1NodeUsageGCP struct {
@@ -3335,6 +3360,9 @@ type CastaiInventoryV1beta1StorageInfo struct {
 	// EphemeralOsDisksInfo EphemeralOSDisksInfo holds information about ephemeral OS disks. Currently only supported for Azure.
 	EphemeralOsDisksInfo *CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfo `json:"ephemeralOsDisksInfo,omitempty"`
 
+	// LocalDisks Local disks available on the instance type.
+	LocalDisks *[]CastaiInventoryV1beta1StorageInfoLocalDisk `json:"localDisks,omitempty"`
+
 	// TotalSizeGib TotalSizeGiB is a sum of all storage devices' size.
 	TotalSizeGib *int32 `json:"totalSizeGib,omitempty"`
 }
@@ -3393,6 +3421,21 @@ type CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfoPlacementInfo struct {
 	//  - CACHE_DISK: Cache disk placement.
 	//  - NVME_DISK: NVMe disk placement.
 	Placement *CastaiInventoryV1beta1StorageInfoEphemeralOSDisksInfoPlacement `json:"placement,omitempty"`
+}
+
+// CastaiInventoryV1beta1StorageInfoLocalDisk LocalDisk describes a local disk shape and the counts it supports.
+type CastaiInventoryV1beta1StorageInfoLocalDisk struct {
+	// Bundled Bundled is true when the disk cost is already included in the zone price.
+	// Unset when the pricing treatment is unknown.
+	Bundled *bool `json:"bundled"`
+
+	// Counts Counts lists the disk counts accepted for this disk shape in ascending
+	// order. A single element means the count is fixed or is the only accepted
+	// configurable count.
+	Counts *[]int32 `json:"counts,omitempty"`
+
+	// Disk Device is a local storage block device available on the instance type.
+	Disk *CastaiInventoryV1beta1StorageInfoDevice `json:"disk,omitempty"`
 }
 
 // CastaiInventoryV1beta1TPUDevice defines model for castai.inventory.v1beta1.TPUDevice.
