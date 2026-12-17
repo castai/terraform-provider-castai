@@ -76,7 +76,10 @@ func (r *notificationWebhookResource) Metadata(_ context.Context, req resource.M
 func (r *notificationWebhookResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		Description: "Manages a CAST AI notification webhook configuration. CAST AI sends a request to the callback URL " +
-			"for each notification that matches the severity, cluster and category filters.",
+			"for each notification that matches the severity, cluster and category filters.\n\n" +
+			"Import reads `request_template` and `auth_keys` from the API into the state. " +
+			"When the configuration uses `request_template_wo` or `auth_keys_wo` instead, " +
+			"the first apply after import removes these values from the state.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:    true,
@@ -126,6 +129,9 @@ func (r *notificationWebhookResource) Schema(_ context.Context, _ resource.Schem
 				Description: "Go template of the JSON request body sent to the callback URL. See https://docs.cast.ai/docs/setup-notification-webhook for the available variables. " +
 					"The value is stored in the Terraform state. Use `request_template_wo` to keep it out of the state. " +
 					"Exactly one of `request_template` or `request_template_wo` must be set.",
+				Validators: []validator.String{
+					stringvalidator.LengthAtLeast(1),
+				},
 			},
 			"request_template_wo": schema.StringAttribute{
 				Optional:  true,
@@ -133,6 +139,9 @@ func (r *notificationWebhookResource) Schema(_ context.Context, _ resource.Schem
 				WriteOnly: true,
 				Description: "Write-only variant of `request_template`. The value is not stored in the Terraform state. " +
 					"Increment `request_template_wo_version` to send a new value. Requires Terraform 1.11 or later.",
+				Validators: []validator.String{
+					stringvalidator.LengthAtLeast(1),
+				},
 			},
 			"request_template_wo_version": schema.Int64Attribute{
 				Optional:    true,
@@ -168,10 +177,9 @@ func (r *notificationWebhookResource) Schema(_ context.Context, _ resource.Schem
 			},
 			"category": schema.StringAttribute{
 				Optional:    true,
-				Computed:    true,
 				Description: "Notification category that triggers the webhook. When omitted, all categories trigger it.",
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+				Validators: []validator.String{
+					stringvalidator.LengthAtLeast(1),
 				},
 			},
 			"subcategory": schema.StringAttribute{
@@ -179,10 +187,8 @@ func (r *notificationWebhookResource) Schema(_ context.Context, _ resource.Schem
 				Computed:    true,
 				Description: "Notification subcategory that triggers the webhook. Requires `category`.",
 				Validators: []validator.String{
+					stringvalidator.LengthAtLeast(1),
 					stringvalidator.AlsoRequires(path.MatchRoot("category")),
-				},
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"status": schema.StringAttribute{
@@ -238,6 +244,7 @@ func (r *notificationWebhookResource) Create(ctx context.Context, req resource.C
 
 	apiResp, err := r.client.notificationsClient.NotificationAPICreateWebhookConfigWithResponse(ctx, notifications.NotificationAPICreateWebhookConfigJSONRequestBody{
 		AuthKeys:           payload.AuthKeys,
+		DryRun:             lo.ToPtr(false),
 		CallbackUrl:        payload.CallbackUrl,
 		Category:           payload.Category,
 		ClusterTriggers:    payload.ClusterTriggers,
@@ -312,6 +319,13 @@ func (r *notificationWebhookResource) Update(ctx context.Context, req resource.U
 	apiResp, err := r.client.notificationsClient.NotificationAPIUpdateWebhookConfigWithResponse(ctx, plan.ID.ValueString(), payload)
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to update notification webhook", err.Error())
+		return
+	}
+	if apiResp.StatusCode() == http.StatusNotFound {
+		resp.Diagnostics.AddError(
+			"Notification webhook not found",
+			fmt.Sprintf("Webhook %q was deleted outside of Terraform. Run a plan with refresh enabled to recreate it.", plan.ID.ValueString()),
+		)
 		return
 	}
 	if apiResp.StatusCode() != http.StatusOK || apiResp.JSON200 == nil {
@@ -418,8 +432,9 @@ func notificationWebhookState(ctx context.Context, cfg *notifications.CastaiNoti
 	state.Name = types.StringPointerValue(cfg.Name)
 	state.CallbackURL = types.StringPointerValue(cfg.CallbackUrl)
 	state.IncludeClusterless = types.BoolValue(lo.FromPtr(cfg.IncludeClusterless))
-	state.Category = types.StringValue(lo.FromPtr(cfg.Category))
-	state.Subcategory = types.StringValue(lo.FromPtr(cfg.Subcategory))
+	// An omitted category or subcategory comes back empty and stays null.
+	state.Category = nullIfEmpty(cfg.Category)
+	state.Subcategory = nullIfEmpty(cfg.Subcategory)
 	state.Status = types.StringValue(lo.FromPtr(cfg.Status))
 
 	severities := lo.Map(lo.FromPtr(cfg.SeverityTriggers), func(s notifications.CastaiNotificationsV1beta1Severity, _ int) string {
@@ -428,9 +443,9 @@ func notificationWebhookState(ctx context.Context, cfg *notifications.CastaiNoti
 	state.SeverityTriggers, d = types.SetValueFrom(ctx, types.StringType, severities)
 	diags.Append(d...)
 
-	var clusterIDs []string
-	if cfg.ClusterTriggers != nil {
-		clusterIDs = lo.FromPtr(cfg.ClusterTriggers.ClusterIds)
+	clusterIDs := []string{}
+	if cfg.ClusterTriggers != nil && len(lo.FromPtr(cfg.ClusterTriggers.ClusterIds)) > 0 {
+		clusterIDs = *cfg.ClusterTriggers.ClusterIds
 	}
 	// Keep an omitted cluster_ids null when the API returns no clusters.
 	if len(clusterIDs) == 0 && (prior.ClusterIDs.IsNull() || prior.ClusterIDs.IsUnknown()) {
@@ -444,13 +459,24 @@ func notificationWebhookState(ctx context.Context, cfg *notifications.CastaiNoti
 		state.RequestTemplate = types.StringPointerValue(cfg.RequestTemplate)
 	}
 
-	authKeys := lo.FromPtr(cfg.AuthKeys)
+	authKeys := map[string]string{}
+	if len(lo.FromPtr(cfg.AuthKeys)) > 0 {
+		authKeys = *cfg.AuthKeys
+	}
 	if (imported && len(authKeys) > 0) || !prior.AuthKeys.IsNull() {
 		state.AuthKeys, d = types.MapValueFrom(ctx, types.StringType, authKeys)
 		diags.Append(d...)
 	}
 
 	return state, diags
+}
+
+// nullIfEmpty maps a missing or empty API string to a null value.
+func nullIfEmpty(v *string) types.String {
+	if lo.FromPtr(v) == "" {
+		return types.StringNull()
+	}
+	return types.StringValue(*v)
 }
 
 // knownStringPointer returns nil for a null or unknown value, so that an

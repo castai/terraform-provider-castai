@@ -4,11 +4,14 @@ page_title: "castai_notification_webhook Resource - CAST AI"
 subcategory: ""
 description: |-
   Manages a CAST AI notification webhook configuration. CAST AI sends a request to the callback URL for each notification that matches the severity, cluster and category filters.
+  Import reads request_template and auth_keys from the API into the state. When the configuration uses request_template_wo or auth_keys_wo instead, the first apply after import removes these values from the state.
 ---
 
 # castai_notification_webhook (Resource)
 
 Manages a CAST AI notification webhook configuration. CAST AI sends a request to the callback URL for each notification that matches the severity, cluster and category filters.
+
+Import reads `request_template` and `auth_keys` from the API into the state. When the configuration uses `request_template_wo` or `auth_keys_wo` instead, the first apply after import removes these values from the state.
 
 ## Example Usage
 
