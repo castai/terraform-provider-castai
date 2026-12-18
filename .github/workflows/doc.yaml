@@ -2,10 +2,16 @@ name: Generate SDK and Docs
 on:
   pull_request:
     branches: [ '*' ]
+permissions:
+  contents: read
+
 jobs:
   files-changed:
     name: detect files changed
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # dorny/paths-filter lists the pull request files
     timeout-minutes: 3
     outputs:
       generate-docs: ${{ steps.changes.outputs.generate-docs }}
@@ -13,6 +19,8 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
       - name: Check for file changes
         uses: dorny/paths-filter@v2.11.1
         id: changes
@@ -29,6 +37,8 @@ jobs:
         with:
           go-version: 1.25.8
       - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
       - name: Check SDK
         run: | 
           make generate-sdk
@@ -47,6 +57,8 @@ jobs:
         with:
           go-version: 1.25.8
       - uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
       - name: Check Documentation
         run: | 
           make generate-docs
