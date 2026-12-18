@@ -33,20 +33,20 @@ resource "castai_aks_cluster" "this" {
 
 ### Required
 
-- `client_id` (String) Azure AD application ID that is created and used by CAST AI.
 - `name` (String) AKS cluster name.
-- `node_resource_group` (String) Azure resource group in which nodes are and will be created.
+- `node_resource_group` (String) Azure resource group in which nodes are and will be created. Changing it (other than its letter case) on a cluster without credentials, or together with adding credentials, forces replacement.
 - `region` (String) AKS cluster region.
-- `subscription_id` (String) ID of the Azure subscription.
-- `tenant_id` (String) Azure AD tenant ID from the used subscription.
+- `subscription_id` (String) ID of the Azure subscription. Changing it on a cluster without credentials, or together with adding credentials, forces replacement.
 
 ### Optional
 
 - `ca_cert_config` (Block List, Max: 1) CA certificates to add to the node's trust store. (see [below for nested schema](#nestedblock--ca_cert_config))
+- `client_id` (String) Azure AD application ID that is created and used by CAST AI. Omit together with all other credentials (including a variable resolving to null) to connect the cluster without credentials (e.g. for KENT); credentials can't be removed later without re-creating the resource.
 - `client_secret` (String, Sensitive) Azure AD application password that will be used by CAST AI.
 - `delete_nodes_on_disconnect` (Boolean) Should CAST AI remove nodes managed by CAST.AI on disconnect.
 - `federation_id` (String) Azure federation used by CAST AI for secretless auth via impersonation.
 - `http_proxy_config` (Block List, Max: 1) HTTP proxy configuration for CAST AI nodes and node components. (see [below for nested schema](#nestedblock--http_proxy_config))
+- `tenant_id` (String) Azure AD tenant ID from the used subscription. Omit together with all other credentials (including a variable resolving to null) to connect the cluster without credentials (e.g. for KENT); credentials can't be removed later without re-creating the resource.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only
@@ -54,6 +54,7 @@ resource "castai_aks_cluster" "this" {
 - `cluster_token` (String, Sensitive) CAST AI cluster token.
 - `credentials_id` (String) CAST AI internal credentials ID
 - `id` (String) The ID of this resource.
+- `kent` (List of Object) KENT status of the cluster, detected from the Karpenter installation reported by the CAST AI agent. Empty until the agent reports and refreshed at most hourly, so reference it as `one(<resource>.kent[*].eligibility)` rather than `kent[0]`. Attributes: `eligibility` is `ELIGIBLE` or `NOT_SUPPORTED` (clusters with cloud credentials are never eligible); `controller_mode` is `SELF_HOSTED`, `MANAGED_OUT_OF_BAND` (e.g. AKS Node Auto Provisioning) or `CAST_MANAGED`; `karpenter_version` is the self-hosted Karpenter version, and `SELF_HOSTED` with an empty version means no Karpenter was detected. (see [below for nested schema](#nestedatt--kent))
 - `organization_id` (String) CAST AI organization ID
 
 <a id="nestedblock--ca_cert_config"></a>
@@ -82,3 +83,13 @@ Optional:
 - `create` (String)
 - `delete` (String)
 - `update` (String)
+
+
+<a id="nestedatt--kent"></a>
+### Nested Schema for `kent`
+
+Read-Only:
+
+- `controller_mode` (String)
+- `eligibility` (String)
+- `karpenter_version` (String)
