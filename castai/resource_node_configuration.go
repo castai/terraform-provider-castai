@@ -757,6 +757,11 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 							Description:      "Maintenance behavior of the instances. If not set, the default value for spot nodes is terminate, and for non-spot nodes, it is migrate.",
 							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"migrate", "terminate"}, true)),
 						},
+						"min_cpu_platform": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: "Minimum CPU platform for the node, as named by GCP, e.g. `Intel Ice Lake` or `AMD Milan`. The provider does not validate the value, because GCP adds platforms over time.",
+						},
 						FieldNodeConfigurationLoadbalancers: {
 							Type:        schema.TypeList,
 							Optional:    true,
@@ -2048,6 +2053,10 @@ func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 		out.OnHostMaintenance = toPtr(sdk.NodeconfigV1GKEConfigOnHostMaintenance(v))
 	}
 
+	if v, ok := obj["min_cpu_platform"].(string); ok && v != "" {
+		out.MinCpuPlatform = toPtr(v)
+	}
+
 	if v, ok := obj[FieldNodeConfigurationLoadbalancers].([]interface{}); ok && len(v) > 0 {
 		out.LoadBalancers = toGkeLoadBalancers(v)
 	}
@@ -2191,6 +2200,9 @@ func flattenGKEConfig(config *sdk.NodeconfigV1GKEConfig) []map[string]interface{
 
 	if v := config.OnHostMaintenance; v != nil {
 		m["on_host_maintenance"] = *v
+	}
+	if v := config.MinCpuPlatform; v != nil && *v != "" {
+		m["min_cpu_platform"] = *v
 	}
 	if v := config.LoadBalancers; v != nil && len(*v) > 0 {
 		m[FieldNodeConfigurationLoadbalancers] = fromGkeLoadBalancers(*v)

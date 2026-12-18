@@ -2,6 +2,7 @@ package castai
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"testing"
@@ -678,4 +679,23 @@ func TestCustomizeNodeConfigurationDiffGKEBlock(t *testing.T) {
 			r.Equal(tt.wantMax, diff.Attributes["gke.0.max_pods_per_node"].New)
 		})
 	}
+}
+
+func TestGKEConfigMinCpuPlatform(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{"min_cpu_platform": "Intel Ice Lake"})
+	require.NotNil(t, cfg.MinCpuPlatform)
+	require.Equal(t, "Intel Ice Lake", *cfg.MinCpuPlatform)
+
+	flat := flattenGKEConfig(cfg)
+	require.Equal(t, "Intel Ice Lake", flat[0]["min_cpu_platform"])
+
+	empty := toGKEConfig(map[string]any{})
+	require.Nil(t, empty.MinCpuPlatform)
+	require.NotContains(t, flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})[0], "min_cpu_platform")
+	require.NotContains(t, flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{MinCpuPlatform: toPtr("")})[0], "min_cpu_platform")
+
+	// An unset value is sent as an explicit null, not omitted, so removing the attribute clears it on update.
+	body, err := json.Marshal(empty)
+	require.NoError(t, err)
+	require.Contains(t, string(body), `"minCpuPlatform":null`)
 }
