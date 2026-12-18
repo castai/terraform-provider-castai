@@ -1951,6 +1951,10 @@ type CastaiAutoscalerV1beta1RebalancingOptions struct {
 	// rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained.
 	EvictGracefully *bool `json:"evictGracefully"`
 
+	// EvictOnLiveMigrationFailure When a required live migration that was attempted fails, the node is drained
+	// and its pods evicted instead of keeping the node.
+	EvictOnLiveMigrationFailure *bool `json:"evictOnLiveMigrationFailure"`
+
 	// ExecutionConditions Defines the conditions which must be met in order to fully execute the plan.
 	ExecutionConditions *CastaiAutoscalerV1beta1ExecutionConditions `json:"executionConditions,omitempty"`
 
@@ -7199,6 +7203,9 @@ type NodeconfigV1EC2VolumesConfig struct {
 
 // NodeconfigV1EKSConfig defines model for nodeconfig.v1.EKSConfig.
 type NodeconfigV1EKSConfig struct {
+	// Computed Server-computed EKS configuration values, populated in read responses.
+	Computed *NodeconfigV1EKSConfigComputed `json:"computed,omitempty"`
+
 	// DnsClusterIp Comma-separated IP addresses to use for DNS queries within the cluster. Defaults to 10.100.0.10 or 172.20.0.10 based on the primary interface's IP address.
 	DnsClusterIp              *string `json:"dnsClusterIp"`
 	EnaQueueCountPerInterface *int32  `json:"enaQueueCountPerInterface"`
@@ -7252,6 +7259,30 @@ type NodeconfigV1EKSConfig struct {
 
 	// VolumeType EBS volume type to be used for provisioned nodes. Defaults to gp3.
 	VolumeType *string `json:"volumeType"`
+}
+
+// NodeconfigV1EKSConfigComputed Server-computed EKS configuration values, populated in read responses.
+type NodeconfigV1EKSConfigComputed struct {
+	// Image Server-resolved metadata about the configured AMI image.
+	Image *NodeconfigV1EKSConfigImageComputed `json:"image,omitempty"`
+}
+
+// NodeconfigV1EKSConfigImageComputed Server-resolved metadata about the configured AMI image.
+type NodeconfigV1EKSConfigImageComputed struct {
+	// Architecture CPU architecture of the AMI (for example, "x86_64" or "arm64").
+	Architecture *string `json:"architecture"`
+
+	// ImageId ID of the resolved AMI.
+	ImageId *string `json:"imageId"`
+
+	// Name Name of the resolved AMI.
+	Name *string `json:"name"`
+
+	// OwnerAlias AWS owner alias, for example "amazon".
+	OwnerAlias *string `json:"ownerAlias"`
+
+	// OwnerId AWS account ID that owns the AMI.
+	OwnerId *string `json:"ownerId"`
 }
 
 // NodeconfigV1EKSConfigImageFamily List of supported image families (OSes) for EKS.
