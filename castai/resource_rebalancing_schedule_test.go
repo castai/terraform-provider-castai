@@ -116,6 +116,32 @@ func TestRebalancingSchedule_stateToSchedule_EvictGracefullyAndDrainOptions(t *t
 	r.Nil(unsetOpts.EvictOnLiveMigrationFailure)
 	r.Nil(unsetOpts.MaxSimultaneousDrains)
 	r.Nil(unsetOpts.SplitNodesInBatchesOf)
+
+	falseState := terraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+		"name": cty.StringVal("test-schedule-false"),
+		"schedule": cty.ListVal([]cty.Value{cty.ObjectVal(map[string]cty.Value{
+			"cron": cty.StringVal("5 4 * * *"),
+		})}),
+		"trigger_conditions": cty.ListVal([]cty.Value{cty.ObjectVal(map[string]cty.Value{
+			"savings_percentage": cty.NumberFloatVal(15),
+			"ignore_savings":     cty.BoolVal(false),
+		})}),
+		"launch_configuration": cty.ListVal([]cty.Value{cty.ObjectVal(map[string]cty.Value{
+			"evict_on_live_migration_failure": cty.BoolVal(false),
+		})}),
+	}), 0)
+	falseState.RawConfig = cty.ObjectVal(map[string]cty.Value{
+		"launch_configuration": cty.ListVal([]cty.Value{cty.ObjectVal(map[string]cty.Value{
+			"evict_on_live_migration_failure": cty.BoolVal(false),
+		})}),
+	})
+
+	falseSchedule, err := stateToSchedule(resource.Data(falseState))
+	r.NoError(err)
+	falseOpts := falseSchedule.LaunchConfiguration.RebalancingOptions
+	r.NotNil(falseOpts)
+	r.NotNil(falseOpts.EvictOnLiveMigrationFailure)
+	r.False(*falseOpts.EvictOnLiveMigrationFailure)
 }
 
 func TestRebalancingSchedule_stateToSchedule_TargetedNodesPercentage(t *testing.T) {
