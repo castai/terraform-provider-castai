@@ -1938,6 +1938,10 @@ type CastaiAutoscalerV1beta1RebalancingOptions struct {
 	// rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained.
 	EvictGracefully *bool `json:"evictGracefully"`
 
+	// EvictOnLiveMigrationFailure When a required live migration that was attempted fails, the node is drained
+	// and its pods evicted instead of keeping the node.
+	EvictOnLiveMigrationFailure *bool `json:"evictOnLiveMigrationFailure"`
+
 	// ExecutionConditions Defines the conditions which must be met in order to fully execute the plan.
 	ExecutionConditions *CastaiAutoscalerV1beta1ExecutionConditions `json:"executionConditions,omitempty"`
 
