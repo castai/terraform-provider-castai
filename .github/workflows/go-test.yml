@@ -3,16 +3,24 @@ name: Go Tests
 on:
   pull_request:
     branches: [ '*' ]
+permissions:
+  contents: read
+
 jobs:
   files-changed:
     name: detect files changed
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # dorny/paths-filter lists the pull request files
     timeout-minutes: 3
     outputs:
       go-tests: ${{ steps.changes.outputs.go-tests }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
       - name: Check for file changes
         uses: dorny/paths-filter@v2.11.1
         id: changes
@@ -27,6 +35,8 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Setup Go
         uses: actions/setup-go@v6.5.0

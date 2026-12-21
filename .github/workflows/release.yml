@@ -10,12 +10,17 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write # goreleaser creates the GitHub release and uploads the assets
+
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Unshallow
         run: git fetch --prune --unshallow
