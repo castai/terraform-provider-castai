@@ -8,7 +8,7 @@ workflows:
         - 'actions/checkout@v6.1.0'
         - 'actions/setup-go@v6.5.0'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
-        - 'dorny/paths-filter@v2.11.1'
+        - 'dorny/paths-filter@v4.0.3'
         - 'google-github-actions/auth@v3.0.0'
         - 'google-github-actions/get-gke-credentials@v3.0.0'
         - 'google-github-actions/get-secretmanager-secrets@v3.0.0'
@@ -26,7 +26,7 @@ workflows:
         - 'actions/checkout@v6.1.0'
         - 'actions/setup-go@v6.5.0'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
-        - 'dorny/paths-filter@v2.11.1'
+        - 'dorny/paths-filter@v4.0.3'
         - 'google-github-actions/auth@v3.0.0'
         - 'google-github-actions/get-secretmanager-secrets@v3.0.0'
         - 'hashicorp/setup-terraform@v4.0.1'
@@ -37,11 +37,11 @@ workflows:
         - 'actions/cache@v5.1.0'
         - 'actions/checkout@v6.1.0'
         - 'actions/setup-go@v6.5.0'
-        - 'dorny/paths-filter@v2.11.1'
+        - 'dorny/paths-filter@v4.0.3'
     '.github/workflows/golangci-lint.yml':
         - 'actions/checkout@v6.1.0'
         - 'actions/setup-go@v6.5.0'
-        - 'dorny/paths-filter@v2.11.1'
+        - 'dorny/paths-filter@v4.0.3'
         - 'golangci/golangci-lint-action@v9.3.0'
     '.github/workflows/release.yml':
         - 'actions/checkout@v6.1.0'
@@ -90,6 +90,11 @@ dependencies:
     'dorny/paths-filter@v2.11.1':
         ref: 'v2.11.1'
         commit: 'sha1-4512585405083f25c027a35db413c2b3b9006d50'
+        owner_id: 1588572
+        repo_id: 265601040
+    'dorny/paths-filter@v4.0.3':
+        ref: 'v4.0.3'
+        commit: 'sha1-ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d'
         owner_id: 1588572
         repo_id: 265601040
     'fossas/fossa-action@v1.9.0':
