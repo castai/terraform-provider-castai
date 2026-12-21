@@ -48,6 +48,7 @@ func TestRebalancingScheduleDataSourceRead(t *testing.T) {
                     },
                     "keepDrainTimeoutNodes": false,
                     "evictGracefully": false,
+                    "evictOnLiveMigrationFailure": true,
                     "aggressiveMode": false,
                     "splitNodesInBatchesOf": 4,
                     "aggressiveModeConfig": {
@@ -141,6 +142,7 @@ launch_configuration.0.aggressive_mode_config.0.ignore_problem_prevented_drain_p
 launch_configuration.0.aggressive_mode_config.0.ignore_problem_removal_disabled_pods = true
 launch_configuration.0.drain_failure_config.# = 0
 launch_configuration.0.evict_gracefully = false
+launch_configuration.0.evict_on_live_migration_failure = true
 launch_configuration.0.execution_conditions.# = 1
 launch_configuration.0.execution_conditions.0.achieved_savings_percentage = 15
 launch_configuration.0.execution_conditions.0.enabled = true

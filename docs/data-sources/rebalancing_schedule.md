@@ -35,6 +35,7 @@ Read-Only:
 - `aggressive_mode_config` (List of Object) (see [below for nested schema](#nestedobjatt--launch_configuration--aggressive_mode_config))
 - `drain_failure_config` (List of Object) (see [below for nested schema](#nestedobjatt--launch_configuration--drain_failure_config))
 - `evict_gracefully` (Boolean)
+- `evict_on_live_migration_failure` (Boolean)
 - `execution_conditions` (List of Object) (see [below for nested schema](#nestedobjatt--launch_configuration--execution_conditions))
 - `keep_drain_timeout_nodes` (Boolean)
 - `max_simultaneous_drains` (Number)

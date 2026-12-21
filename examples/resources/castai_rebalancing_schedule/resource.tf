@@ -8,10 +8,11 @@ resource "castai_rebalancing_schedule" "spots" {
   }
   launch_configuration {
     # only consider instances older than 5 minutes
-    node_ttl_seconds      = 300
-    num_targeted_nodes    = 3
-    rebalancing_min_nodes = 2
-    evict_gracefully      = true
+    node_ttl_seconds                = 300
+    num_targeted_nodes              = 3
+    rebalancing_min_nodes           = 2
+    evict_gracefully                = true
+    evict_on_live_migration_failure = true
     # Execute the rebalancing plan in batches: at most 2 additional nodes
     # (created minus drained) are alive at any moment during execution,
     # and a node is only drained after its replacement node exists.
