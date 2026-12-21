@@ -6,6 +6,8 @@ import (
 	"encoding/pem"
 	"fmt"
 	"log"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -39,6 +41,7 @@ func resourceAKSCluster() *schema.Resource {
 		CreateContext: resourceCastaiAKSClusterCreate,
 		UpdateContext: resourceCastaiAKSClusterUpdate,
 		DeleteContext: resourceCastaiClusterDelete,
+		CustomizeDiff: resourceCastaiAKSClusterDiff,
 		Description:   "AKS cluster resource allows connecting an existing AKS cluster to CAST AI.",
 
 		Timeouts: &schema.ResourceTimeout{
@@ -66,25 +69,27 @@ func resourceAKSCluster() *schema.Resource {
 				Type:             schema.TypeString,
 				Required:         true,
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
-				Description:      "ID of the Azure subscription.",
+				Description:      "ID of the Azure subscription. Changing it on a cluster without credentials, or together with adding credentials, forces replacement.",
 			},
 			FieldAKSClusterNodeResourceGroup: {
 				Type:             schema.TypeString,
 				Required:         true,
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
-				Description:      "Azure resource group in which nodes are and will be created.",
+				Description:      "Azure resource group in which nodes are and will be created. Changing it (other than its letter case) on a cluster without credentials, or together with adding credentials, forces replacement.",
 			},
 			FieldAKSClusterTenantID: {
 				Type:             schema.TypeString,
-				Required:         true,
+				Optional:         true,
+				RequiredWith:     []string{FieldAKSClusterClientID},
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
-				Description:      "Azure AD tenant ID from the used subscription.",
+				Description:      "Azure AD tenant ID from the used subscription. Omit together with all other credentials (including a variable resolving to null) to connect the cluster without credentials (e.g. for KENT); credentials can't be removed later without re-creating the resource.",
 			},
 			FieldAKSClusterClientID: {
 				Type:             schema.TypeString,
-				Required:         true,
+				Optional:         true,
+				RequiredWith:     []string{FieldAKSClusterTenantID},
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
-				Description:      "Azure AD application ID that is created and used by CAST AI.",
+				Description:      "Azure AD application ID that is created and used by CAST AI. Omit together with all other credentials (including a variable resolving to null) to connect the cluster without credentials (e.g. for KENT); credentials can't be removed later without re-creating the resource.",
 			},
 			FieldAKSClusterClientSecret: {
 				Type:             schema.TypeString,
@@ -92,14 +97,16 @@ func resourceAKSCluster() *schema.Resource {
 				Sensitive:        true,
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
 				Description:      "Azure AD application password that will be used by CAST AI.",
-				ExactlyOneOf:     []string{FieldAKSClusterClientSecret, FieldAKSClusterFederationID},
+				RequiredWith:     []string{FieldAKSClusterClientID},
+				ConflictsWith:    []string{FieldAKSClusterFederationID},
 			},
 			FieldAKSClusterFederationID: {
 				Type:             schema.TypeString,
 				Optional:         true,
 				ValidateDiagFunc: validation.ToDiagFunc(validation.StringIsNotWhiteSpace),
 				Description:      "Azure federation used by CAST AI for secretless auth via impersonation.",
-				ExactlyOneOf:     []string{FieldAKSClusterClientSecret, FieldAKSClusterFederationID},
+				RequiredWith:     []string{FieldAKSClusterClientID},
+				ConflictsWith:    []string{FieldAKSClusterClientSecret},
 			},
 			FieldClusterToken: {
 				Type:        schema.TypeString,
@@ -172,6 +179,7 @@ func resourceAKSCluster() *schema.Resource {
 				Computed:    true,
 				Description: "CAST AI organization ID",
 			},
+			FieldClusterKent: clusterKentSchema(),
 		},
 	}
 }
@@ -196,19 +204,25 @@ func resourceCastaiAKSClusterRead(ctx context.Context, data *schema.ResourceData
 		return nil
 	}
 
-	if resp.JSON200.CredentialsId != nil && *resp.JSON200.CredentialsId != data.Get(FieldClusterCredentialsId) {
+	// Clusters without credentials (e.g. KENT) have nothing to re-apply, so drift detection only applies when credentials are configured.
+	credentialed := hasAKSCredentials(data)
+	credentialsID := lo.FromPtr(resp.JSON200.CredentialsId)
+	if credentialed && credentialsID != data.Get(FieldClusterCredentialsId) {
 		log.Printf("[WARN] Drift in credentials from state (%q) and in API (%q), resetting client ID to force re-applying credentials from configuration",
-			data.Get(FieldClusterCredentialsId), *resp.JSON200.CredentialsId)
+			data.Get(FieldClusterCredentialsId), credentialsID)
 		if err := data.Set(FieldAKSClusterClientID, "credentials-drift-detected-force-apply"); err != nil {
 			return diag.FromErr(fmt.Errorf("setting client ID: %w", err))
 		}
 	}
 
-	if err := data.Set(FieldClusterCredentialsId, *resp.JSON200.CredentialsId); err != nil {
+	if err := data.Set(FieldClusterCredentialsId, credentialsID); err != nil {
 		return diag.FromErr(fmt.Errorf("setting credentials: %w", err))
 	}
 	if err := data.Set(FieldClusterOrganizationId, toString(resp.JSON200.OrganizationId)); err != nil {
 		return diag.FromErr(fmt.Errorf("setting organization id: %w", err))
+	}
+	if err := data.Set(FieldClusterKent, flattenClusterKent(resp.JSON200)); err != nil {
+		return diag.FromErr(fmt.Errorf("setting kent: %w", err))
 	}
 
 	if aks := resp.JSON200.Aks; aks != nil {
@@ -216,33 +230,130 @@ func resourceCastaiAKSClusterRead(ctx context.Context, data *schema.ResourceData
 			return diag.FromErr(fmt.Errorf("setting region: %w", err))
 		}
 
-		var proxyConfig []any
-		if aks.HttpProxyConfig != nil {
-			proxyConfig = []any{
-				map[string]any{
-					FieldAKSHttpProxyDestination:  lo.FromPtr(aks.HttpProxyConfig.HttpProxy),
-					FieldAKSHttpsProxyDestination: lo.FromPtr(aks.HttpProxyConfig.HttpsProxy),
-					FieldAKSNoProxyDestinations:   lo.FromPtr(aks.HttpProxyConfig.NoProxy),
-				},
-			}
-		}
-
-		if err := data.Set(FieldAKSHttpProxyConfig, proxyConfig); err != nil {
-			return diag.FromErr(fmt.Errorf("setting http proxy config: %w", err))
-		}
-
-		if aks.CaCertConfig != nil && aks.CaCertConfig.CaCerts != nil && len(*aks.CaCertConfig.CaCerts) > 0 {
-			caCertConfig := []any{
-				map[string]any{
-					FieldAKSCaCerts: lo.FromPtr(aks.CaCertConfig.CaCerts),
-				},
-			}
-			if err := data.Set(FieldAKSCaCertConfig, caCertConfig); err != nil {
-				return diag.FromErr(fmt.Errorf("setting ca cert config: %w", err))
+		// Without credentials these can't be changed, so state follows config instead of the settings the API holds.
+		if credentialed {
+			if err := setAKSProxyAndCACerts(data, aks); err != nil {
+				return diag.FromErr(err)
 			}
 		}
 	}
 
+	return nil
+}
+
+func setAKSProxyAndCACerts(data *schema.ResourceData, aks *sdk.ExternalclusterV1AKSClusterParams) error {
+	var proxyConfig []any
+	if aks.HttpProxyConfig != nil {
+		proxyConfig = []any{
+			map[string]any{
+				FieldAKSHttpProxyDestination:  lo.FromPtr(aks.HttpProxyConfig.HttpProxy),
+				FieldAKSHttpsProxyDestination: lo.FromPtr(aks.HttpProxyConfig.HttpsProxy),
+				FieldAKSNoProxyDestinations:   lo.FromPtr(aks.HttpProxyConfig.NoProxy),
+			},
+		}
+	}
+	if err := data.Set(FieldAKSHttpProxyConfig, proxyConfig); err != nil {
+		return fmt.Errorf("setting http proxy config: %w", err)
+	}
+
+	if aks.CaCertConfig != nil && aks.CaCertConfig.CaCerts != nil && len(*aks.CaCertConfig.CaCerts) > 0 {
+		caCertConfig := []any{
+			map[string]any{
+				FieldAKSCaCerts: lo.FromPtr(aks.CaCertConfig.CaCerts),
+			},
+		}
+		if err := data.Set(FieldAKSCaCertConfig, caCertConfig); err != nil {
+			return fmt.Errorf("setting ca cert config: %w", err)
+		}
+	}
+	return nil
+}
+
+func resourceCastaiAKSClusterDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	if err := validateAKSCredentialsDiff(d); err != nil {
+		return err
+	}
+	// A replacement is already planned for name or region changes, so nothing below applies.
+	if d.Id() == "" || d.HasChange(FieldAKSClusterName) || d.HasChange(FieldAKSClusterRegion) {
+		return nil
+	}
+	return validateAKSCredentiallessChanges(d)
+}
+
+func validateAKSCredentialsDiff(d *schema.ResourceDiff) error {
+	for _, k := range []string{FieldAKSClusterClientID, FieldAKSClusterClientSecret, FieldAKSClusterFederationID} {
+		if !d.NewValueKnown(k) {
+			return nil
+		}
+	}
+	if d.Get(FieldAKSClusterClientID).(string) == "" {
+		return nil
+	}
+	if d.Get(FieldAKSClusterClientSecret).(string) == "" && d.Get(FieldAKSClusterFederationID).(string) == "" {
+		return fmt.Errorf("one of `%s,%s` must be specified when `%s` is set", FieldAKSClusterClientSecret, FieldAKSClusterFederationID, FieldAKSClusterClientID)
+	}
+	return nil
+}
+
+// validateAKSCredentiallessChanges rejects at plan time what the API can't do, so a failed apply never saves planned values to state.
+func validateAKSCredentiallessChanges(d *schema.ResourceDiff) error {
+	if !d.NewValueKnown(FieldAKSClusterClientID) {
+		return nil
+	}
+	// Adding credentials updates the existing registration, which can't change its natural key either.
+	oldClientID, newClientID := d.GetChange(FieldAKSClusterClientID)
+	if oldClientID.(string) != "" && newClientID.(string) != "" {
+		return nil
+	}
+	// Both are part of the backend's natural key, so re-registering is the correct way to apply a change.
+	known := true
+	replacing := false
+	for _, k := range []string{FieldAKSClusterSubscriptionID, FieldAKSClusterNodeResourceGroup} {
+		if !d.NewValueKnown(k) {
+			known = false
+		} else if d.HasChange(k) {
+			// The backend matches the node resource group case-insensitively.
+			if oldVal, newVal := d.GetChange(k); k == FieldAKSClusterNodeResourceGroup && strings.EqualFold(oldVal.(string), newVal.(string)) {
+				continue
+			}
+			if err := d.ForceNew(k); err != nil {
+				return err
+			}
+			replacing = true
+		}
+	}
+	if replacing || newClientID.(string) != "" {
+		return nil
+	}
+
+	if oldClientID.(string) != "" {
+		// Terraform plans -replace with the prior state first, so only a taint (null prior state) gets past this check.
+		return fmt.Errorf("`%s` can't be removed from an existing cluster because CAST AI can't clear credentials; "+
+			"to connect the cluster without credentials, mark the resource tainted with `terraform taint` (`-replace` is rejected by this check) and apply again", FieldAKSClusterClientID)
+	}
+
+	if !known {
+		return nil
+	}
+
+	keys := []string{
+		FieldAKSHttpProxyConfig,
+		FieldAKSHttpProxyConfig + ".0." + FieldAKSHttpProxyDestination,
+		FieldAKSHttpProxyConfig + ".0." + FieldAKSHttpsProxyDestination,
+		FieldAKSHttpProxyConfig + ".0." + FieldAKSNoProxyDestinations,
+		FieldAKSCaCertConfig,
+		FieldAKSCaCertConfig + ".0." + FieldAKSCaCerts,
+	}
+	for _, k := range keys {
+		if !d.NewValueKnown(k) {
+			return nil
+		}
+	}
+	if d.HasChanges(FieldAKSHttpProxyConfig, FieldAKSCaCertConfig) {
+		return fmt.Errorf("`%s` and `%s` can't be changed on a cluster registered without credentials because CAST AI rejects updates for it; "+
+			"revert the change, since these settings are fixed at registration for clusters without credentials, or configure credentials (clusters with credentials are not eligible for KENT)",
+			FieldAKSHttpProxyConfig, FieldAKSCaCertConfig)
+	}
 	return nil
 }
 
@@ -253,10 +364,17 @@ func resourceCastaiAKSClusterCreate(ctx context.Context, data *schema.ResourceDa
 		Name: data.Get(FieldAKSClusterName).(string),
 	}
 
+	caCertConfig, err := toAKSCACertConfig(data)
+	if err != nil {
+		return diag.FromErr(err)
+	}
+
 	req.Aks = &sdk.ExternalclusterV1AKSClusterParams{
 		Region:            toPtr(data.Get(FieldAKSClusterRegion).(string)),
 		SubscriptionId:    toPtr(data.Get(FieldAKSClusterSubscriptionID).(string)),
 		NodeResourceGroup: toPtr(data.Get(FieldAKSClusterNodeResourceGroup).(string)),
+		HttpProxyConfig:   toAKSHttpProxyConfig(data),
+		CaCertConfig:      caCertConfig,
 	}
 
 	log.Printf("[INFO] Registering new external AKS cluster: %#v", req)
@@ -276,12 +394,61 @@ func resourceCastaiAKSClusterCreate(ctx context.Context, data *schema.ResourceDa
 	}
 	data.SetId(clusterID)
 
-	if err := updateAKSClusterSettings(ctx, data, client); err != nil {
-		return diag.FromErr(err)
+	// Without credentials the cluster stays connected-only (e.g. KENT), and UpdateCluster would be rejected.
+	if hasAKSCredentials(data) {
+		if err := updateAKSClusterSettings(ctx, data, client); err != nil {
+			return diag.FromErr(err)
+		}
 	}
 	log.Printf("[INFO] Cluster with id %q has been registered, don't forget to install castai-agent helm chart", data.Id())
 
-	return resourceCastaiAKSClusterRead(ctx, data, meta)
+	var diags diag.Diagnostics
+	if !hasAKSCredentials(data) {
+		diags = registeredClusterWarnings(resp.JSON200, req.Aks)
+	}
+	return append(diags, resourceCastaiAKSClusterRead(ctx, data, meta)...)
+}
+
+// registeredClusterWarnings reports settings of an already registered cluster that a credentialless create can't change.
+func registeredClusterWarnings(registered *sdk.ExternalclusterV1Cluster, requested *sdk.ExternalclusterV1AKSClusterParams) diag.Diagnostics {
+	var diags diag.Diagnostics
+	if lo.FromPtr(registered.CredentialsId) != "" {
+		diags = append(diags, diag.Diagnostic{
+			Severity: diag.Warning,
+			Summary:  "Cluster already has cloud credentials in CAST AI",
+			Detail: "The cluster was registered before with credentials, so it is not eligible for KENT (`kent.eligibility` will be NOT_SUPPORTED). " +
+				"Credentials can't be removed from a cluster except by re-creating the resource.",
+		})
+	}
+
+	var gotProxy *sdk.ExternalclusterV1HttpProxyConfig
+	var gotCACerts []string
+	if registered.Aks != nil {
+		gotProxy = registered.Aks.HttpProxyConfig
+		gotCACerts = lo.FromPtr(lo.FromPtr(registered.Aks.CaCertConfig).CaCerts)
+	}
+	wantCACerts := lo.FromPtr(lo.FromPtr(requested.CaCertConfig).CaCerts)
+	if !aksProxyConfigEqual(requested.HttpProxyConfig, gotProxy) || !sortedEqual(wantCACerts, gotCACerts) {
+		diags = append(diags, diag.Diagnostic{
+			Severity: diag.Warning,
+			Summary:  "Cluster was already registered in CAST AI with different proxy or CA settings",
+			Detail: "The cluster kept its existing `http_proxy_config` and `ca_cert_config`, which differ from the configuration. " +
+				"These settings can't be changed without credentials.",
+		})
+	}
+	return diags
+}
+
+func aksProxyConfigEqual(a, b *sdk.ExternalclusterV1HttpProxyConfig) bool {
+	a, b = lo.ToPtr(lo.FromPtr(a)), lo.ToPtr(lo.FromPtr(b))
+	return lo.FromPtr(a.HttpProxy) == lo.FromPtr(b.HttpProxy) &&
+		lo.FromPtr(a.HttpsProxy) == lo.FromPtr(b.HttpsProxy) &&
+		sortedEqual(lo.FromPtr(a.NoProxy), lo.FromPtr(b.NoProxy))
+}
+
+// sortedEqual compares lists whose order carries no meaning.
+func sortedEqual(a, b []string) bool {
+	return slices.Equal(slices.Sorted(slices.Values(a)), slices.Sorted(slices.Values(b)))
 }
 
 func resourceCastaiAKSClusterUpdate(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -295,6 +462,23 @@ func resourceCastaiAKSClusterUpdate(ctx context.Context, data *schema.ResourceDa
 }
 
 func updateAKSClusterSettings(ctx context.Context, data *schema.ResourceData, client sdk.ClientWithResponsesInterface) error {
+	// The API rejects updates for clusters without credentials and has no way to remove credentials once set.
+	if !hasAKSCredentials(data) {
+		// Partial keeps the SDK from saving the planned values to state when the update is refused.
+		if oldClientID, _ := data.GetChange(FieldAKSClusterClientID); oldClientID.(string) != "" {
+			data.Partial(true)
+			return fmt.Errorf("credentials can't be removed from a cluster once set, taint and re-create the resource (`terraform taint`) to connect it without credentials")
+		}
+		oldRG, newRG := data.GetChange(FieldAKSClusterNodeResourceGroup)
+		rgChanged := !strings.EqualFold(oldRG.(string), newRG.(string))
+		if rgChanged || data.HasChanges(FieldAKSClusterSubscriptionID, FieldAKSHttpProxyConfig, FieldAKSCaCertConfig) {
+			data.Partial(true)
+			return fmt.Errorf("`%s`, `%s`, `%s` and `%s` can't be changed on a cluster without credentials because CAST AI rejects updates for it",
+				FieldAKSClusterSubscriptionID, FieldAKSClusterNodeResourceGroup, FieldAKSHttpProxyConfig, FieldAKSCaCertConfig)
+		}
+		return nil
+	}
+
 	if !data.HasChanges(
 		FieldAKSClusterClientID,
 		FieldAKSClusterClientSecret,
@@ -328,54 +512,70 @@ func updateAKSClusterSettings(ctx context.Context, data *schema.ResourceData, cl
 		return err
 	}
 
-	httpProxyConfigBlocks := data.Get(FieldAKSHttpProxyConfig).([]any)
-	var reqHttpProxyConfig *sdk.ExternalclusterV1HttpProxyConfig
-	if len(httpProxyConfigBlocks) > 0 {
-		proxyConfig := httpProxyConfigBlocks[0].(map[string]any)
-		noProxy := make([]string, 0)
-		for _, r := range proxyConfig[FieldAKSNoProxyDestinations].([]any) {
-			noProxy = append(noProxy, r.(string))
-		}
-		reqHttpProxyConfig = &sdk.ExternalclusterV1HttpProxyConfig{
-			HttpProxy:  lo.ToPtr(proxyConfig[FieldAKSHttpProxyDestination].(string)),
-			HttpsProxy: lo.ToPtr(proxyConfig[FieldAKSHttpsProxyDestination].(string)),
-			NoProxy:    lo.ToPtr(noProxy),
-		}
+	caCertConfig, err := toAKSCACertConfig(data)
+	if err != nil {
+		return err
+	}
+	if len(data.Get(FieldAKSCaCertConfig).([]any)) == 0 {
+		// Block removed, so send an empty config to clear existing CA certs.
+		caCertConfig = &sdk.ExternalclusterV1CACertConfig{}
 	}
 
 	req.Credentials = &credentials
 	req.Aks = &sdk.ExternalclusterV1UpdateAKSClusterParams{
-		HttpProxyConfig: reqHttpProxyConfig,
+		HttpProxyConfig: toAKSHttpProxyConfig(data),
+		CaCertConfig:    caCertConfig,
 	}
-
-	caCertConfigBlocks := data.Get(FieldAKSCaCertConfig).([]any)
-	var reqCaCertConfig *sdk.ExternalclusterV1CACertConfig
-	if len(caCertConfigBlocks) > 0 {
-		caCertConfig := caCertConfigBlocks[0].(map[string]any)
-		caCerts := make([]string, 0)
-		for _, c := range caCertConfig[FieldAKSCaCerts].([]any) {
-			cert := c.(string)
-			// Validate base64 and PEM certificate content.
-			decoded, err := base64.StdEncoding.DecodeString(cert)
-			if err != nil {
-				return fmt.Errorf("invalid base64-encoded CA certificate: %w", err)
-			}
-			block, _ := pem.Decode(decoded)
-			if block == nil {
-				return fmt.Errorf("decoded CA certificate is not a valid PEM certificate")
-			}
-			caCerts = append(caCerts, cert)
-		}
-		if len(caCerts) > 0 {
-			reqCaCertConfig = &sdk.ExternalclusterV1CACertConfig{
-				CaCerts: lo.ToPtr(caCerts),
-			}
-		}
-	} else {
-		// Block removed — send empty config to clear existing CA certs.
-		reqCaCertConfig = &sdk.ExternalclusterV1CACertConfig{}
-	}
-	req.Aks.CaCertConfig = reqCaCertConfig
 
 	return resourceCastaiClusterUpdate(ctx, client, data, &req)
+}
+
+func hasAKSCredentials(data *schema.ResourceData) bool {
+	return data.Get(FieldAKSClusterClientID).(string) != ""
+}
+
+func toAKSHttpProxyConfig(data *schema.ResourceData) *sdk.ExternalclusterV1HttpProxyConfig {
+	httpProxyConfigBlocks := data.Get(FieldAKSHttpProxyConfig).([]any)
+	if len(httpProxyConfigBlocks) == 0 {
+		return nil
+	}
+	proxyConfig := httpProxyConfigBlocks[0].(map[string]any)
+	noProxy := make([]string, 0)
+	for _, r := range proxyConfig[FieldAKSNoProxyDestinations].([]any) {
+		noProxy = append(noProxy, r.(string))
+	}
+	return &sdk.ExternalclusterV1HttpProxyConfig{
+		HttpProxy:  lo.ToPtr(proxyConfig[FieldAKSHttpProxyDestination].(string)),
+		HttpsProxy: lo.ToPtr(proxyConfig[FieldAKSHttpsProxyDestination].(string)),
+		NoProxy:    lo.ToPtr(noProxy),
+	}
+}
+
+// toAKSCACertConfig returns nil when the ca_cert_config block has no certificates.
+func toAKSCACertConfig(data *schema.ResourceData) (*sdk.ExternalclusterV1CACertConfig, error) {
+	caCertConfigBlocks := data.Get(FieldAKSCaCertConfig).([]any)
+	if len(caCertConfigBlocks) == 0 {
+		return nil, nil
+	}
+	caCertConfig := caCertConfigBlocks[0].(map[string]any)
+	caCerts := make([]string, 0)
+	for _, c := range caCertConfig[FieldAKSCaCerts].([]any) {
+		cert := c.(string)
+		// Validate base64 and PEM certificate content.
+		decoded, err := base64.StdEncoding.DecodeString(cert)
+		if err != nil {
+			return nil, fmt.Errorf("invalid base64-encoded CA certificate: %w", err)
+		}
+		block, _ := pem.Decode(decoded)
+		if block == nil {
+			return nil, fmt.Errorf("decoded CA certificate is not a valid PEM certificate")
+		}
+		caCerts = append(caCerts, cert)
+	}
+	if len(caCerts) == 0 {
+		return nil, nil
+	}
+	return &sdk.ExternalclusterV1CACertConfig{
+		CaCerts: lo.ToPtr(caCerts),
+	}, nil
 }
