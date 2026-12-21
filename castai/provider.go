@@ -13,6 +13,7 @@ import (
 	"github.com/castai/terraform-provider-castai/castai/sdk/ai_optimizer"
 	"github.com/castai/terraform-provider-castai/castai/sdk/cluster_autoscaler"
 	"github.com/castai/terraform-provider-castai/castai/sdk/cluster_autoscaler_v2"
+	"github.com/castai/terraform-provider-castai/castai/sdk/notifications"
 	"github.com/castai/terraform-provider-castai/castai/sdk/omni"
 	"github.com/castai/terraform-provider-castai/castai/sdk/organization_management"
 	"github.com/castai/terraform-provider-castai/castai/sdk/patching_engine"
@@ -27,6 +28,7 @@ type ProviderConfig struct {
 	workloadEvictionClient       workload_eviction.ClientWithResponsesInterface
 	organizationManagementClient organization_management.ClientWithResponsesInterface
 	omniAPI                      omni.ClientWithResponsesInterface
+	notificationsClient          notifications.ClientWithResponsesInterface
 	aiOptimizerClient            ai_optimizer.ClientWithResponsesInterface
 	patchingEngineClient         patching_engine.ClientWithResponsesInterface
 	pricingClient                pricing.ClientWithResponsesInterface
@@ -186,6 +188,11 @@ func providerConfigure(version string) schema.ConfigureContextFunc {
 			return nil, diag.FromErr(err)
 		}
 
+		notificationsClient, err := notifications.CreateClient(apiURL, apiToken, agent)
+		if err != nil {
+			return nil, diag.FromErr(err)
+		}
+
 		return &ProviderConfig{
 			api:                          client,
 			clusterAutoscalerClient:      clusterAutoscalerClient,
@@ -196,6 +203,7 @@ func providerConfigure(version string) schema.ConfigureContextFunc {
 			aiOptimizerClient:            aiOptimizerClient,
 			patchingEngineClient:         patchingEngineClient,
 			pricingClient:                pricingClient,
+			notificationsClient:          notificationsClient,
 			organizationID:               organizationID,
 		}, nil
 	}
