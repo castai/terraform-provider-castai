@@ -422,6 +422,9 @@ func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
 			}, nil)
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
+		// The organization stays unreadable, so the read-back keeps failing. The
+		// loop has to stop on the cancelled context instead of polling again,
+		// hence the read is expected exactly once.
 		api.EXPECT().
 			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
 			DoAndReturn(func(context.Context, string, ...sdk.RequestEditorFn) (*http.Response, error) {
@@ -429,7 +432,7 @@ func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
 				cancel()
 				return childOrgRawResponse(t, http.StatusNotFound, nil), nil
 			}).
-			MinTimes(1)
+			Times(1)
 
 		data := childOrgResourceData(t, enterpriseID, "team-a", "")
 		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
@@ -437,6 +440,42 @@ func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
 
 		r.True(diags.HasError())
 		r.Contains(diags[0].Summary, "could not be read")
+		r.Equal(childID, data.Id())
+	})
+
+	t.Run("create reports a read that fails on a cancelled context", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		orgMgmt := mockOrganizationManagement.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		api := mock_sdk.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		enterpriseID := uuid.NewString()
+		childID := uuid.NewString()
+
+		orgMgmt.EXPECT().
+			EnterpriseAPICreateChildOrganizationWithResponse(gomock.Any(), enterpriseID, gomock.Any()).
+			Return(&organization_management.EnterpriseAPICreateChildOrganizationResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusOK},
+				JSON200:      &organization_management.CreateChildOrganizationResponse{OrganizationId: lo.ToPtr(childID)},
+			}, nil)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		// A client whose context is cancelled fails the request with the context
+		// error instead of returning a response.
+		api.EXPECT().
+			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
+			DoAndReturn(func(ctx context.Context, _ string, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				cancel()
+				return nil, ctx.Err()
+			}).
+			Times(1)
+
+		data := childOrgResourceData(t, enterpriseID, "team-a", "")
+		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
+		diags := resourceEnterpriseChildOrganization().CreateContext(ctx, data, provider)
+
+		r.True(diags.HasError())
+		r.Contains(diags[0].Summary, "could not be read")
+		r.Contains(diags[0].Summary, "context canceled")
 		r.Equal(childID, data.Id())
 	})
 
