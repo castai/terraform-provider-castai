@@ -138,6 +138,11 @@ func resourceRebalancingSchedule() *schema.Resource {
 							Computed:    true,
 							Description: "Defines whether the nodes that failed to get drained until a predefined timeout, will be kept with a rebalancing.cast.ai/status=drain-failed annotation instead of forcefully drained. Replaces the deprecated keep_drain_timeout_nodes.",
 						},
+						"evict_on_live_migration_failure": {
+							Type:        schema.TypeBool,
+							Optional:    true,
+							Description: "When a required live migration that was attempted fails, the node is drained and its pods evicted instead of keeping the node.",
+						},
 						"max_simultaneous_drains": {
 							Type:             schema.TypeInt,
 							Optional:         true,
@@ -490,15 +495,16 @@ func stateToSchedule(d *schema.ResourceData) (*sdk.ScheduledrebalancingV1Rebalan
 			NumTargetedNodes:        readOptionalNumber[int, int32](launchConfigurationData, "num_targeted_nodes"),
 			TargetedNodesPercentage: optionalLaunchConfigInt32(d, launchConfigurationData, "targeted_nodes_percentage"),
 			RebalancingOptions: &sdk.CastaiAutoscalerV1beta1RebalancingOptions{
-				MinNodes:              readOptionalNumber[int, int32](launchConfigurationData, "rebalancing_min_nodes"),
-				KeepDrainTimeoutNodes: optionalLaunchConfigBool(d, launchConfigurationData, "keep_drain_timeout_nodes"), //nolint:staticcheck // SA1019: deprecated but still sent for backward compatibility
-				EvictGracefully:       optionalLaunchConfigBool(d, launchConfigurationData, "evict_gracefully"),
-				MaxSimultaneousDrains: optionalLaunchConfigInt32(d, launchConfigurationData, "max_simultaneous_drains"),
-				SplitNodesInBatchesOf: optionalLaunchConfigInt32(d, launchConfigurationData, "split_nodes_in_batches_of"),
-				ExecutionConditions:   executionConditions,
-				AggressiveMode:        aggressiveMode, //nolint:staticcheck // SA1019: deprecated but still used for backward compatibility
-				AggressiveModeConfig:  aggressiveModeConfig,
-				DrainFailureConfig:    drainFailureConfig,
+				MinNodes:                    readOptionalNumber[int, int32](launchConfigurationData, "rebalancing_min_nodes"),
+				KeepDrainTimeoutNodes:       optionalLaunchConfigBool(d, launchConfigurationData, "keep_drain_timeout_nodes"), //nolint:staticcheck // SA1019: deprecated but still sent for backward compatibility
+				EvictGracefully:             optionalLaunchConfigBool(d, launchConfigurationData, "evict_gracefully"),
+				EvictOnLiveMigrationFailure: optionalLaunchConfigBool(d, launchConfigurationData, "evict_on_live_migration_failure"),
+				MaxSimultaneousDrains:       optionalLaunchConfigInt32(d, launchConfigurationData, "max_simultaneous_drains"),
+				SplitNodesInBatchesOf:       optionalLaunchConfigInt32(d, launchConfigurationData, "split_nodes_in_batches_of"),
+				ExecutionConditions:         executionConditions,
+				AggressiveMode:              aggressiveMode, //nolint:staticcheck // SA1019: deprecated but still used for backward compatibility
+				AggressiveModeConfig:        aggressiveModeConfig,
+				DrainFailureConfig:          drainFailureConfig,
 			},
 			Selector:                     selector,
 			TargetNodeSelectionAlgorithm: &targetAlgorithm,
@@ -536,6 +542,7 @@ func scheduleToState(schedule *sdk.ScheduledrebalancingV1RebalancingSchedule, d 
 		}
 		launchConfig["keep_drain_timeout_nodes"] = keepDrainTimeoutNodes
 		launchConfig["evict_gracefully"] = schedule.LaunchConfiguration.RebalancingOptions.EvictGracefully
+		launchConfig["evict_on_live_migration_failure"] = schedule.LaunchConfiguration.RebalancingOptions.EvictOnLiveMigrationFailure
 		launchConfig["max_simultaneous_drains"] = schedule.LaunchConfiguration.RebalancingOptions.MaxSimultaneousDrains
 		launchConfig["split_nodes_in_batches_of"] = schedule.LaunchConfiguration.RebalancingOptions.SplitNodesInBatchesOf
 		launchConfig["aggressive_mode"] = schedule.LaunchConfiguration.RebalancingOptions.AggressiveMode //nolint:staticcheck // AggressiveMode is deprecated but still supported for backwards compatibility
