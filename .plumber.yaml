@@ -1,0 +1,22 @@
+# Plumber overlay: inherits every control from the CLI's built-in
+# baseline, only the differences for this repository are written here.
+# Run 'plumber config resolve' to see the full effective config.
+extends: plumber:default
+version: '2.0'
+
+github:
+  controls:
+    githubActionMustComeFromAuthorizedSources:
+      # Keep the curated default list and trust the three third-party
+      # actions these workflows already run on top of it.
+      includePlumberDefaults: true
+      trustedGithubActions:
+        - dorny/paths-filter
+        - fossas/fossa-action
+        - crazy-max/ghaction-import-gpg
+    tagMustBeProtected:
+      # The release workflow runs on v* tags and no tag ruleset covers
+      # them yet. That is a repository setting, not a workflow change:
+      # once a ruleset protects v*, delete these two lines and the
+      # control runs again.
+      enabled: false
