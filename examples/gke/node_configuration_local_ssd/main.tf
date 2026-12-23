@@ -33,7 +33,7 @@ resource "castai_gke_cluster" "onboarded" {
   credentials_json = var.gke_credentials_json
 
   # Keyless alternative to credentials_json: GKE impersonation (both required together).
-  cast_service_account_email   = var.cast_service_account_email
+  castai_service_account_email = var.castai_service_account_email
   target_service_account_email = var.target_service_account_email
 }
 

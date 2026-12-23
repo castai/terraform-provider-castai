@@ -56,7 +56,7 @@ terraform -chdir=examples/gke/node_configuration_local_ssd apply \
 ```
 
 **b) Service account impersonation (no exported key)** - set
-`cast_service_account_email` + `target_service_account_email` instead of
+`castai_service_account_email` + `target_service_account_email` instead of
 `gke_credentials_json`:
 
 ```hcl
@@ -82,7 +82,7 @@ terraform -chdir=examples/gke/node_configuration_local_ssd apply \
   -var gke_cluster_name=<cluster> \
   -var gke_project_id=<project> \
   -var gke_cluster_location=<zone-or-region> \
-  -var cast_service_account_email=data.castai_impersonation_service_account.gcp.email \
+  -var castai_service_account_email=data.castai_impersonation_service_account.gcp.email \
   -var target_service_account_email=google_service_account.castai.email \
   -var 'subnets=[<subnetwork-self-link>]'
 ```
