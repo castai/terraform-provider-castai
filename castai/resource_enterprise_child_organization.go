@@ -18,8 +18,17 @@ import (
 	"github.com/castai/terraform-provider-castai/castai/sdk/organization_management"
 )
 
-// childOrgCreateReadBackTimeout bounds the create read-back retry loop; overridden in tests.
-var childOrgCreateReadBackTimeout = 30 * time.Second
+// childOrgCreateReadBackTimeout bounds the create read-back retry loop.
+//
+// It is a constant on purpose: a mutable package-level variable would be shared
+// state that parallel tests race on. Tests shorten the loop by cancelling the
+// context instead of by overriding this value.
+//
+// For that to work the loop must honor ctx.Done() rather than sleeping through
+// the wait between attempts. ctx.Done() is also the only bound for callers
+// that pass a context without a deadline of their own, which is what Terraform
+// does, so this constant is the effective upper bound for them.
+const childOrgCreateReadBackTimeout = 30 * time.Second
 
 // headerCastaiOrganizationID names the organization a request acts on. The
 // organization endpoints reject a child ID (400 "invalid organization id") unless

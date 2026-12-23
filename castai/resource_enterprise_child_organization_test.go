@@ -392,13 +392,14 @@ func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
 				UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
 				Return(childOrgRawResponse(t, http.StatusOK, childOrgOrganization(childID, enterpriseID, "team-a")), nil),
 		)
-		oldTimeout := childOrgCreateReadBackTimeout
-		childOrgCreateReadBackTimeout = 500 * time.Millisecond
-		defer func() { childOrgCreateReadBackTimeout = oldTimeout }()
 
 		data := childOrgResourceData(t, enterpriseID, "team-a", "")
 		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
-		diags := resourceEnterpriseChildOrganization().CreateContext(context.Background(), data, provider)
+		// The retry loop waits 500ms between attempts, so the deadline has to outlast
+		// at least one wait for the second read to happen.
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		diags := resourceEnterpriseChildOrganization().CreateContext(ctx, data, provider)
 
 		r.False(diags.HasError(), diags)
 		r.Equal(childID, data.Id())
@@ -419,20 +420,62 @@ func TestEnterpriseChildOrganizationReviewFixes(t *testing.T) {
 				HTTPResponse: &http.Response{StatusCode: http.StatusOK},
 				JSON200:      &organization_management.CreateChildOrganizationResponse{OrganizationId: lo.ToPtr(childID)},
 			}, nil)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		// The organization stays unreadable, so the read-back keeps failing. The
+		// loop has to stop on the cancelled context instead of polling again,
+		// hence the read is expected exactly once.
 		api.EXPECT().
 			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
-			Return(childOrgRawResponse(t, http.StatusNotFound, nil), nil).
-			MinTimes(1)
-		oldTimeout := childOrgCreateReadBackTimeout
-		childOrgCreateReadBackTimeout = 200 * time.Millisecond
-		defer func() { childOrgCreateReadBackTimeout = oldTimeout }()
+			DoAndReturn(func(context.Context, string, ...sdk.RequestEditorFn) (*http.Response, error) {
+				// End the retry loop: the organization stays unreadable.
+				cancel()
+				return childOrgRawResponse(t, http.StatusNotFound, nil), nil
+			}).
+			Times(1)
 
 		data := childOrgResourceData(t, enterpriseID, "team-a", "")
 		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
-		diags := resourceEnterpriseChildOrganization().CreateContext(context.Background(), data, provider)
+		diags := resourceEnterpriseChildOrganization().CreateContext(ctx, data, provider)
 
 		r.True(diags.HasError())
 		r.Contains(diags[0].Summary, "could not be read")
+		r.Equal(childID, data.Id())
+	})
+
+	t.Run("create reports a read that fails on a cancelled context", func(t *testing.T) {
+		t.Parallel()
+		r := require.New(t)
+		orgMgmt := mockOrganizationManagement.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		api := mock_sdk.NewMockClientWithResponsesInterface(gomock.NewController(t))
+		enterpriseID := uuid.NewString()
+		childID := uuid.NewString()
+
+		orgMgmt.EXPECT().
+			EnterpriseAPICreateChildOrganizationWithResponse(gomock.Any(), enterpriseID, gomock.Any()).
+			Return(&organization_management.EnterpriseAPICreateChildOrganizationResponse{
+				HTTPResponse: &http.Response{StatusCode: http.StatusOK},
+				JSON200:      &organization_management.CreateChildOrganizationResponse{OrganizationId: lo.ToPtr(childID)},
+			}, nil)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		// A client whose context is cancelled fails the request with the context
+		// error instead of returning a response.
+		api.EXPECT().
+			UsersAPIGetOrganization(gomock.Any(), childID, gomock.Any()).
+			DoAndReturn(func(ctx context.Context, _ string, _ ...sdk.RequestEditorFn) (*http.Response, error) {
+				cancel()
+				return nil, ctx.Err()
+			}).
+			Times(1)
+
+		data := childOrgResourceData(t, enterpriseID, "team-a", "")
+		provider := &ProviderConfig{api: api, organizationManagementClient: orgMgmt}
+		diags := resourceEnterpriseChildOrganization().CreateContext(ctx, data, provider)
+
+		r.True(diags.HasError())
+		r.Contains(diags[0].Summary, "could not be read")
+		r.Contains(diags[0].Summary, "context canceled")
 		r.Equal(childID, data.Id())
 	})
 
