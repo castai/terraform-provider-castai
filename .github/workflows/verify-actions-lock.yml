@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  verify-actions-lock:
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v6.1.0
