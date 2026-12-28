@@ -894,7 +894,7 @@ func resourceWorkloadScalingPolicyCreate(ctx context.Context, d *schema.Resource
 
 		switch create.StatusCode() {
 		case http.StatusOK:
-			if create.JSON200 == nil {
+			if create.JSON200 == nil || create.JSON200.Id == "" {
 				return unexpectedBodyError(create)
 			}
 			d.SetId(create.JSON200.Id)
@@ -982,8 +982,11 @@ func fetchScalingPolicy(ctx context.Context, d *schema.ResourceData, meta any) (
 	if resp.StatusCode() != http.StatusOK {
 		return resp, nil
 	}
-	if resp.JSON200 == nil || !strings.EqualFold(resp.JSON200.Id, d.Id()) {
+	if resp.JSON200 == nil || resp.JSON200.Id == "" {
 		return nil, unexpectedBodyError(resp)
+	}
+	if !strings.EqualFold(resp.JSON200.Id, d.Id()) {
+		return nil, backoff.Permanent(fmt.Errorf("unexpected scaling policy: got id %q, want %q", resp.JSON200.Id, d.Id()))
 	}
 
 	if err := flattenWorkloadScalingPolicy(d, resp.JSON200); err != nil {

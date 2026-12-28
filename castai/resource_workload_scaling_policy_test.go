@@ -2564,6 +2564,112 @@ func Test_workloadScalingPolicy_unexpectedBody(t *testing.T) {
 	}
 }
 
+func Test_workloadScalingPolicy_responseErrors(t *testing.T) {
+	clusterID := "4e4cd9eb-82eb-407e-a926-e5fef81cab50"
+	policyID := "98173807-6568-4e2b-9fe1-bcece3301649"
+	name := "test-sp"
+	res := resourceWorkloadScalingPolicy()
+
+	tests := map[string]struct {
+		id    string
+		run   func(context.Context, *schema.ResourceData, any) diag.Diagnostics
+		setup func(r *require.Assertions, m *mock_sdk.MockClientInterface) string
+		expID string
+	}{
+		"create without policy ID": {
+			run: res.CreateContext,
+			setup: func(r *require.Assertions, m *mock_sdk.MockClientInterface) string {
+				body := toJSON(r, map[string]any{"id": "", "name": name}).String()
+				resp := &http.Response{
+					StatusCode: http.StatusOK,
+					Header:     http.Header{"Content-Type": {"application/json"}},
+					Body:       io.NopCloser(strings.NewReader(body)),
+				}
+				m.EXPECT().WorkloadOptimizationAPICreateWorkloadScalingPolicy(gomock.Any(), clusterID, gomock.Any()).Return(resp, nil)
+				return "unexpected response body, received: status=200 body=" + body
+			},
+		},
+		"read different policy ID": {
+			id:  policyID,
+			run: res.ReadContext,
+			setup: func(r *require.Assertions, m *mock_sdk.MockClientInterface) string {
+				resp, err := toResponse(r, &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{Id: "different-id", Name: "other-policy"}, http.StatusOK)
+				r.NoError(err)
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(resp, nil)
+				return fmt.Sprintf("unexpected scaling policy: got id %q, want %q", "different-id", policyID)
+			},
+			expID: policyID,
+		},
+		"read different policy ID after create": {
+			run: res.CreateContext,
+			setup: func(r *require.Assertions, m *mock_sdk.MockClientInterface) string {
+				created, err := toResponse(r, &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{Id: policyID, Name: name}, http.StatusOK)
+				r.NoError(err)
+				resp, err := toResponse(r, &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{Id: "different-id", Name: "other-policy"}, http.StatusOK)
+				r.NoError(err)
+				m.EXPECT().WorkloadOptimizationAPICreateWorkloadScalingPolicy(gomock.Any(), clusterID, gomock.Any()).Return(created, nil)
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(resp, nil)
+				return fmt.Sprintf("unexpected scaling policy: got id %q, want %q", "different-id", policyID)
+			},
+			expID: policyID,
+		},
+		"delete already deleted policy": {
+			id:  policyID,
+			run: res.DeleteContext,
+			setup: func(_ *require.Assertions, m *mock_sdk.MockClientInterface) string {
+				resp := &http.Response{
+					StatusCode: http.StatusNotFound,
+					Header:     http.Header{},
+					Body:       io.NopCloser(strings.NewReader("")),
+				}
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(resp, nil)
+				return ""
+			},
+			expID: policyID,
+		},
+		"delete server error": {
+			id:  policyID,
+			run: res.DeleteContext,
+			setup: func(_ *require.Assertions, m *mock_sdk.MockClientInterface) string {
+				resp := &http.Response{
+					StatusCode: http.StatusInternalServerError,
+					Header:     http.Header{"Content-Type": {"text/plain"}},
+					Body:       io.NopCloser(strings.NewReader("internal error")),
+				}
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(resp, nil)
+				return "expected status code 200, received: status=500 body=internal error"
+			},
+			expID: policyID,
+		},
+	}
+
+	for testName, tt := range tests {
+		t.Run(testName, func(t *testing.T) {
+			r := require.New(t)
+			mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+			expErr := tt.setup(r, mockClient)
+
+			state := sdkterraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+				"cluster_id": cty.StringVal(clusterID),
+				"name":       cty.StringVal(name),
+				"apply_type": cty.StringVal("IMMEDIATE"),
+			}), 0)
+			state.ID = tt.id
+			data := res.Data(state)
+
+			result := tt.run(t.Context(), data, &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}})
+
+			if expErr == "" {
+				r.False(result.HasError(), "%v", result)
+			} else {
+				r.Equal(diag.Diagnostics{{Summary: expErr}}, result)
+			}
+			r.Equal(tt.expID, data.Id())
+			r.Equal(name, data.Get("name"))
+		})
+	}
+}
+
 func toJSON(r *require.Assertions, v any) *bytes.Buffer {
 	body := bytes.NewBuffer([]byte(""))
 	err := json.NewEncoder(body).Encode(v)
