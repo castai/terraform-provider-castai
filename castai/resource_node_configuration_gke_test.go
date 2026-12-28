@@ -296,6 +296,25 @@ func TestGKEConfigProvisionedIopsThroughputEmpty(t *testing.T) {
 	require.NotContains(t, flat[0], "provisioned_throughput")
 }
 
+func TestGKEConfigVolumeAttachLimitOverride(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{
+		"volume_attach_limit_override": 64,
+	})
+	require.NotNil(t, cfg.VolumeAttachLimitOverride)
+	require.Equal(t, int64(64), *cfg.VolumeAttachLimitOverride)
+
+	flat := flattenGKEConfig(cfg)
+	require.Equal(t, int64(64), flat[0]["volume_attach_limit_override"])
+}
+
+func TestGKEConfigVolumeAttachLimitOverrideEmpty(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{})
+	require.Nil(t, cfg.VolumeAttachLimitOverride)
+
+	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
+	require.NotContains(t, flat[0], "volume_attach_limit_override")
+}
+
 func TestGKEConfigSecureBoot(t *testing.T) {
 	for _, enabled := range []bool{true, false} {
 		cfg := toGKEConfig(map[string]any{"secure_boot": enabled})

@@ -92,6 +92,8 @@ const (
 	gkeDiskTypeHyperdiskBalanced = "hyperdisk-balanced"
 	gkeProvisionedIopsMin        = 3000
 	gkeProvisionedIopsMax        = 160000
+	gkeVolumeAttachLimitMin      = 1
+	gkeVolumeAttachLimitMax      = 127
 	gkeProvisionedThroughputMin  = 140  // MiB/s
 	gkeProvisionedThroughputMax  = 2400 // MiB/s
 )
@@ -683,6 +685,12 @@ For a node with 8 CPUs and 16 GB RAM, this calculates to 40 (5×8), 80 (5×16), 
 							Optional:         true,
 							Description:      "Provisioned throughput in MiB/s for the node's boot disk. Only applies when the boot disk type is hyperdisk-balanced (set explicitly via disk_type or resolved by the service); configuring it together with an explicit different disk_type is rejected by the API. GCP valid range: 140-2400 MiB/s. When both provisioned values are set, the coupling MAX(140, provisioned_iops/256) <= provisioned_throughput <= MIN(2400, provisioned_iops/4) is validated at plan time by the provider and in the service.",
 							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(gkeProvisionedThroughputMin, gkeProvisionedThroughputMax)),
+						},
+						"volume_attach_limit_override": {
+							Type:             schema.TypeInt,
+							Optional:         true,
+							ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(gkeVolumeAttachLimitMin, gkeVolumeAttachLimitMax)),
+							Description:      "Overrides the default per-node persistent volume attach limit reported by the GCE PD CSI driver. Applied to every node of this node configuration. GCP valid range: 1-127; values outside it are ignored by the driver, which then falls back to the machine-type default.",
 						},
 						"secure_boot": {
 							Type:        schema.TypeBool,
@@ -2024,6 +2032,9 @@ func toGKEConfig(obj map[string]interface{}) *sdk.NodeconfigV1GKEConfig {
 	if v, ok := obj["provisioned_throughput"].(int); ok && v != 0 {
 		out.ProvisionedThroughput = toPtr(int64(v))
 	}
+	if v, ok := obj["volume_attach_limit_override"].(int); ok && v != 0 {
+		out.VolumeAttachLimitOverride = toPtr(int64(v))
+	}
 	if v, ok := obj["secure_boot"].(bool); ok {
 		out.SecureBoot = toPtr(v)
 	}
@@ -2173,6 +2184,9 @@ func flattenGKEConfig(config *sdk.NodeconfigV1GKEConfig) []map[string]interface{
 	}
 	if v := config.ProvisionedThroughput; v != nil {
 		m["provisioned_throughput"] = *v
+	}
+	if v := config.VolumeAttachLimitOverride; v != nil {
+		m["volume_attach_limit_override"] = *v
 	}
 	if v := config.SecureBoot; v != nil {
 		m["secure_boot"] = *v
