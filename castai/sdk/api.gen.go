@@ -308,6 +308,21 @@ const (
 	CastaiServiceaccountsV1beta1AccessModelACCESSMODELUNSPECIFIED CastaiServiceaccountsV1beta1AccessModel = "ACCESS_MODEL_UNSPECIFIED"
 )
 
+// Defines values for CastaiServiceaccountsV1beta1OAuthAuthMethod.
+const (
+	CastaiServiceaccountsV1beta1OAuthAuthMethodCLIENTSECRET               CastaiServiceaccountsV1beta1OAuthAuthMethod = "CLIENT_SECRET"
+	CastaiServiceaccountsV1beta1OAuthAuthMethodOAUTHAUTHMETHODUNSPECIFIED CastaiServiceaccountsV1beta1OAuthAuthMethod = "OAUTH_AUTH_METHOD_UNSPECIFIED"
+	CastaiServiceaccountsV1beta1OAuthAuthMethodPRIVATEKEYJWT              CastaiServiceaccountsV1beta1OAuthAuthMethod = "PRIVATE_KEY_JWT"
+)
+
+// Defines values for CastaiServiceaccountsV1beta1OAuthCredentialStatus.
+const (
+	CastaiServiceaccountsV1beta1OAuthCredentialStatusENABLED                          CastaiServiceaccountsV1beta1OAuthCredentialStatus = "ENABLED"
+	CastaiServiceaccountsV1beta1OAuthCredentialStatusEXPIRED                          CastaiServiceaccountsV1beta1OAuthCredentialStatus = "EXPIRED"
+	CastaiServiceaccountsV1beta1OAuthCredentialStatusEXPIRINGSOON                     CastaiServiceaccountsV1beta1OAuthCredentialStatus = "EXPIRING_SOON"
+	CastaiServiceaccountsV1beta1OAuthCredentialStatusOAUTHCREDENTIALSTATUSUNSPECIFIED CastaiServiceaccountsV1beta1OAuthCredentialStatus = "OAUTH_CREDENTIAL_STATUS_UNSPECIFIED"
+)
+
 // Defines values for CastaiServiceaccountsV1beta1ScopeKind.
 const (
 	CastaiServiceaccountsV1beta1ScopeKindSCOPEKINDCLUSTER      CastaiServiceaccountsV1beta1ScopeKind = "SCOPE_KIND_CLUSTER"
@@ -580,6 +595,13 @@ const (
 	NodeconfigV1GKEConfigImageFamilyFAMILYUNSPECIFIED      NodeconfigV1GKEConfigImageFamily = "FAMILY_UNSPECIFIED"
 )
 
+// Defines values for NodeconfigV1GKEConfigNestedVirtualisationMode.
+const (
+	NodeconfigV1GKEConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEDISABLED    NodeconfigV1GKEConfigNestedVirtualisationMode = "NESTED_VIRTUALISATION_MODE_DISABLED"
+	NodeconfigV1GKEConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEENABLED     NodeconfigV1GKEConfigNestedVirtualisationMode = "NESTED_VIRTUALISATION_MODE_ENABLED"
+	NodeconfigV1GKEConfigNestedVirtualisationModeNESTEDVIRTUALISATIONMODEUNSPECIFIED NodeconfigV1GKEConfigNestedVirtualisationMode = "NESTED_VIRTUALISATION_MODE_UNSPECIFIED"
+)
+
 // Defines values for NodeconfigV1GKEConfigOnHostMaintenance.
 const (
 	NodeconfigV1GKEConfigOnHostMaintenanceMIGRATE   NodeconfigV1GKEConfigOnHostMaintenance = "MIGRATE"
@@ -844,6 +866,8 @@ const (
 	WorkloadoptimizationV1EventTypeEVENTTYPEOOMKILL                               WorkloadoptimizationV1EventType = "EVENT_TYPE_OOM_KILL"
 	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
 	WorkloadoptimizationV1EventTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadoptimizationV1EventType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadoptimizationV1EventTypeEVENTTYPERESOURCEOPTIMIZATIONPAUSED            WorkloadoptimizationV1EventType = "EVENT_TYPE_RESOURCE_OPTIMIZATION_PAUSED"
+	WorkloadoptimizationV1EventTypeEVENTTYPERESOURCEOPTIMIZATIONPAUSEDRESOLVED    WorkloadoptimizationV1EventType = "EVENT_TYPE_RESOURCE_OPTIMIZATION_PAUSED_RESOLVED"
 	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
 	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_CREATED"
 	WorkloadoptimizationV1EventTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadoptimizationV1EventType = "EVENT_TYPE_SCALING_POLICY_DELETED"
@@ -1550,6 +1574,8 @@ const (
 	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPEOOMKILL                               WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_OOM_KILL"
 	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
 	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERESOURCEOPTIMIZATIONPAUSED            WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RESOURCE_OPTIMIZATION_PAUSED"
+	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPERESOURCEOPTIMIZATIONPAUSEDRESOLVED    WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_RESOURCE_OPTIMIZATION_PAUSED_RESOLVED"
 	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
 	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
 	WorkloadOptimizationAPIListWorkloadEventsParamsTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadOptimizationAPIListWorkloadEventsParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
@@ -1581,6 +1607,8 @@ const (
 	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPEOOMKILL                               WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_OOM_KILL"
 	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDPODCOUNTCHANGED            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_POD_COUNT_CHANGED"
 	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERECOMMENDEDREQUESTSCHANGED            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RECOMMENDED_REQUESTS_CHANGED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERESOURCEOPTIMIZATIONPAUSED            WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RESOURCE_OPTIMIZATION_PAUSED"
+	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPERESOURCEOPTIMIZATIONPAUSEDRESOLVED    WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_RESOURCE_OPTIMIZATION_PAUSED_RESOLVED"
 	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYASSIGNED                 WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_ASSIGNED"
 	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYCREATED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_CREATED"
 	WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsTypeEVENTTYPESCALINGPOLICYDELETED                  WorkloadOptimizationAPIGetWorkloadEventsSummaryParamsType = "EVENT_TYPE_SCALING_POLICY_DELETED"
@@ -1694,6 +1722,12 @@ type ExternalClusterAPIGKECreateSARequest struct {
 	Gke *ExternalclusterV1UpdateGKEClusterParams `json:"gke,omitempty"`
 }
 
+// ExternalClusterAPIUpdateClusterMetadataRequest UpdateClusterMetadataRequest updates customer-defined cluster metadata.
+type ExternalClusterAPIUpdateClusterMetadataRequest struct {
+	// Alias Optional customer-defined alias. An omitted or empty value clears the alias.
+	Alias *string `json:"alias"`
+}
+
 // GroupsIsTheGroupsToBeUpdated defines model for Groups_is_the_groups_to_be_updated_.
 type GroupsIsTheGroupsToBeUpdated struct {
 	Definition CastaiRbacV1beta1UpdateGroupRequestGroupDefinition `json:"definition"`
@@ -1743,6 +1777,13 @@ type RuntimeSecurityAPIEditRuleRequest struct {
 type SSOAPISetSyncForSSOConnectionRequest struct {
 	// Sync Sync indicates if the sync should be turned on/off for that SSO connection.
 	Sync bool `json:"sync"`
+}
+
+// ServiceAccountsAPICreateOAuthCredentialRequest defines model for ServiceAccountsAPI_CreateOAuthCredential_request.
+type ServiceAccountsAPICreateOAuthCredentialRequest struct {
+	ClientSecret *CastaiServiceaccountsV1beta1CreateOAuthCredentialRequestClientSecret `json:"clientSecret,omitempty"`
+	Name         string                                                                `json:"name"`
+	PublicKey    *CastaiServiceaccountsV1beta1CreateOAuthCredentialRequestPublicKey    `json:"publicKey,omitempty"`
 }
 
 // ServiceAccountsAPICreateServiceAccountKeyRequest CreateServiceAccountKeyRequest is the request for creating a service account key.
@@ -4053,6 +4094,22 @@ type CastaiRbacV1beta1UserSubject struct {
 //   - ACCESS_MODEL_FINE_GRAINED: The service account gets permissions directly from FineGrainedAccess.
 type CastaiServiceaccountsV1beta1AccessModel string
 
+// CastaiServiceaccountsV1beta1CreateOAuthCredentialRequestClientSecret defines model for castai.serviceaccounts.v1beta1.CreateOAuthCredentialRequest.ClientSecret.
+type CastaiServiceaccountsV1beta1CreateOAuthCredentialRequestClientSecret struct {
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+}
+
+// CastaiServiceaccountsV1beta1CreateOAuthCredentialRequestPublicKey defines model for castai.serviceaccounts.v1beta1.CreateOAuthCredentialRequest.PublicKey.
+type CastaiServiceaccountsV1beta1CreateOAuthCredentialRequestPublicKey struct {
+	Key []byte `json:"key"`
+}
+
+// CastaiServiceaccountsV1beta1CreateOAuthCredentialResponse defines model for castai.serviceaccounts.v1beta1.CreateOAuthCredentialResponse.
+type CastaiServiceaccountsV1beta1CreateOAuthCredentialResponse struct {
+	ClientSecret *string                                      `json:"clientSecret,omitempty"`
+	Credential   *CastaiServiceaccountsV1beta1OAuthCredential `json:"credential,omitempty"`
+}
+
 // CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey Key is the key to create.
 type CastaiServiceaccountsV1beta1CreateServiceAccountKeyRequestKey struct {
 	// Active Active is the active state of the key. If not provided, the default is true.
@@ -4280,6 +4337,32 @@ type CastaiServiceaccountsV1beta1ListServiceAccountsResponse struct {
 	// TotalCount TotalCount is the total number of service accounts in the dataset.
 	TotalCount *string `json:"totalCount,omitempty"`
 }
+
+// CastaiServiceaccountsV1beta1OAuthAuthMethod OAuthAuthMethod is the authentication method of an OAuth credential.
+type CastaiServiceaccountsV1beta1OAuthAuthMethod string
+
+// CastaiServiceaccountsV1beta1OAuthCredential defines model for castai.serviceaccounts.v1beta1.OAuthCredential.
+type CastaiServiceaccountsV1beta1OAuthCredential struct {
+	// AuthMethod OAuthAuthMethod is the authentication method of an OAuth credential.
+	AuthMethod *CastaiServiceaccountsV1beta1OAuthAuthMethod `json:"authMethod,omitempty"`
+	ClientId   *string                                      `json:"clientId,omitempty"`
+	CreatedAt  *time.Time                                   `json:"createdAt,omitempty"`
+
+	// CreatedBy Author is the author of the service account.
+	CreatedBy  *CastaiServiceaccountsV1beta1ServiceAccountAuthor `json:"createdBy,omitempty"`
+	ExpiresAt  *time.Time                                        `json:"expiresAt,omitempty"`
+	Id         *string                                           `json:"id,omitempty"`
+	KeyIds     *[]string                                         `json:"keyIds,omitempty"`
+	LastUsedAt *time.Time                                        `json:"lastUsedAt,omitempty"`
+	Name       *string                                           `json:"name,omitempty"`
+
+	// Status OAuthCredentialStatus is the computed status of an OAuth credential.
+	Status       *CastaiServiceaccountsV1beta1OAuthCredentialStatus `json:"status,omitempty"`
+	SupersededBy *string                                            `json:"supersededBy,omitempty"`
+}
+
+// CastaiServiceaccountsV1beta1OAuthCredentialStatus OAuthCredentialStatus is the computed status of an OAuth credential.
+type CastaiServiceaccountsV1beta1OAuthCredentialStatus string
 
 // CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse RotateServiceAccountKeyResponse is the response for rotating a service account key: the new key.
 type CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse struct {
@@ -5687,6 +5770,11 @@ type ExternalclusterV1Cluster struct {
 	// Aks AKSClusterParams defines AKS-specific arguments.
 	Aks *ExternalclusterV1AKSClusterParams `json:"aks,omitempty"`
 
+	// Alias Customer-defined alias for the cluster.
+	// The value is treated as opaque and for display purposes only.
+	// All cluster identification uses the name field and must match its cloud name to properly automate the cluster.
+	Alias *string `json:"alias,omitempty"`
+
 	// AllRegionZones All available zones in cluster's region.
 	AllRegionZones *[]ExternalclusterV1Zone `json:"allRegionZones,omitempty"`
 
@@ -6596,6 +6684,10 @@ type ExternalclusterV1RegisterClusterRequest struct {
 	// Aks AKSClusterParams defines AKS-specific arguments.
 	Aks *ExternalclusterV1AKSClusterParams `json:"aks,omitempty"`
 
+	// Alias Optional customer-defined alias for the cluster. It does not change the cloud
+	// cluster name. An omitted or empty value means no alias is stored.
+	Alias *string `json:"alias"`
+
 	// Anywhere AnywhereClusterParams defines Anywhere-specific arguments.
 	Anywhere *ExternalclusterV1AnywhereClusterParams `json:"anywhere,omitempty"`
 
@@ -7353,6 +7445,13 @@ type NodeconfigV1GKEConfig struct {
 	// MinCpuPlatform Minimum CPU platform for the node (e.g., "Intel Ice Lake", "AMD Milan").
 	MinCpuPlatform *string `json:"minCpuPlatform"`
 
+	// NestedVirtualisation NestedVirtualisationMode controls GCE nested virtualisation on provisioned nodes.
+	//
+	//  - NESTED_VIRTUALISATION_MODE_UNSPECIFIED: Nested virtualisation stays off (GCE default).
+	//  - NESTED_VIRTUALISATION_MODE_ENABLED: Enable nested virtualisation.
+	//  - NESTED_VIRTUALISATION_MODE_DISABLED: Disable nested virtualisation.
+	NestedVirtualisation *NodeconfigV1GKEConfigNestedVirtualisationMode `json:"nestedVirtualisation,omitempty"`
+
 	// NetworkTags Network tags to be added on a VM. Each tag must be 1-63 characters long, start with a lowercase letter and end with either a number or a lowercase letter.
 	NetworkTags *[]string `json:"networkTags,omitempty"`
 
@@ -7428,6 +7527,13 @@ type NodeconfigV1GKEConfigLoadBalancersUnmanagedInstanceGroups struct {
 	// Zone Zone of the unmanaged instance group.
 	Zone *string `json:"zone,omitempty"`
 }
+
+// NodeconfigV1GKEConfigNestedVirtualisationMode NestedVirtualisationMode controls GCE nested virtualisation on provisioned nodes.
+//
+//   - NESTED_VIRTUALISATION_MODE_UNSPECIFIED: Nested virtualisation stays off (GCE default).
+//   - NESTED_VIRTUALISATION_MODE_ENABLED: Enable nested virtualisation.
+//   - NESTED_VIRTUALISATION_MODE_DISABLED: Disable nested virtualisation.
+type NodeconfigV1GKEConfigNestedVirtualisationMode string
 
 // NodeconfigV1GKEConfigOnHostMaintenance Maintenance behavior of the instances.
 type NodeconfigV1GKEConfigOnHostMaintenance string
@@ -8038,8 +8144,9 @@ type NodetemplatesV1TemplateConstraints struct {
 	// AZS - The list of AZ names to consider for the node template, if empty or not set all AZs are considered. When
 	// subnets defined in node config are zonal (AWS + Azure), the effective AZs are the intersection of the subnet AZs
 	// and the AZs in node template.
-	Azs       *[]string `json:"azs,omitempty"`
-	BareMetal *bool     `json:"bareMetal"`
+	Azs              *[]string                                           `json:"azs,omitempty"`
+	AzureConstraints *NodetemplatesV1TemplateConstraintsAzureConstraints `json:"azureConstraints,omitempty"`
+	BareMetal        *bool                                               `json:"bareMetal"`
 
 	// Burstable - DISABLED: The constraint is disabled
 	//  - ENABLED: The constraint is enabled
@@ -8158,6 +8265,14 @@ type NodetemplatesV1TemplateConstraintsAWSConstraintsCapacityReservation struct 
 //   - ON_DEMAND_CAPACITY_RESERVATION: On-demand capacity reservation
 //   - CAPACITY_BLOCK: Capacity block for ML
 type NodetemplatesV1TemplateConstraintsAWSConstraintsCapacityReservationType string
+
+// NodetemplatesV1TemplateConstraintsAzureConstraints defines model for nodetemplates.v1.TemplateConstraints.AzureConstraints.
+type NodetemplatesV1TemplateConstraintsAzureConstraints struct {
+	// CapacityReservationGroups Full CRG ARM resource IDs that this template is allowed to use.
+	// Clients may echo these values on template updates to preserve the saved membership.
+	// Membership is managed only through the dedicated capacity reservation targeting endpoint.
+	CapacityReservationGroups *[]string `json:"capacityReservationGroups,omitempty"`
+}
 
 // NodetemplatesV1TemplateConstraintsCPUManufacturer defines model for nodetemplates.v1.TemplateConstraints.CPUManufacturer.
 type NodetemplatesV1TemplateConstraintsCPUManufacturer string
@@ -9704,25 +9819,27 @@ type WorkloadoptimizationV1DownscalingSettings struct {
 
 // WorkloadoptimizationV1Event defines model for workloadoptimization.v1.Event.
 type WorkloadoptimizationV1Event struct {
-	ConfigurationChangedV2        *WorkloadoptimizationV1ConfigurationChangedEventV2        `json:"configurationChangedV2,omitempty"`
-	CpuPressure                   *WorkloadoptimizationV1CPUPressureEvent                   `json:"cpuPressure,omitempty"`
-	CpuPressureResolved           *WorkloadoptimizationV1CPUPressureResolvedEvent           `json:"cpuPressureResolved,omitempty"`
-	FailedHook                    *WorkloadoptimizationV1FailedHookEvent                    `json:"failedHook,omitempty"`
-	GpuRecommendedRequestsChanged *WorkloadoptimizationV1GPURecommendedRequestsChangedEvent `json:"gpuRecommendedRequestsChanged,omitempty"`
-	HpaAlmostMaxedOut             *WorkloadoptimizationV1HPAMaxedOutEvent                   `json:"hpaAlmostMaxedOut,omitempty"`
-	HpaMaxedOut                   *WorkloadoptimizationV1HPAMaxedOutEvent                   `json:"hpaMaxedOut,omitempty"`
-	MemoryPressureEviction        *WorkloadoptimizationV1MemoryPressureEvictionEvent        `json:"memoryPressureEviction,omitempty"`
-	NativeVpaStateChanged         *WorkloadoptimizationV1NativeVPAStateChangedEvent         `json:"nativeVpaStateChanged,omitempty"`
-	OomKill                       *WorkloadoptimizationV1OOMKillEvent                       `json:"oomKill,omitempty"`
-	RecommendedPodCountChanged    *WorkloadoptimizationV1RecommendedPodCountChangedEvent    `json:"recommendedPodCountChanged,omitempty"`
-	RecommendedRequestsChanged    *WorkloadoptimizationV1RecommendedRequestsChangedEvent    `json:"recommendedRequestsChanged,omitempty"`
-	ScalingPolicyAssigned         *WorkloadoptimizationV1ScalingPolicyAssigned              `json:"scalingPolicyAssigned,omitempty"`
-	ScalingPolicyCreated          *WorkloadoptimizationV1ScalingPolicyCreated               `json:"scalingPolicyCreated,omitempty"`
-	ScalingPolicyDeleted          *WorkloadoptimizationV1ScalingPolicyDeleted               `json:"scalingPolicyDeleted,omitempty"`
-	ScalingPolicyOrderUpdated     *WorkloadoptimizationV1ScalingPolicyOrderUpdatedEvent     `json:"scalingPolicyOrderUpdated,omitempty"`
-	ScalingPolicyUpdated          *WorkloadoptimizationV1ScalingPolicyUpdated               `json:"scalingPolicyUpdated,omitempty"`
-	StartupFailure                *WorkloadoptimizationV1StartupFailureEvent                `json:"startupFailure,omitempty"`
-	Surge                         *WorkloadoptimizationV1SurgeEvent                         `json:"surge,omitempty"`
+	ConfigurationChangedV2             *WorkloadoptimizationV1ConfigurationChangedEventV2             `json:"configurationChangedV2,omitempty"`
+	CpuPressure                        *WorkloadoptimizationV1CPUPressureEvent                        `json:"cpuPressure,omitempty"`
+	CpuPressureResolved                *WorkloadoptimizationV1CPUPressureResolvedEvent                `json:"cpuPressureResolved,omitempty"`
+	FailedHook                         *WorkloadoptimizationV1FailedHookEvent                         `json:"failedHook,omitempty"`
+	GpuRecommendedRequestsChanged      *WorkloadoptimizationV1GPURecommendedRequestsChangedEvent      `json:"gpuRecommendedRequestsChanged,omitempty"`
+	HpaAlmostMaxedOut                  *WorkloadoptimizationV1HPAMaxedOutEvent                        `json:"hpaAlmostMaxedOut,omitempty"`
+	HpaMaxedOut                        *WorkloadoptimizationV1HPAMaxedOutEvent                        `json:"hpaMaxedOut,omitempty"`
+	MemoryPressureEviction             *WorkloadoptimizationV1MemoryPressureEvictionEvent             `json:"memoryPressureEviction,omitempty"`
+	NativeVpaStateChanged              *WorkloadoptimizationV1NativeVPAStateChangedEvent              `json:"nativeVpaStateChanged,omitempty"`
+	OomKill                            *WorkloadoptimizationV1OOMKillEvent                            `json:"oomKill,omitempty"`
+	RecommendedPodCountChanged         *WorkloadoptimizationV1RecommendedPodCountChangedEvent         `json:"recommendedPodCountChanged,omitempty"`
+	RecommendedRequestsChanged         *WorkloadoptimizationV1RecommendedRequestsChangedEvent         `json:"recommendedRequestsChanged,omitempty"`
+	ResourceOptimizationPaused         *WorkloadoptimizationV1ResourceOptimizationPausedEvent         `json:"resourceOptimizationPaused,omitempty"`
+	ResourceOptimizationPausedResolved *WorkloadoptimizationV1ResourceOptimizationPausedResolvedEvent `json:"resourceOptimizationPausedResolved,omitempty"`
+	ScalingPolicyAssigned              *WorkloadoptimizationV1ScalingPolicyAssigned                   `json:"scalingPolicyAssigned,omitempty"`
+	ScalingPolicyCreated               *WorkloadoptimizationV1ScalingPolicyCreated                    `json:"scalingPolicyCreated,omitempty"`
+	ScalingPolicyDeleted               *WorkloadoptimizationV1ScalingPolicyDeleted                    `json:"scalingPolicyDeleted,omitempty"`
+	ScalingPolicyOrderUpdated          *WorkloadoptimizationV1ScalingPolicyOrderUpdatedEvent          `json:"scalingPolicyOrderUpdated,omitempty"`
+	ScalingPolicyUpdated               *WorkloadoptimizationV1ScalingPolicyUpdated                    `json:"scalingPolicyUpdated,omitempty"`
+	StartupFailure                     *WorkloadoptimizationV1StartupFailureEvent                     `json:"startupFailure,omitempty"`
+	Surge                              *WorkloadoptimizationV1SurgeEvent                              `json:"surge,omitempty"`
 
 	// SystemOverrideReset SystemOverrideResetEvent is emitted when a system override on a workload is deactivated.
 	SystemOverrideReset *WorkloadoptimizationV1SystemOverrideResetEvent `json:"systemOverrideReset,omitempty"`
@@ -11104,14 +11221,19 @@ type WorkloadoptimizationV1PatchResourceSettings struct {
 type WorkloadoptimizationV1PatchVerticalSettings struct {
 	// AnomalyDetection AnomalyDetectionSettings configures how workload anomalies are detected and handled.
 	// Different anomaly types can have different detection thresholds based on the scaling policy.
-	AnomalyDetection   *WorkloadoptimizationV1AnomalyDetectionSettings `json:"anomalyDetection,omitempty"`
-	AntiAffinity       *WorkloadoptimizationV1AntiAffinitySettings     `json:"antiAffinity,omitempty"`
-	ApplyType          *WorkloadoptimizationV1ApplyType                `json:"applyType,omitempty"`
-	Confidence         *WorkloadoptimizationV1ConfidenceSettings       `json:"confidence,omitempty"`
-	Cpu                *WorkloadoptimizationV1PatchResourceSettings    `json:"cpu,omitempty"`
-	Downscaling        *WorkloadoptimizationV1DownscalingSettings      `json:"downscaling,omitempty"`
-	ExcludedContainers *[]string                                       `json:"excludedContainers,omitempty"`
-	Gpu                *WorkloadoptimizationV1GPUSettings              `json:"gpu,omitempty"`
+	AnomalyDetection *WorkloadoptimizationV1AnomalyDetectionSettings `json:"anomalyDetection,omitempty"`
+	AntiAffinity     *WorkloadoptimizationV1AntiAffinitySettings     `json:"antiAffinity,omitempty"`
+	ApplyType        *WorkloadoptimizationV1ApplyType                `json:"applyType,omitempty"`
+	Confidence       *WorkloadoptimizationV1ConfidenceSettings       `json:"confidence,omitempty"`
+	Cpu              *WorkloadoptimizationV1PatchResourceSettings    `json:"cpu,omitempty"`
+	Downscaling      *WorkloadoptimizationV1DownscalingSettings      `json:"downscaling,omitempty"`
+
+	// ExcludedContainers Containers to exclude from optimization. Entries without regular expression
+	// metacharacters match exact container names; entries with metacharacters use
+	// Go RE2 regular expression matching (for example, "^platform-.*"). Entries are
+	// ORed. Malformed regular expressions are rejected.
+	ExcludedContainers *[]string                          `json:"excludedContainers,omitempty"`
+	Gpu                *WorkloadoptimizationV1GPUSettings `json:"gpu,omitempty"`
 
 	// HpaConverters Configuration for converting existing HPAs when VPA is the sole optimization.
 	HpaConverters *[]WorkloadoptimizationV1HPAConverters `json:"hpaConverters,omitempty"`
@@ -11285,14 +11407,19 @@ type WorkloadoptimizationV1RecommendationOrigin string
 type WorkloadoptimizationV1RecommendationPolicies struct {
 	// AnomalyDetection AnomalyDetectionSettings configures how workload anomalies are detected and handled.
 	// Different anomaly types can have different detection thresholds based on the scaling policy.
-	AnomalyDetection   *WorkloadoptimizationV1AnomalyDetectionSettings `json:"anomalyDetection,omitempty"`
-	AntiAffinity       *WorkloadoptimizationV1AntiAffinitySettings     `json:"antiAffinity,omitempty"`
-	ApplyType          WorkloadoptimizationV1ApplyType                 `json:"applyType"`
-	Confidence         *WorkloadoptimizationV1ConfidenceSettings       `json:"confidence,omitempty"`
-	Cpu                WorkloadoptimizationV1ResourcePolicies          `json:"cpu"`
-	Downscaling        *WorkloadoptimizationV1DownscalingSettings      `json:"downscaling,omitempty"`
-	ExcludedContainers *[]string                                       `json:"excludedContainers,omitempty"`
-	Gpu                *WorkloadoptimizationV1GPUSettings              `json:"gpu,omitempty"`
+	AnomalyDetection *WorkloadoptimizationV1AnomalyDetectionSettings `json:"anomalyDetection,omitempty"`
+	AntiAffinity     *WorkloadoptimizationV1AntiAffinitySettings     `json:"antiAffinity,omitempty"`
+	ApplyType        WorkloadoptimizationV1ApplyType                 `json:"applyType"`
+	Confidence       *WorkloadoptimizationV1ConfidenceSettings       `json:"confidence,omitempty"`
+	Cpu              WorkloadoptimizationV1ResourcePolicies          `json:"cpu"`
+	Downscaling      *WorkloadoptimizationV1DownscalingSettings      `json:"downscaling,omitempty"`
+
+	// ExcludedContainers Containers to exclude from optimization. Entries without regular expression
+	// metacharacters match exact container names; entries with metacharacters use
+	// Go RE2 regular expression matching (for example, "^platform-.*"). Entries are
+	// ORed. Malformed regular expressions are rejected.
+	ExcludedContainers *[]string                          `json:"excludedContainers,omitempty"`
+	Gpu                *WorkloadoptimizationV1GPUSettings `json:"gpu,omitempty"`
 
 	// HpaConverters Configuration for converting existing HPAs when VPA is the sole optimization.
 	// If HPA management is enabled, it takes precedence over this setting.
@@ -11622,6 +11749,47 @@ type WorkloadoptimizationV1ResourceMetrics struct {
 	RecPredicted float64   `json:"recPredicted"`
 	Req          float64   `json:"req"`
 	Timestamp    time.Time `json:"timestamp"`
+}
+
+// WorkloadoptimizationV1ResourceOptimizationPausedContainer defines model for workloadoptimization.v1.ResourceOptimizationPausedContainer.
+type WorkloadoptimizationV1ResourceOptimizationPausedContainer struct {
+	Name string `json:"name"`
+
+	// Reason Reason the resource stopped being optimized, e.g. "jvm_metrics_degraded".
+	Reason string `json:"reason"`
+
+	// Resource Resource kind that stopped being optimized, e.g. "memory".
+	Resource string `json:"resource"`
+
+	// Since Time the condition was first observed.
+	Since time.Time `json:"since"`
+}
+
+// WorkloadoptimizationV1ResourceOptimizationPausedEvent defines model for workloadoptimization.v1.ResourceOptimizationPausedEvent.
+type WorkloadoptimizationV1ResourceOptimizationPausedEvent struct {
+	Containers []WorkloadoptimizationV1ResourceOptimizationPausedContainer `json:"containers"`
+}
+
+// WorkloadoptimizationV1ResourceOptimizationPausedResolvedContainer defines model for workloadoptimization.v1.ResourceOptimizationPausedResolvedContainer.
+type WorkloadoptimizationV1ResourceOptimizationPausedResolvedContainer struct {
+	Name string `json:"name"`
+
+	// Reason Reason the resource resumed being optimized, e.g. "jvm_metrics_degraded".
+	Reason string `json:"reason"`
+
+	// ResolvedAt Time the condition was lifted.
+	ResolvedAt time.Time `json:"resolvedAt"`
+
+	// Resource Resource kind that resumed being optimized, e.g. "memory".
+	Resource string `json:"resource"`
+
+	// Since Time the condition was first observed.
+	Since time.Time `json:"since"`
+}
+
+// WorkloadoptimizationV1ResourceOptimizationPausedResolvedEvent defines model for workloadoptimization.v1.ResourceOptimizationPausedResolvedEvent.
+type WorkloadoptimizationV1ResourceOptimizationPausedResolvedEvent struct {
+	Containers []WorkloadoptimizationV1ResourceOptimizationPausedResolvedContainer `json:"containers"`
 }
 
 // WorkloadoptimizationV1ResourcePolicies defines model for workloadoptimization.v1.ResourcePolicies.
@@ -12163,10 +12331,15 @@ type WorkloadoptimizationV1VPAConfig struct {
 	ContainerConstraints []WorkloadoptimizationV1ContainerConstraints    `json:"containerConstraints"`
 
 	// Containers The containers configuration for the workload.
-	Containers         []WorkloadoptimizationV1ContainerConfig    `json:"containers"`
-	Cpu                WorkloadoptimizationV1ResourceConfig       `json:"cpu"`
-	Downscaling        *WorkloadoptimizationV1DownscalingSettings `json:"downscaling,omitempty"`
-	ExcludedContainers *[]string                                  `json:"excludedContainers,omitempty"`
+	Containers  []WorkloadoptimizationV1ContainerConfig    `json:"containers"`
+	Cpu         WorkloadoptimizationV1ResourceConfig       `json:"cpu"`
+	Downscaling *WorkloadoptimizationV1DownscalingSettings `json:"downscaling,omitempty"`
+
+	// ExcludedContainers Containers to exclude from optimization. Entries without regular expression
+	// metacharacters match exact container names; entries with metacharacters use
+	// Go RE2 regular expression matching (for example, "^platform-.*"). Entries are
+	// ORed. Malformed regular expressions are rejected.
+	ExcludedContainers *[]string `json:"excludedContainers,omitempty"`
 
 	// HpaConverters Configuration for converting existing HPAs when VPA is the sole optimization.
 	// If HPA management is enabled, it takes precedence over this setting.
@@ -12190,10 +12363,15 @@ type WorkloadoptimizationV1VPAConfig struct {
 
 // WorkloadoptimizationV1VPAConfigUpdate defines model for workloadoptimization.v1.VPAConfigUpdate.
 type WorkloadoptimizationV1VPAConfigUpdate struct {
-	AntiAffinity       *WorkloadoptimizationV1AntiAffinitySettings         `json:"antiAffinity,omitempty"`
-	ContainerConfig    *[]WorkloadoptimizationV1ContainerConfigUpdate      `json:"containerConfig,omitempty"`
-	Cpu                *WorkloadoptimizationV1WorkloadResourceConfigUpdate `json:"cpu,omitempty"`
-	ExcludedContainers *[]string                                           `json:"excludedContainers,omitempty"`
+	AntiAffinity    *WorkloadoptimizationV1AntiAffinitySettings         `json:"antiAffinity,omitempty"`
+	ContainerConfig *[]WorkloadoptimizationV1ContainerConfigUpdate      `json:"containerConfig,omitempty"`
+	Cpu             *WorkloadoptimizationV1WorkloadResourceConfigUpdate `json:"cpu,omitempty"`
+
+	// ExcludedContainers Containers to exclude from optimization. Entries without regular expression
+	// metacharacters match exact container names; entries with metacharacters use
+	// Go RE2 regular expression matching (for example, "^platform-.*"). Entries are
+	// ORed. Malformed regular expressions are rejected.
+	ExcludedContainers *[]string `json:"excludedContainers,omitempty"`
 
 	// Jvm JVMRuntimeConfigurationUpdate defines set of settings that enables and configures for JVM optimization.
 	Jvm *WorkloadoptimizationV1JVMRuntimeConfigurationUpdate `json:"jvm,omitempty"`
@@ -12224,7 +12402,10 @@ type WorkloadoptimizationV1VerticalOverrides struct {
 	Cpu         *WorkloadoptimizationV1ResourceConfigOverrides `json:"cpu,omitempty"`
 	Downscaling *WorkloadoptimizationV1DownscalingSettings     `json:"downscaling,omitempty"`
 
-	// ExcludedContainers Containers to exclude from optimization.
+	// ExcludedContainers Containers to exclude from optimization. Entries without regular expression
+	// metacharacters match exact container names; entries with metacharacters use
+	// Go RE2 regular expression matching (for example, "^platform-.*"). Entries are
+	// ORed. Malformed regular expressions are rejected.
 	ExcludedContainers *[]string `json:"excludedContainers,omitempty"`
 
 	// HpaConverters Configuration for converting existing HPAs when VPA is the sole optimization.
@@ -13967,6 +14148,9 @@ type ExternalClusterAPIGKECreateSAJSONRequestBody = ExternalClusterAPIGKECreateS
 // ExternalClusterAPIIngestInstanceLogsJSONRequestBody defines body for ExternalClusterAPIIngestInstanceLogs for application/json ContentType.
 type ExternalClusterAPIIngestInstanceLogsJSONRequestBody = ExternalclusterV1NodeLogs
 
+// ExternalClusterAPIUpdateClusterMetadataJSONRequestBody defines body for ExternalClusterAPIUpdateClusterMetadata for application/json ContentType.
+type ExternalClusterAPIUpdateClusterMetadataJSONRequestBody = ExternalClusterAPIUpdateClusterMetadataRequest
+
 // ExternalClusterAPIAddNodeBatchJSONRequestBody defines body for ExternalClusterAPIAddNodeBatch for application/json ContentType.
 type ExternalClusterAPIAddNodeBatchJSONRequestBody = ExternalclusterV1NodeBatchSpec
 
@@ -14026,6 +14210,9 @@ type ServiceAccountsAPIUpdateServiceAccountKeyJSONRequestBody = KeyIsTheServiceA
 
 // ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody defines body for ServiceAccountsAPIRotateServiceAccountKey for application/json ContentType.
 type ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody = ServiceAccountsAPIRotateServiceAccountKeyRequest
+
+// ServiceAccountsAPICreateOAuthCredentialJSONRequestBody defines body for ServiceAccountsAPICreateOAuthCredential for application/json ContentType.
+type ServiceAccountsAPICreateOAuthCredentialJSONRequestBody = ServiceAccountsAPICreateOAuthCredentialRequest
 
 // UsersAPIAddUserToOrganizationJSONRequestBody defines body for UsersAPIAddUserToOrganization for application/json ContentType.
 type UsersAPIAddUserToOrganizationJSONRequestBody = CastaiUsersV1beta1NewMembership

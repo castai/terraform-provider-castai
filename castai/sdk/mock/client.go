@@ -2055,6 +2055,46 @@ func (mr *MockClientInterfaceMockRecorder) ExternalClusterAPIUpdateCluster(ctx, 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateCluster", reflect.TypeOf((*MockClientInterface)(nil).ExternalClusterAPIUpdateCluster), varargs...)
 }
 
+// ExternalClusterAPIUpdateClusterMetadata mocks base method.
+func (m *MockClientInterface) ExternalClusterAPIUpdateClusterMetadata(ctx context.Context, clusterId string, body sdk.ExternalClusterAPIUpdateClusterMetadataJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, clusterId, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ExternalClusterAPIUpdateClusterMetadata", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ExternalClusterAPIUpdateClusterMetadata indicates an expected call of ExternalClusterAPIUpdateClusterMetadata.
+func (mr *MockClientInterfaceMockRecorder) ExternalClusterAPIUpdateClusterMetadata(ctx, clusterId, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, clusterId, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateClusterMetadata", reflect.TypeOf((*MockClientInterface)(nil).ExternalClusterAPIUpdateClusterMetadata), varargs...)
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithBody mocks base method.
+func (m *MockClientInterface) ExternalClusterAPIUpdateClusterMetadataWithBody(ctx context.Context, clusterId, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, clusterId, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ExternalClusterAPIUpdateClusterMetadataWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithBody indicates an expected call of ExternalClusterAPIUpdateClusterMetadataWithBody.
+func (mr *MockClientInterfaceMockRecorder) ExternalClusterAPIUpdateClusterMetadataWithBody(ctx, clusterId, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, clusterId, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateClusterMetadataWithBody", reflect.TypeOf((*MockClientInterface)(nil).ExternalClusterAPIUpdateClusterMetadataWithBody), varargs...)
+}
+
 // ExternalClusterAPIUpdateClusterTags mocks base method.
 func (m *MockClientInterface) ExternalClusterAPIUpdateClusterTags(ctx context.Context, clusterId string, body sdk.ExternalClusterAPIUpdateClusterTagsJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
 	m.ctrl.T.Helper()
@@ -4613,6 +4653,46 @@ func (mr *MockClientInterfaceMockRecorder) ScheduledRebalancingAPIUpdateRebalanc
 	mr.mock.ctrl.T.Helper()
 	varargs := append([]interface{}{ctx, params, contentType, body}, reqEditors...)
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ScheduledRebalancingAPIUpdateRebalancingScheduleWithBody", reflect.TypeOf((*MockClientInterface)(nil).ScheduledRebalancingAPIUpdateRebalancingScheduleWithBody), varargs...)
+}
+
+// ServiceAccountsAPICreateOAuthCredential mocks base method.
+func (m *MockClientInterface) ServiceAccountsAPICreateOAuthCredential(ctx context.Context, organizationId, serviceAccountId string, body sdk.ServiceAccountsAPICreateOAuthCredentialJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPICreateOAuthCredential", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPICreateOAuthCredential indicates an expected call of ServiceAccountsAPICreateOAuthCredential.
+func (mr *MockClientInterfaceMockRecorder) ServiceAccountsAPICreateOAuthCredential(ctx, organizationId, serviceAccountId, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPICreateOAuthCredential", reflect.TypeOf((*MockClientInterface)(nil).ServiceAccountsAPICreateOAuthCredential), varargs...)
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithBody mocks base method.
+func (m *MockClientInterface) ServiceAccountsAPICreateOAuthCredentialWithBody(ctx context.Context, organizationId, serviceAccountId, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPICreateOAuthCredentialWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithBody indicates an expected call of ServiceAccountsAPICreateOAuthCredentialWithBody.
+func (mr *MockClientInterfaceMockRecorder) ServiceAccountsAPICreateOAuthCredentialWithBody(ctx, organizationId, serviceAccountId, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPICreateOAuthCredentialWithBody", reflect.TypeOf((*MockClientInterface)(nil).ServiceAccountsAPICreateOAuthCredentialWithBody), varargs...)
 }
 
 // ServiceAccountsAPICreateServiceAccount mocks base method.
@@ -9908,6 +9988,76 @@ func (mr *MockClientWithResponsesInterfaceMockRecorder) ExternalClusterAPIUpdate
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateCluster", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ExternalClusterAPIUpdateCluster), varargs...)
 }
 
+// ExternalClusterAPIUpdateClusterMetadata mocks base method.
+func (m *MockClientWithResponsesInterface) ExternalClusterAPIUpdateClusterMetadata(ctx context.Context, clusterId string, body sdk.ExternalClusterAPIUpdateClusterMetadataJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, clusterId, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ExternalClusterAPIUpdateClusterMetadata", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ExternalClusterAPIUpdateClusterMetadata indicates an expected call of ExternalClusterAPIUpdateClusterMetadata.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ExternalClusterAPIUpdateClusterMetadata(ctx, clusterId, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, clusterId, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateClusterMetadata", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ExternalClusterAPIUpdateClusterMetadata), varargs...)
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithBody mocks base method.
+func (m *MockClientWithResponsesInterface) ExternalClusterAPIUpdateClusterMetadataWithBody(ctx context.Context, clusterId, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, clusterId, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ExternalClusterAPIUpdateClusterMetadataWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithBody indicates an expected call of ExternalClusterAPIUpdateClusterMetadataWithBody.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ExternalClusterAPIUpdateClusterMetadataWithBody(ctx, clusterId, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, clusterId, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateClusterMetadataWithBody", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ExternalClusterAPIUpdateClusterMetadataWithBody), varargs...)
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse(ctx context.Context, clusterId, contentType string, body io.Reader) (*sdk.ExternalClusterAPIUpdateClusterMetadataResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse", ctx, clusterId, contentType, body)
+	ret0, _ := ret[0].(*sdk.ExternalClusterAPIUpdateClusterMetadataResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse indicates an expected call of ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse(ctx, clusterId, contentType, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse), ctx, clusterId, contentType, body)
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) ExternalClusterAPIUpdateClusterMetadataWithResponse(ctx context.Context, clusterId string, body sdk.ExternalClusterAPIUpdateClusterMetadataJSONRequestBody) (*sdk.ExternalClusterAPIUpdateClusterMetadataResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ExternalClusterAPIUpdateClusterMetadataWithResponse", ctx, clusterId, body)
+	ret0, _ := ret[0].(*sdk.ExternalClusterAPIUpdateClusterMetadataResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ExternalClusterAPIUpdateClusterMetadataWithResponse indicates an expected call of ExternalClusterAPIUpdateClusterMetadataWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ExternalClusterAPIUpdateClusterMetadataWithResponse(ctx, clusterId, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExternalClusterAPIUpdateClusterMetadataWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ExternalClusterAPIUpdateClusterMetadataWithResponse), ctx, clusterId, body)
+}
+
 // ExternalClusterAPIUpdateClusterTags mocks base method.
 func (m *MockClientWithResponsesInterface) ExternalClusterAPIUpdateClusterTags(ctx context.Context, clusterId string, body sdk.ExternalClusterAPIUpdateClusterTagsJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
 	m.ctrl.T.Helper()
@@ -14401,6 +14551,76 @@ func (m *MockClientWithResponsesInterface) ScheduledRebalancingAPIUpdateRebalanc
 func (mr *MockClientWithResponsesInterfaceMockRecorder) ScheduledRebalancingAPIUpdateRebalancingScheduleWithResponse(ctx, params, body interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ScheduledRebalancingAPIUpdateRebalancingScheduleWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ScheduledRebalancingAPIUpdateRebalancingScheduleWithResponse), ctx, params, body)
+}
+
+// ServiceAccountsAPICreateOAuthCredential mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPICreateOAuthCredential(ctx context.Context, organizationId, serviceAccountId string, body sdk.ServiceAccountsAPICreateOAuthCredentialJSONRequestBody, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPICreateOAuthCredential", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPICreateOAuthCredential indicates an expected call of ServiceAccountsAPICreateOAuthCredential.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPICreateOAuthCredential(ctx, organizationId, serviceAccountId, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPICreateOAuthCredential", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPICreateOAuthCredential), varargs...)
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithBody mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPICreateOAuthCredentialWithBody(ctx context.Context, organizationId, serviceAccountId, contentType string, body io.Reader, reqEditors ...sdk.RequestEditorFn) (*http.Response, error) {
+	m.ctrl.T.Helper()
+	varargs := []interface{}{ctx, organizationId, serviceAccountId, contentType, body}
+	for _, a := range reqEditors {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "ServiceAccountsAPICreateOAuthCredentialWithBody", varargs...)
+	ret0, _ := ret[0].(*http.Response)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithBody indicates an expected call of ServiceAccountsAPICreateOAuthCredentialWithBody.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPICreateOAuthCredentialWithBody(ctx, organizationId, serviceAccountId, contentType, body interface{}, reqEditors ...interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]interface{}{ctx, organizationId, serviceAccountId, contentType, body}, reqEditors...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPICreateOAuthCredentialWithBody", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPICreateOAuthCredentialWithBody), varargs...)
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse(ctx context.Context, organizationId, serviceAccountId, contentType string, body io.Reader) (*sdk.ServiceAccountsAPICreateOAuthCredentialResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse", ctx, organizationId, serviceAccountId, contentType, body)
+	ret0, _ := ret[0].(*sdk.ServiceAccountsAPICreateOAuthCredentialResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse indicates an expected call of ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse(ctx, organizationId, serviceAccountId, contentType, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse), ctx, organizationId, serviceAccountId, contentType, body)
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithResponse mocks base method.
+func (m *MockClientWithResponsesInterface) ServiceAccountsAPICreateOAuthCredentialWithResponse(ctx context.Context, organizationId, serviceAccountId string, body sdk.ServiceAccountsAPICreateOAuthCredentialJSONRequestBody) (*sdk.ServiceAccountsAPICreateOAuthCredentialResponse, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ServiceAccountsAPICreateOAuthCredentialWithResponse", ctx, organizationId, serviceAccountId, body)
+	ret0, _ := ret[0].(*sdk.ServiceAccountsAPICreateOAuthCredentialResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithResponse indicates an expected call of ServiceAccountsAPICreateOAuthCredentialWithResponse.
+func (mr *MockClientWithResponsesInterfaceMockRecorder) ServiceAccountsAPICreateOAuthCredentialWithResponse(ctx, organizationId, serviceAccountId, body interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ServiceAccountsAPICreateOAuthCredentialWithResponse", reflect.TypeOf((*MockClientWithResponsesInterface)(nil).ServiceAccountsAPICreateOAuthCredentialWithResponse), ctx, organizationId, serviceAccountId, body)
 }
 
 // ServiceAccountsAPICreateServiceAccount mocks base method.
