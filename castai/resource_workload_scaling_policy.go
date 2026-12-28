@@ -894,6 +894,9 @@ func resourceWorkloadScalingPolicyCreate(ctx context.Context, d *schema.Resource
 
 		switch create.StatusCode() {
 		case http.StatusOK:
+			if create.JSON200 == nil {
+				return unexpectedBodyError(create)
+			}
 			d.SetId(create.JSON200.Id)
 			return checkIfRetryable(fetchScalingPolicy(ctx, d, meta))
 		case http.StatusConflict:
@@ -949,6 +952,11 @@ func checkIfRetryable(response sdk.Response, err error) error {
 	return e
 }
 
+// unexpectedBodyError is permanent because retrying a create that may have succeeded could end in a name conflict.
+func unexpectedBodyError(response sdk.Response) error {
+	return backoff.Permanent(fmt.Errorf("unexpected response body, received: status=%d body=%s", response.StatusCode(), string(response.GetBody())))
+}
+
 func resourceWorkloadScalingPolicyRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	resp, err := fetchScalingPolicy(ctx, d, meta)
 	if err = sdk.CheckOKResponse(resp, err); err != nil {
@@ -973,6 +981,9 @@ func fetchScalingPolicy(ctx context.Context, d *schema.ResourceData, meta any) (
 	}
 	if resp.StatusCode() != http.StatusOK {
 		return resp, nil
+	}
+	if resp.JSON200 == nil || !strings.EqualFold(resp.JSON200.Id, d.Id()) {
+		return nil, unexpectedBodyError(resp)
 	}
 
 	if err := flattenWorkloadScalingPolicy(d, resp.JSON200); err != nil {
@@ -1155,6 +1166,10 @@ func resourceWorkloadScalingPolicyDelete(ctx context.Context, d *schema.Resource
 	}
 	if err := sdk.StatusOk(resp); err != nil {
 		return diag.FromErr(err)
+	}
+
+	if resp.JSON200 == nil {
+		return diag.FromErr(unexpectedBodyError(resp))
 	}
 
 	if resp.JSON200.IsReadonly || resp.JSON200.IsDefault {
@@ -2265,6 +2280,10 @@ func getWorkloadScalingPolicyByName(ctx context.Context, client sdk.ClientWithRe
 	list, err := client.WorkloadOptimizationAPIListWorkloadScalingPoliciesWithResponse(ctx, clusterID)
 	if e := checkIfRetryable(list, err); e != nil {
 		return nil, e
+	}
+
+	if list.JSON200 == nil {
+		return nil, unexpectedBodyError(list)
 	}
 
 	for _, sp := range list.JSON200.Items {

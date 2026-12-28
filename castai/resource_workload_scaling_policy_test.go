@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 
@@ -2462,6 +2463,103 @@ func Test_updateScalingPolicy_scope(t *testing.T) {
 
 			_, err = updateScalingPolicy(t.Context(), data, provider)
 			r.NoError(err)
+		})
+	}
+}
+
+func Test_workloadScalingPolicy_unexpectedBody(t *testing.T) {
+	clusterID := "4e4cd9eb-82eb-407e-a926-e5fef81cab50"
+	policyID := "98173807-6568-4e2b-9fe1-bcece3301649"
+	name := "test-sp"
+
+	htmlResponse := func() *http.Response {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     http.Header{"Content-Type": {"text/html"}},
+			Body:       io.NopCloser(strings.NewReader("<html>maintenance</html>")),
+		}
+	}
+	jsonResponse := func(r *require.Assertions, v any, statusCode int) *http.Response {
+		resp, err := toResponse(r, v, statusCode)
+		r.NoError(err)
+		return resp
+	}
+
+	res := resourceWorkloadScalingPolicy()
+	tests := map[string]struct {
+		id      string
+		run     func(context.Context, *schema.ResourceData, any) diag.Diagnostics
+		setup   func(r *require.Assertions, m *mock_sdk.MockClientInterface)
+		expBody string
+	}{
+		"create": {
+			run: res.CreateContext,
+			setup: func(_ *require.Assertions, m *mock_sdk.MockClientInterface) {
+				m.EXPECT().WorkloadOptimizationAPICreateWorkloadScalingPolicy(gomock.Any(), clusterID, gomock.Any()).Return(htmlResponse(), nil)
+			},
+			expBody: "<html>maintenance</html>",
+		},
+		"read after create": {
+			run: res.CreateContext,
+			setup: func(r *require.Assertions, m *mock_sdk.MockClientInterface) {
+				policy := &sdk.WorkloadoptimizationV1WorkloadScalingPolicy{Id: policyID, Name: name}
+				m.EXPECT().WorkloadOptimizationAPICreateWorkloadScalingPolicy(gomock.Any(), clusterID, gomock.Any()).Return(jsonResponse(r, policy, http.StatusOK), nil)
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(htmlResponse(), nil)
+			},
+			expBody: "<html>maintenance</html>",
+		},
+		"list after create conflict": {
+			run: res.CreateContext,
+			setup: func(r *require.Assertions, m *mock_sdk.MockClientInterface) {
+				m.EXPECT().WorkloadOptimizationAPICreateWorkloadScalingPolicy(gomock.Any(), clusterID, gomock.Any()).Return(jsonResponse(r, nil, http.StatusConflict), nil)
+				m.EXPECT().WorkloadOptimizationAPIListWorkloadScalingPolicies(gomock.Any(), clusterID).Return(htmlResponse(), nil)
+			},
+			expBody: "<html>maintenance</html>",
+		},
+		"read": {
+			id:  policyID,
+			run: res.ReadContext,
+			setup: func(_ *require.Assertions, m *mock_sdk.MockClientInterface) {
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(htmlResponse(), nil)
+			},
+			expBody: "<html>maintenance</html>",
+		},
+		"read without policy ID": {
+			id:  policyID,
+			run: res.ReadContext,
+			setup: func(r *require.Assertions, m *mock_sdk.MockClientInterface) {
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(jsonResponse(r, nil, http.StatusOK), nil)
+			},
+			expBody: "null\n",
+		},
+		"delete": {
+			id:  policyID,
+			run: res.DeleteContext,
+			setup: func(_ *require.Assertions, m *mock_sdk.MockClientInterface) {
+				m.EXPECT().WorkloadOptimizationAPIGetWorkloadScalingPolicy(gomock.Any(), clusterID, policyID).Return(htmlResponse(), nil)
+			},
+			expBody: "<html>maintenance</html>",
+		},
+	}
+
+	for testName, tt := range tests {
+		t.Run(testName, func(t *testing.T) {
+			r := require.New(t)
+			mockClient := mock_sdk.NewMockClientInterface(gomock.NewController(t))
+			tt.setup(r, mockClient)
+
+			state := sdkterraform.NewInstanceStateShimmedFromValue(cty.ObjectVal(map[string]cty.Value{
+				"cluster_id": cty.StringVal(clusterID),
+				"name":       cty.StringVal(name),
+				"apply_type": cty.StringVal("IMMEDIATE"),
+			}), 0)
+			state.ID = tt.id
+			data := res.Data(state)
+
+			result := tt.run(t.Context(), data, &ProviderConfig{api: &sdk.ClientWithResponses{ClientInterface: mockClient}})
+
+			r.Equal(diag.Diagnostics{{Summary: "unexpected response body, received: status=200 body=" + tt.expBody}}, result)
+			r.Equal(name, data.Get("name"))
 		})
 	}
 }
