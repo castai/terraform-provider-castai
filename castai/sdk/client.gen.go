@@ -380,6 +380,11 @@ type ClientInterface interface {
 
 	ExternalClusterAPIIngestInstanceLogs(ctx context.Context, clusterId string, instanceId string, body ExternalClusterAPIIngestInstanceLogsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ExternalClusterAPIUpdateClusterMetadataWithBody request with any body
+	ExternalClusterAPIUpdateClusterMetadataWithBody(ctx context.Context, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ExternalClusterAPIUpdateClusterMetadata(ctx context.Context, clusterId string, body ExternalClusterAPIUpdateClusterMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ExternalClusterAPIAddNodeBatchWithBody request with any body
 	ExternalClusterAPIAddNodeBatchWithBody(ctx context.Context, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -578,6 +583,11 @@ type ClientInterface interface {
 	ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx context.Context, organizationId string, serviceAccountId string, keyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	ServiceAccountsAPIRotateServiceAccountKey(ctx context.Context, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ServiceAccountsAPICreateOAuthCredentialWithBody request with any body
+	ServiceAccountsAPICreateOAuthCredentialWithBody(ctx context.Context, organizationId string, serviceAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ServiceAccountsAPICreateOAuthCredential(ctx context.Context, organizationId string, serviceAccountId string, body ServiceAccountsAPICreateOAuthCredentialJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersAPIRemoveOrganizationUsers request
 	UsersAPIRemoveOrganizationUsers(ctx context.Context, organizationId string, params *UsersAPIRemoveOrganizationUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2235,6 +2245,30 @@ func (c *Client) ExternalClusterAPIIngestInstanceLogs(ctx context.Context, clust
 	return c.Client.Do(req)
 }
 
+func (c *Client) ExternalClusterAPIUpdateClusterMetadataWithBody(ctx context.Context, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExternalClusterAPIUpdateClusterMetadataRequestWithBody(c.Server, clusterId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ExternalClusterAPIUpdateClusterMetadata(ctx context.Context, clusterId string, body ExternalClusterAPIUpdateClusterMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewExternalClusterAPIUpdateClusterMetadataRequest(c.Server, clusterId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ExternalClusterAPIAddNodeBatchWithBody(ctx context.Context, clusterId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewExternalClusterAPIAddNodeBatchRequestWithBody(c.Server, clusterId, contentType, body)
 	if err != nil {
@@ -3101,6 +3135,30 @@ func (c *Client) ServiceAccountsAPIRotateServiceAccountKeyWithBody(ctx context.C
 
 func (c *Client) ServiceAccountsAPIRotateServiceAccountKey(ctx context.Context, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewServiceAccountsAPIRotateServiceAccountKeyRequest(c.Server, organizationId, serviceAccountId, keyId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsAPICreateOAuthCredentialWithBody(ctx context.Context, organizationId string, serviceAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsAPICreateOAuthCredentialRequestWithBody(c.Server, organizationId, serviceAccountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ServiceAccountsAPICreateOAuthCredential(ctx context.Context, organizationId string, serviceAccountId string, body ServiceAccountsAPICreateOAuthCredentialJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewServiceAccountsAPICreateOAuthCredentialRequest(c.Server, organizationId, serviceAccountId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -9569,6 +9627,53 @@ func NewExternalClusterAPIIngestInstanceLogsRequestWithBody(server string, clust
 	return req, nil
 }
 
+// NewExternalClusterAPIUpdateClusterMetadataRequest calls the generic ExternalClusterAPIUpdateClusterMetadata builder with application/json body
+func NewExternalClusterAPIUpdateClusterMetadataRequest(server string, clusterId string, body ExternalClusterAPIUpdateClusterMetadataJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewExternalClusterAPIUpdateClusterMetadataRequestWithBody(server, clusterId, "application/json", bodyReader)
+}
+
+// NewExternalClusterAPIUpdateClusterMetadataRequestWithBody generates requests for ExternalClusterAPIUpdateClusterMetadata with any type of body
+func NewExternalClusterAPIUpdateClusterMetadataRequestWithBody(server string, clusterId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "clusterId", runtime.ParamLocationPath, clusterId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/kubernetes/external-clusters/%s/metadata", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewExternalClusterAPIAddNodeBatchRequest calls the generic ExternalClusterAPIAddNodeBatch builder with application/json body
 func NewExternalClusterAPIAddNodeBatchRequest(server string, clusterId string, body ExternalClusterAPIAddNodeBatchJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -12628,6 +12733,60 @@ func NewServiceAccountsAPIRotateServiceAccountKeyRequestWithBody(server string, 
 	}
 
 	operationPath := fmt.Sprintf("/v1/organizations/%s/service-accounts/%s/keys/%s:rotate", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewServiceAccountsAPICreateOAuthCredentialRequest calls the generic ServiceAccountsAPICreateOAuthCredential builder with application/json body
+func NewServiceAccountsAPICreateOAuthCredentialRequest(server string, organizationId string, serviceAccountId string, body ServiceAccountsAPICreateOAuthCredentialJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewServiceAccountsAPICreateOAuthCredentialRequestWithBody(server, organizationId, serviceAccountId, "application/json", bodyReader)
+}
+
+// NewServiceAccountsAPICreateOAuthCredentialRequestWithBody generates requests for ServiceAccountsAPICreateOAuthCredential with any type of body
+func NewServiceAccountsAPICreateOAuthCredentialRequestWithBody(server string, organizationId string, serviceAccountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "serviceAccountId", runtime.ParamLocationPath, serviceAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/organizations/%s/service-accounts/%s/oauth-credentials", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -19969,6 +20128,11 @@ type ClientWithResponsesInterface interface {
 
 	ExternalClusterAPIIngestInstanceLogsWithResponse(ctx context.Context, clusterId string, instanceId string, body ExternalClusterAPIIngestInstanceLogsJSONRequestBody) (*ExternalClusterAPIIngestInstanceLogsResponse, error)
 
+	// ExternalClusterAPIUpdateClusterMetadata request  with any body
+	ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader) (*ExternalClusterAPIUpdateClusterMetadataResponse, error)
+
+	ExternalClusterAPIUpdateClusterMetadataWithResponse(ctx context.Context, clusterId string, body ExternalClusterAPIUpdateClusterMetadataJSONRequestBody) (*ExternalClusterAPIUpdateClusterMetadataResponse, error)
+
 	// ExternalClusterAPIAddNodeBatch request  with any body
 	ExternalClusterAPIAddNodeBatchWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader) (*ExternalClusterAPIAddNodeBatchResponse, error)
 
@@ -20167,6 +20331,11 @@ type ClientWithResponsesInterface interface {
 	ServiceAccountsAPIRotateServiceAccountKeyWithBodyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, keyId string, contentType string, body io.Reader) (*ServiceAccountsAPIRotateServiceAccountKeyResponse, error)
 
 	ServiceAccountsAPIRotateServiceAccountKeyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, keyId string, body ServiceAccountsAPIRotateServiceAccountKeyJSONRequestBody) (*ServiceAccountsAPIRotateServiceAccountKeyResponse, error)
+
+	// ServiceAccountsAPICreateOAuthCredential request  with any body
+	ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, contentType string, body io.Reader) (*ServiceAccountsAPICreateOAuthCredentialResponse, error)
+
+	ServiceAccountsAPICreateOAuthCredentialWithResponse(ctx context.Context, organizationId string, serviceAccountId string, body ServiceAccountsAPICreateOAuthCredentialJSONRequestBody) (*ServiceAccountsAPICreateOAuthCredentialResponse, error)
 
 	// UsersAPIRemoveOrganizationUsers request
 	UsersAPIRemoveOrganizationUsersWithResponse(ctx context.Context, organizationId string, params *UsersAPIRemoveOrganizationUsersParams) (*UsersAPIRemoveOrganizationUsersResponse, error)
@@ -22899,6 +23068,36 @@ func (r ExternalClusterAPIIngestInstanceLogsResponse) GetBody() []byte {
 
 // TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 
+type ExternalClusterAPIUpdateClusterMetadataResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ExternalclusterV1Cluster
+}
+
+// Status returns HTTPResponse.Status
+func (r ExternalClusterAPIUpdateClusterMetadataResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ExternalClusterAPIUpdateClusterMetadataResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ExternalClusterAPIUpdateClusterMetadataResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
 type ExternalClusterAPIAddNodeBatchResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -24488,6 +24687,37 @@ func (r ServiceAccountsAPIRotateServiceAccountKeyResponse) StatusCode() int {
 // TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
 // Body returns body of byte array
 func (r ServiceAccountsAPIRotateServiceAccountKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// TODO: </castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+
+type ServiceAccountsAPICreateOAuthCredentialResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CastaiServiceaccountsV1beta1CreateOAuthCredentialResponse
+	JSON201      *map[string]interface{}
+}
+
+// Status returns HTTPResponse.Status
+func (r ServiceAccountsAPICreateOAuthCredentialResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ServiceAccountsAPICreateOAuthCredentialResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// TODO: <castai customization> to have common interface. https://github.com/deepmap/oapi-codegen/issues/240
+// Body returns body of byte array
+func (r ServiceAccountsAPICreateOAuthCredentialResponse) GetBody() []byte {
 	return r.Body
 }
 
@@ -28566,6 +28796,23 @@ func (c *ClientWithResponses) ExternalClusterAPIIngestInstanceLogsWithResponse(c
 	return ParseExternalClusterAPIIngestInstanceLogsResponse(rsp)
 }
 
+// ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse request with arbitrary body returning *ExternalClusterAPIUpdateClusterMetadataResponse
+func (c *ClientWithResponses) ExternalClusterAPIUpdateClusterMetadataWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader) (*ExternalClusterAPIUpdateClusterMetadataResponse, error) {
+	rsp, err := c.ExternalClusterAPIUpdateClusterMetadataWithBody(ctx, clusterId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExternalClusterAPIUpdateClusterMetadataResponse(rsp)
+}
+
+func (c *ClientWithResponses) ExternalClusterAPIUpdateClusterMetadataWithResponse(ctx context.Context, clusterId string, body ExternalClusterAPIUpdateClusterMetadataJSONRequestBody) (*ExternalClusterAPIUpdateClusterMetadataResponse, error) {
+	rsp, err := c.ExternalClusterAPIUpdateClusterMetadata(ctx, clusterId, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseExternalClusterAPIUpdateClusterMetadataResponse(rsp)
+}
+
 // ExternalClusterAPIAddNodeBatchWithBodyWithResponse request with arbitrary body returning *ExternalClusterAPIAddNodeBatchResponse
 func (c *ClientWithResponses) ExternalClusterAPIAddNodeBatchWithBodyWithResponse(ctx context.Context, clusterId string, contentType string, body io.Reader) (*ExternalClusterAPIAddNodeBatchResponse, error) {
 	rsp, err := c.ExternalClusterAPIAddNodeBatchWithBody(ctx, clusterId, contentType, body)
@@ -29201,6 +29448,23 @@ func (c *ClientWithResponses) ServiceAccountsAPIRotateServiceAccountKeyWithRespo
 		return nil, err
 	}
 	return ParseServiceAccountsAPIRotateServiceAccountKeyResponse(rsp)
+}
+
+// ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse request with arbitrary body returning *ServiceAccountsAPICreateOAuthCredentialResponse
+func (c *ClientWithResponses) ServiceAccountsAPICreateOAuthCredentialWithBodyWithResponse(ctx context.Context, organizationId string, serviceAccountId string, contentType string, body io.Reader) (*ServiceAccountsAPICreateOAuthCredentialResponse, error) {
+	rsp, err := c.ServiceAccountsAPICreateOAuthCredentialWithBody(ctx, organizationId, serviceAccountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsAPICreateOAuthCredentialResponse(rsp)
+}
+
+func (c *ClientWithResponses) ServiceAccountsAPICreateOAuthCredentialWithResponse(ctx context.Context, organizationId string, serviceAccountId string, body ServiceAccountsAPICreateOAuthCredentialJSONRequestBody) (*ServiceAccountsAPICreateOAuthCredentialResponse, error) {
+	rsp, err := c.ServiceAccountsAPICreateOAuthCredential(ctx, organizationId, serviceAccountId, body)
+	if err != nil {
+		return nil, err
+	}
+	return ParseServiceAccountsAPICreateOAuthCredentialResponse(rsp)
 }
 
 // UsersAPIRemoveOrganizationUsersWithResponse request returning *UsersAPIRemoveOrganizationUsersResponse
@@ -32428,6 +32692,32 @@ func ParseExternalClusterAPIIngestInstanceLogsResponse(rsp *http.Response) (*Ext
 	return response, nil
 }
 
+// ParseExternalClusterAPIUpdateClusterMetadataResponse parses an HTTP response from a ExternalClusterAPIUpdateClusterMetadataWithResponse call
+func ParseExternalClusterAPIUpdateClusterMetadataResponse(rsp *http.Response) (*ExternalClusterAPIUpdateClusterMetadataResponse, error) {
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ExternalClusterAPIUpdateClusterMetadataResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExternalclusterV1Cluster
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseExternalClusterAPIAddNodeBatchResponse parses an HTTP response from a ExternalClusterAPIAddNodeBatchWithResponse call
 func ParseExternalClusterAPIAddNodeBatchResponse(rsp *http.Response) (*ExternalClusterAPIAddNodeBatchResponse, error) {
 	bodyBytes, err := ioutil.ReadAll(rsp.Body)
@@ -33824,6 +34114,39 @@ func ParseServiceAccountsAPIRotateServiceAccountKeyResponse(rsp *http.Response) 
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest CastaiServiceaccountsV1beta1RotateServiceAccountKeyResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseServiceAccountsAPICreateOAuthCredentialResponse parses an HTTP response from a ServiceAccountsAPICreateOAuthCredentialWithResponse call
+func ParseServiceAccountsAPICreateOAuthCredentialResponse(rsp *http.Response) (*ServiceAccountsAPICreateOAuthCredentialResponse, error) {
+	bodyBytes, err := ioutil.ReadAll(rsp.Body)
+	defer rsp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ServiceAccountsAPICreateOAuthCredentialResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CastaiServiceaccountsV1beta1CreateOAuthCredentialResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest map[string]interface{}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
