@@ -21,9 +21,9 @@ const (
 func dataSourceWorkloadScalingPolicy() *schema.Resource {
 	return &schema.Resource{
 		ReadContext: dataSourceWorkloadScalingPolicyRead,
-		Description: "Fetches a single workload scaling policy by id or name, including system (read-only) " +
-			"policies. Returns the full policy definition, which can be used as a template for defining " +
-			"custom policies without keeping policy definitions as static code.",
+		Description: "Fetches a workload scaling policy by ID or name, including read-only policies.\n\n" +
+			"Use its settings as a template. The new policy does not inherit custom HPA tolerance.\n\n" +
+			"If any metric is not a RESOURCE metric with a UTILIZATION target, the data source warns and omits the entire hpa_settings block. Other policy settings remain available.",
 		Schema: workloadScalingPolicyDataSourceSchema(),
 	}
 }
@@ -171,15 +171,23 @@ func dataSourceWorkloadScalingPolicyRead(ctx context.Context, d *schema.Resource
 		return diag.FromErr(err)
 	}
 
+	settings, settingsErr := toHpaSettingsMap(sp.HpaSettings)
 	for k, v := range map[string]any{
-		FieldIsDefault:  sp.IsDefault,
-		FieldIsReadonly: sp.IsReadonly,
-		FieldIsCastware: sp.IsCastware,
+		FieldHpaSettings: settings,
+		FieldIsDefault:   sp.IsDefault,
+		FieldIsReadonly:  sp.IsReadonly,
+		FieldIsCastware:  sp.IsCastware,
 	} {
 		if err := d.Set(k, v); err != nil {
 			return diag.FromErr(fmt.Errorf("setting %s: %w", k, err))
 		}
 	}
-
+	if settingsErr != nil {
+		return diag.Diagnostics{{
+			Severity: diag.Warning,
+			Summary:  "Omitted unsupported HPA settings",
+			Detail:   settingsErr.Error(),
+		}}
+	}
 	return nil
 }
