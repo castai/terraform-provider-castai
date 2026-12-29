@@ -296,6 +296,49 @@ func TestGKEConfigProvisionedIopsThroughputEmpty(t *testing.T) {
 	require.NotContains(t, flat[0], "provisioned_throughput")
 }
 
+func TestGKEConfigVolumeAttachLimitOverride(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{
+		"volume_attach_limit_override": 64,
+	})
+	require.NotNil(t, cfg.VolumeAttachLimitOverride)
+	require.Equal(t, int64(64), *cfg.VolumeAttachLimitOverride)
+
+	flat := flattenGKEConfig(cfg)
+	require.Equal(t, int64(64), flat[0]["volume_attach_limit_override"])
+}
+
+func TestGKEConfigVolumeAttachLimitOverrideEmpty(t *testing.T) {
+	cfg := toGKEConfig(map[string]any{})
+	require.Nil(t, cfg.VolumeAttachLimitOverride)
+
+	flat := flattenGKEConfig(&sdk.NodeconfigV1GKEConfig{})
+	require.NotContains(t, flat[0], "volume_attach_limit_override")
+}
+
+func TestGKEConfigVolumeAttachLimitOverrideValidation(t *testing.T) {
+	volumeAttachLimitSchema := resourceNodeConfiguration().Schema[FieldNodeConfigurationGKE].
+		Elem.(*schema.Resource).Schema["volume_attach_limit_override"]
+
+	tests := []struct {
+		name      string
+		give      int
+		wantError bool
+	}{
+		{name: "below range rejected", give: gkeVolumeAttachLimitMin - 1, wantError: true},
+		{name: "min accepted", give: gkeVolumeAttachLimitMin, wantError: false},
+		{name: "mid-range accepted", give: 64, wantError: false},
+		{name: "max accepted", give: gkeVolumeAttachLimitMax, wantError: false},
+		{name: "above range rejected", give: gkeVolumeAttachLimitMax + 1, wantError: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			diags := volumeAttachLimitSchema.ValidateDiagFunc(tt.give, cty.Path{})
+			require.Equal(t, tt.wantError, diags.HasError())
+		})
+	}
+}
+
 func TestGKEConfigSecureBoot(t *testing.T) {
 	for _, enabled := range []bool{true, false} {
 		cfg := toGKEConfig(map[string]any{"secure_boot": enabled})
