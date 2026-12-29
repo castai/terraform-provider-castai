@@ -1,8 +1,8 @@
 terraform {
   required_providers {
     castai = {
-      source  = "castai/castai"
-      version = "~> 7.0"
+      source = "castai/castai"
+      # Needs a provider release newer than v9.27.0 (castai_eks_cluster kent attribute).
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"

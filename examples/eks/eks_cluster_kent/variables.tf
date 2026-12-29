@@ -37,3 +37,13 @@ variable "castai_grpc_url" {
   description = "CAST AI gRPC URL (used by castai-agent and castai-kentroller for the StreamActions connection)."
   default     = "grpc.cast.ai:443"
 }
+
+variable "kentroller_additional_policy_statements" {
+  type = list(object({
+    effect    = optional(string, "Allow")
+    actions   = list(string)
+    resources = list(string)
+  }))
+  description = "Extra IAM policy statements appended to the castai-kentroller role's inline policy."
+  default     = []
+}

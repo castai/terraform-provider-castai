@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/samber/lo"
 
 	"github.com/castai/terraform-provider-castai/castai/sdk"
 )
@@ -87,6 +88,7 @@ func resourceEKSCluster() *schema.Resource {
 				Computed:    true,
 				Description: "CAST AI organization ID",
 			},
+			FieldClusterKent: clusterKentSchema(),
 		},
 	}
 }
@@ -166,19 +168,24 @@ func resourceCastaiEKSClusterRead(ctx context.Context, data *schema.ResourceData
 
 	// Catch if credentials_id ever gets reset on cast side (since it holds credentials to access the role used for cross-account access).
 	// Drift in role is already caught above, but we want to force TF to update and regenerate the credentials ID.
-	if resp.JSON200.CredentialsId != nil && *resp.JSON200.CredentialsId != data.Get(FieldClusterCredentialsId) {
+	// Clusters without credentials (e.g. KENT) have nothing to re-apply, so drift detection only applies when CAST AI reports a role.
+	credentialsID := lo.FromPtr(resp.JSON200.CredentialsId)
+	if data.Get(FieldEKSClusterAssumeRoleArn).(string) != "" && credentialsID != data.Get(FieldClusterCredentialsId) {
 		log.Printf("[WARN] Drift in credentials from state (%q) and in API (%q), resetting credentials JSON to force re-applying credentials from configuration",
-			data.Get(FieldClusterCredentialsId), *resp.JSON200.CredentialsId)
+			data.Get(FieldClusterCredentialsId), credentialsID)
 		if err := data.Set(FieldEKSClusterAssumeRoleArn, "credentials-drift-detected-force-apply"); err != nil {
 			return diag.FromErr(fmt.Errorf("setting client ID: %w", err))
 		}
 	}
 
-	if err := data.Set(FieldClusterCredentialsId, *resp.JSON200.CredentialsId); err != nil {
+	if err := data.Set(FieldClusterCredentialsId, credentialsID); err != nil {
 		return diag.FromErr(fmt.Errorf("setting credentials id: %w", err))
 	}
 	if err := data.Set(FieldClusterOrganizationId, toString(resp.JSON200.OrganizationId)); err != nil {
 		return diag.FromErr(fmt.Errorf("setting organization id: %w", err))
+	}
+	if err := data.Set(FieldClusterKent, flattenClusterKent(resp.JSON200)); err != nil {
+		return diag.FromErr(fmt.Errorf("setting kent: %w", err))
 	}
 
 	return nil

@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/samber/lo"
 
 	"github.com/castai/terraform-provider-castai/castai/sdk"
 )
@@ -22,7 +23,58 @@ const (
 	FieldClusterID               = "cluster_id"
 	FieldClusterToken            = "cluster_token"
 	FieldClusterOrganizationId   = "organization_id"
+
+	FieldClusterKent                 = "kent"
+	FieldClusterKentEligibility      = "eligibility"
+	FieldClusterKentControllerMode   = "controller_mode"
+	FieldClusterKentKarpenterVersion = "karpenter_version"
 )
+
+func clusterKentSchema() *schema.Schema {
+	return &schema.Schema{
+		Type:     schema.TypeList,
+		Computed: true,
+		Description: "KENT status of the cluster, detected from the Karpenter installation reported by the CAST AI agent. " +
+			"Empty until the agent reports and refreshed at most hourly, so reference it as `one(<resource>.kent[*].eligibility)` rather than `kent[0]`. " +
+			"Attributes: `eligibility` is `ELIGIBLE` or `NOT_SUPPORTED` (clusters with cloud credentials are never eligible); " +
+			"`controller_mode` is `SELF_HOSTED`, `MANAGED_OUT_OF_BAND` (e.g. AKS Node Auto Provisioning) or `CAST_MANAGED`; " +
+			"`karpenter_version` is the self-hosted Karpenter version, and `SELF_HOSTED` with an empty version means no Karpenter was detected.",
+		Elem: &schema.Resource{
+			Schema: map[string]*schema.Schema{
+				FieldClusterKentEligibility: {
+					Type:        schema.TypeString,
+					Computed:    true,
+					Description: "Whether the cluster can run KENT: `ELIGIBLE` or `NOT_SUPPORTED`. Clusters with cloud credentials are never eligible.",
+				},
+				FieldClusterKentControllerMode: {
+					Type:     schema.TypeString,
+					Computed: true,
+					Description: "How the Karpenter controller is deployed: `SELF_HOSTED`, `MANAGED_OUT_OF_BAND` (e.g. AKS Node Auto Provisioning) or `CAST_MANAGED`. " +
+						"`SELF_HOSTED` with an empty `karpenter_version` means no Karpenter was detected.",
+				},
+				FieldClusterKentKarpenterVersion: {
+					Type:        schema.TypeString,
+					Computed:    true,
+					Description: "Version of the self-hosted Karpenter controller.",
+				},
+			},
+		},
+	}
+}
+
+func flattenClusterKent(cluster *sdk.ExternalclusterV1Cluster) []any {
+	if cluster == nil || cluster.Attributes == nil || cluster.Attributes.Karpenter == nil {
+		return nil
+	}
+	karpenter := cluster.Attributes.Karpenter
+	return []any{
+		map[string]any{
+			FieldClusterKentEligibility:      string(lo.FromPtr(karpenter.KentEligibility)),
+			FieldClusterKentControllerMode:   string(lo.FromPtr(karpenter.ControllerMode)),
+			FieldClusterKentKarpenterVersion: lo.FromPtr(karpenter.Version),
+		},
+	}
+}
 
 func resourceCastaiClusterDelete(ctx context.Context, data *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	return clusterDelete(ctx, data, meta.(*ProviderConfig).api, nil)

@@ -4,6 +4,10 @@ Onboards an EKS cluster to CAST AI with Kent (Kentroller) enabled. Kentroller
 runs in-cluster, maintains a streaming `StreamActions` connection to the Kent
 backend, and reconciles `RebalancePlan` CRDs into Karpenter `NodeClaim`s.
 
+For AKS, see [`aks_cluster_kent_nap`](../../aks/aks_cluster_kent_nap) (Node Auto
+Provisioning) and [`aks_cluster_kent_karpenter`](../../aks/aks_cluster_kent_karpenter)
+(self-hosted Karpenter).
+
 ## What this example installs
 
 - **VPC** + **EKS v21** cluster (public endpoint access)
@@ -134,6 +138,15 @@ Then re-run `terraform apply`.
 | `castai_api_token`           | string      | —                     | **Sensitive.** CAST AI org API token used by the Terraform provider. Stored in `terraform.tfstate` (matches every other example in this repo). |
 | `castai_api_url`             | string      | `https://api.cast.ai` | CAST AI API URL.                                                                                                |
 | `castai_grpc_url`            | string      | `grpc.cast.ai:443`    | CAST AI gRPC URL — Kentroller's `StreamActions` target.                                                         |
+| `kentroller_additional_policy_statements` | list(object) | `[]`        | Extra IAM statements (`effect`, `actions`, `resources`) appended to the kentroller role's inline policy.         |
+
+## Outputs
+
+| Name                         | Description                                                                                       |
+|------------------------------|---------------------------------------------------------------------------------------------------|
+| `castai_cluster_id`          | CAST AI cluster ID.                                                                               |
+| `castai_kentroller_role_arn` | IAM role used by `castai-kentroller`.                                                             |
+| `castai_kent`                | KENT status (`eligibility`, `controller_mode`, `karpenter_version`). Empty until the agent reports; run `terraform refresh` to update. |
 
 ## Destroy
 
