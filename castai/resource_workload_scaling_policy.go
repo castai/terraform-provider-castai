@@ -444,7 +444,7 @@ It can be either:
 				MaxItems:    1,
 				Description: "Defines anomaly detection settings for the scaling policy.",
 				DiffSuppressFunc: func(k, old, new string, d *schema.ResourceData) bool {
-					return suppressAnomalyDetectionDefaultValueDiff(old, new, d)
+					return suppressAnomalyDetectionDefaultValueDiff(k, old, new, d)
 				},
 				Elem: &schema.Resource{
 					Schema: map[string]*schema.Schema{
@@ -1516,12 +1516,42 @@ func suppressMemoryEventApplyTypeDefaultValueDiff(oldValue, newValue string, d *
 	return oldValue == newValue
 }
 
-func suppressAnomalyDetectionDefaultValueDiff(oldValue, newValue string, d *schema.ResourceData) bool {
-	if isEmpty(newValue) {
-		cpuStallThreshold := d.Get(fmt.Sprintf("%s.0.%s.0.%s", FieldAnomalyDetection, FieldAnomalyDetectionCpuPressure, FieldCpuStallThresholdPercentage))
-		minPressuredPodPct := d.Get(fmt.Sprintf("%s.0.%s.0.%s", FieldAnomalyDetection, FieldAnomalyDetectionCpuPressure, FieldMinPressuredPodPercentage))
+func hasDefaultCPUPressure(d *schema.ResourceData) bool {
+	cpuStallThreshold := d.Get(fmt.Sprintf("%s.0.%s.0.%s", FieldAnomalyDetection, FieldAnomalyDetectionCpuPressure, FieldCpuStallThresholdPercentage))
+	minPressuredPodPct := d.Get(fmt.Sprintf("%s.0.%s.0.%s", FieldAnomalyDetection, FieldAnomalyDetectionCpuPressure, FieldMinPressuredPodPercentage))
+	return cpuStallThreshold == defaultCPUStallThresholdPct && minPressuredPodPct == defaultCPUStallMinPressuredPodPct
+}
+
+func suppressAnomalyDetectionDefaultValueDiff(k, oldValue, newValue string, d *schema.ResourceData) bool {
+	cpuPressurePath := fmt.Sprintf("%s.0.%s", FieldAnomalyDetection, FieldAnomalyDetectionCpuPressure)
+	if k == FieldAnomalyDetection+".#" {
+		if !isEmpty(newValue) {
+			return oldValue == newValue
+		}
+
+		oldCPUPressure, _ := d.GetChange(cpuPressurePath)
+		oldIMS, _ := d.GetChange(fmt.Sprintf("%s.0.%s", FieldAnomalyDetection, FieldAnomalyDetectionInfiniteMemoryScaling))
+
+		cpuPressureList, _ := oldCPUPressure.([]any)
+		imsList, _ := oldIMS.([]any)
+
+		if len(cpuPressureList) == 0 && len(imsList) == 0 {
+			return false
+		}
+
+		if len(cpuPressureList) > 0 && !hasDefaultCPUPressure(d) {
+			return false
+		}
+
 		// Suppress diff if the API-returned values equal the defaults (meaning no explicit config is needed)
-		return cpuStallThreshold == defaultCPUStallThresholdPct && minPressuredPodPct == defaultCPUStallMinPressuredPodPct
+		return true
+	}
+
+	if k == cpuPressurePath+".#" || strings.HasPrefix(k, cpuPressurePath+".0.") {
+		if isEmpty(newValue) {
+			return hasDefaultCPUPressure(d)
+		}
+		return oldValue == newValue
 	}
 
 	return oldValue == newValue

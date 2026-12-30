@@ -1922,6 +1922,140 @@ func Test_infiniteMemoryScalingBlockRemovalProducesNoDiff(t *testing.T) {
 	}
 }
 
+func Test_suppressAnomalyDetectionDefaultValueDiff(t *testing.T) {
+	tests := map[string]struct {
+		settings             *sdk.WorkloadoptimizationV1AnomalyDetectionSettings
+		anomalyDetectionConf []any
+		expectDiff           bool
+	}{
+		"should suppress diff when API returns only default infinite_memory_scaling": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: true,
+				},
+			},
+			expectDiff: false,
+		},
+		"should suppress diff when API returns default cpu_pressure and default infinite_memory_scaling": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: defaultCPUStallThresholdPct,
+					MinPressuredPodPercentage:   defaultCPUStallMinPressuredPodPct,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: true,
+				},
+			},
+			expectDiff: false,
+		},
+		"should suppress diff when API returns only default cpu_pressure": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: defaultCPUStallThresholdPct,
+					MinPressuredPodPercentage:   defaultCPUStallMinPressuredPodPct,
+				},
+			},
+			expectDiff: false,
+		},
+		"should not suppress diff when API returns non-default cpu_pressure": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: 50,
+					MinPressuredPodPercentage:   30,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: true,
+				},
+			},
+			expectDiff: true,
+		},
+		"should suppress diff when API returns disabled infinite_memory_scaling": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+			expectDiff: false,
+		},
+		"should suppress diff when API returns default cpu_pressure and disabled infinite_memory_scaling": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: defaultCPUStallThresholdPct,
+					MinPressuredPodPercentage:   defaultCPUStallMinPressuredPodPct,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+			expectDiff: false,
+		},
+		"should suppress default cpu_pressure removal when infinite_memory_scaling is disabled in config": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: defaultCPUStallThresholdPct,
+					MinPressuredPodPercentage:   defaultCPUStallMinPressuredPodPct,
+				},
+				InfiniteMemoryScaling: &sdk.WorkloadoptimizationV1InfiniteMemoryScalingSettings{
+					Enabled: false,
+				},
+			},
+			anomalyDetectionConf: []any{
+				map[string]any{
+					FieldAnomalyDetectionInfiniteMemoryScaling: []any{
+						map[string]any{
+							FieldInfiniteMemoryScalingEnabled: false,
+						},
+					},
+				},
+			},
+			expectDiff: false,
+		},
+		"should not suppress explicit cpu_pressure thresholds set to zero": {
+			settings: &sdk.WorkloadoptimizationV1AnomalyDetectionSettings{
+				CpuPressure: &sdk.WorkloadoptimizationV1CPUPressureSettings{
+					CpuStallThresholdPercentage: defaultCPUStallThresholdPct,
+					MinPressuredPodPercentage:   defaultCPUStallMinPressuredPodPct,
+				},
+			},
+			anomalyDetectionConf: []any{
+				map[string]any{
+					FieldAnomalyDetectionCpuPressure: []any{
+						map[string]any{
+							FieldCpuStallThresholdPercentage: 0.0,
+							FieldMinPressuredPodPercentage:   0.0,
+						},
+					},
+				},
+			},
+			expectDiff: true,
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			r := require.New(t)
+			resource := resourceWorkloadScalingPolicy()
+			config := map[string]any{
+				"name":              "example",
+				"apply_type":        "IMMEDIATE",
+				"management_option": "MANAGED",
+			}
+			if tt.anomalyDetectionConf != nil {
+				config[FieldAnomalyDetection] = tt.anomalyDetectionConf
+			}
+			state := schema.TestResourceDataRaw(t, resource.Schema, config)
+			state.SetId("example")
+			r.NoError(state.Set(FieldAnomalyDetection, toAnomalyDetectionMap(tt.settings)))
+
+			diff, err := resource.Diff(t.Context(), state.State(), sdkterraform.NewResourceConfigRaw(config), nil)
+			r.NoError(err)
+
+			hasDiff := diff != nil && len(diff.Attributes) > 0
+			r.Equal(tt.expectDiff, hasDiff, "unexpected diff: %v", diff)
+		})
+	}
+}
+
 func infiniteMemoryScalingConfigSchema() map[string]*schema.Schema {
 	return map[string]*schema.Schema{
 		FieldAnomalyDetection: {
